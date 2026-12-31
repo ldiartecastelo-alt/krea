@@ -22,7 +22,7 @@ DIST="$HERE/dist"
 source "$APP_ROOT/lang-build.inc.sh"
 LANG_SUFFIX="$(krea_lang_suffix)"
 
-VERSION_NAME="0.4.54-alpha"
+VERSION_NAME="0.4.55-alpha"
 PKG_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-windows-x64"
 OUT_DIR="$DIST/$PKG_NAME"
 WEB_DIR="$BUILD/www"

@@ -1,11 +1,11 @@
 (() => {
   'use strict';
   // Changelog / bienvenida de la Alpha (ventana blanca con letras azules)
-  const VERSION = '0.4.54-alpha';
+  const VERSION = '0.4.55-alpha';
   const DAYS_FIRST = 3;   // 26 dic (creación) -> 29 dic (primera versión 0.1.1-alpha)
   const DAYS_TOTAL = 5;   // 26 dic (creación) -> 30 dic (Alfa-estable 0.4.19-alpha)
   const DAYS = DAYS_TOTAL;
-  const MILESTONES = 'Creada el 26 dic 2026 · Primera versión: 0.1.1-alpha (29 dic 2026, 3 días) · Última Alfa-estable: 0.4.54-alpha (30 dic 2026, 5 días invertidos)';
+  const MILESTONES = 'Creada el 26 dic 2026 · Primera versión: 0.1.1-alpha (29 dic 2026, 3 días) · Última Alfa-estable: 0.4.55-alpha (30 dic 2026, 5 días invertidos)';
   const KEY = 'krea:changelogSeen';
   const ITEMS = [
     ['Nuevo logo principal en el menú de inicio', 'El logo del menú de inicio se reemplazó por la versión de la K segmentada arcoíris con contorno blanco y la tipografía «rea» geométrica extra-gruesa (contornos Poppins ExtraBold). El inicio es idéntico en PC, tableta, Android e iOS: mismo logo proporcional, versión, círculos y jerarquía visual.'],

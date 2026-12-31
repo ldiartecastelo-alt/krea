@@ -13,7 +13,7 @@ source "$APP_ROOT/lang-build.inc.sh"
 LANG_SUFFIX="$(krea_lang_suffix)"
 OUT="$ROOT_PROJECT/linux${LANG_SUFFIX}"
 HUB="$ROOT_PROJECT/windows${LANG_SUFFIX}"
-VERSION_NAME="0.4.54-alpha"
+VERSION_NAME="0.4.55-alpha"
 PKG_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-linux-x64"
 APP_ID="krea"
 mkdir -p "$OUT" "$HUB"
@@ -60,7 +60,7 @@ echo "2.0" > "$BUILD/deb/debian-binary"
 INSTALLED_KB="$(du -sk "$ROOT/opt/krea" "$ROOT/usr" | awk '{s+=$1} END {print s}')"
 cat > "$BUILD/deb/control/control" <<EOF
 Package: krea
-Version: 0.4.54~alpha-1
+Version: 0.4.55~alpha-1
 Section: graphics
 Priority: optional
 Architecture: amd64
@@ -144,7 +144,7 @@ cp -a "%{_stageroot}/." "%{buildroot}/"
 /usr/share/doc/krea/LEEME.txt
 
 %changelog
-* Tue Dec 30 2026 Krea Alpha <krea@local> - 0.4.54-0.1.alpha
+* Tue Dec 30 2026 Krea Alpha <krea@local> - 0.4.55-0.1.alpha
 - Alpha 0.4.23 para Linux x64 (DEB/RPM/AppImage)
 EOF
   sed -i "s|__STAGEROOT__|$RPMSTAGE|g" "$RPMTOP/SPECS/krea.spec"

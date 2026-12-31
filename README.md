@@ -86,7 +86,7 @@ KREA_LANG=zh-HK bash macos-app/construir-macos.sh
 KREA_LANG=zh-TW bash ios-app/construir-ios.sh
 ```
 
-Los archivos generados llevan el sufijo `-zh-TW` o `-zh-HK` (por ejemplo `Krea-zh-TW-v0.4.54-alpha.apk`) y se guardan en carpetas `windows-zh-TW/` o `windows-zh-HK/` junto a `SHA256SUMS.txt`. La traducción se activa según `<html lang="zh-TW">` o `<html lang="zh-HK">` en `index.html`.
+Los archivos generados llevan el sufijo `-zh-TW` o `-zh-HK` (por ejemplo `Krea-zh-TW-v0.4.55-alpha.apk`) y se guardan en carpetas `windows-zh-TW/` o `windows-zh-HK/` junto a `SHA256SUMS.txt`. La traducción se activa según `<html lang="zh-TW">` o `<html lang="zh-HK">` en `index.html`.
 
 ## Google Drive
 

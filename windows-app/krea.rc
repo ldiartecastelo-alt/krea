@@ -16,11 +16,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Krea"
       VALUE "FileDescription", "Krea - estudio de dibujo local"
-      VALUE "FileVersion", "0.4.54-alpha"
+      VALUE "FileVersion", "0.4.55-alpha"
       VALUE "InternalName", "Krea"
       VALUE "OriginalFilename", "Krea.exe"
       VALUE "ProductName", "Krea"
-      VALUE "ProductVersion", "0.4.54-alpha"
+      VALUE "ProductVersion", "0.4.55-alpha"
     END
   END
   BLOCK "VarFileInfo"
