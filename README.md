@@ -6,7 +6,7 @@ Krea es una aplicación de dibujo y pintura que funciona en el navegador y se em
 
 > **Estado:** Alpha `0.4.54`. El proyecto está en desarrollo activo y algunas funciones (especialmente la publicación en tiendas y la sincronización nativa en iOS) aún están incompletas.
 
-Página pública: <https://sites.google.com/view/krea-dibujo>
+Página pública: <https://sites.google.com/view/krea-dibujo> · Descargas: [GitHub Releases](https://github.com/ldiartecastelo-alt/krea/releases)
 
 ![Vista general de Krea](capturas-demo/00-vista-general.png)
 
