@@ -31,6 +31,8 @@ ios-app/Krea/www/
 *.tgz
 
 # Dependencias y cachés
+.venv/
+venv/
 node_modules/
 __pycache__/
 *.pyc
