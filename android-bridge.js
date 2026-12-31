@@ -1,0 +1,146 @@
+/* Krea · puente local con el empaquetador Android (WebView propio).
+   Solo actúa cuando existe window.KreaAndroid; en navegador/PWA no hace nada.
+   - Descargas/exportaciones: los enlaces <a download> con blob: se escriben por
+     el puente nativo en Descargas/Krea (MediaStore) sin salir de la app.
+   - Guarda los blobs por URL para no depender de fetch() ni de que la URL siga
+     viva cuando el código original la revoca a los pocos segundos. */
+(() => {
+  'use strict';
+  const A = window.KreaAndroid;
+  if (!A || window.__kreaAndroidBridge) return;
+  window.__kreaAndroidBridge = true;
+  try {
+    document.documentElement.classList.add('platform-android-app', 'platform-android');
+  } catch (e) {}
+
+  function notify(msg) {
+    try {
+      if (window.Krea && typeof window.Krea.showToast === 'function') { window.Krea.showToast(msg); return; }
+    } catch (e) {}
+    try { if (A.toast) A.toast(msg); } catch (e) {}
+  }
+
+  // Sincroniza el color del contenedor nativo (barras del sistema/huecos) con la
+  // pantalla visible: azul en Inicio, grafito oscuro en el editor. Así no quedan
+  // franjas azules alrededor del editor ni parpadeos al cambiar de pantalla.
+  function hexOf(cssColor) {
+    const m = String(cssColor || '').match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+    if (!m) return '';
+    return '#' + [m[1], m[2], m[3]].map((n) => Math.max(0, Math.min(255, +n)).toString(16).padStart(2, '0')).join('');
+  }
+  function currentChromeColor() {
+    try {
+      const ed = document.getElementById('editorScreen');
+      const home = document.getElementById('homeScreen');
+      const visible = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
+      const el = visible(ed) ? ed : (visible(home) ? home : document.body);
+      return hexOf(getComputedStyle(el).backgroundColor) || '#14171c';
+    } catch (e) { return '#14171c'; }
+  }
+  let lastChrome = '';
+  function syncChromeColor() {
+    if (typeof A.setChromeColor !== 'function') return;
+    const c = currentChromeColor();
+    if (c === lastChrome) return;
+    lastChrome = c;
+    try { A.setChromeColor(c); } catch (e) {}
+  }
+  try {
+    const mo = new MutationObserver(() => syncChromeColor());
+    ['editorScreen', 'homeScreen'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+    });
+    window.addEventListener('load', syncChromeColor);
+    setTimeout(syncChromeColor, 0);
+    setTimeout(syncChromeColor, 400);
+  } catch (e) {}
+
+
+  // Entrega de la foto/vídeo elegido con los selectores nativos (Referencia, Capa o Fondo BG)
+  window.KreaNativePick = {
+    deliver() {
+      try {
+        const mode = (typeof A.takePickedMode === 'function' ? A.takePickedMode() : 'ref') || 'ref';
+        const name = (typeof A.takePickedName === 'function' ? A.takePickedName() : '') || '';
+        const data = (typeof A.takePickedData === 'function' ? A.takePickedData() : '') || '';
+        if (!data) return;
+        if (mode === 'qr' && window.KreaBrushQR && typeof window.KreaBrushQR.receiveNativeQrImage === 'function') {
+          window.KreaBrushQR.receiveNativeQrImage(data, name);
+        } else if (mode === 'layer' && window.KreaReskin && typeof window.KreaReskin.receiveNativeLayerImage === 'function') {
+          window.KreaReskin.receiveNativeLayerImage(data, name);
+        } else if (mode === 'bg' && window.KreaIO && typeof window.KreaIO.receiveNativeBackgroundMedia === 'function') {
+          window.KreaIO.receiveNativeBackgroundMedia(data, name);
+        } else if (window.KreaReskin && typeof window.KreaReskin.receiveNativeReference === 'function') {
+          window.KreaReskin.receiveNativeReference(data);
+        }
+      } catch (e) {}
+    }
+  };
+
+  const blobByUrl = new Map();
+  const origCreate = URL.createObjectURL.bind(URL);
+  const origRevoke = URL.revokeObjectURL.bind(URL);
+  URL.createObjectURL = function (obj) {
+    const u = origCreate(obj);
+    try { if (obj && typeof obj.size === 'number' && typeof obj.slice === 'function') blobByUrl.set(u, obj); } catch (e) {}
+    return u;
+  };
+  URL.revokeObjectURL = function (u) {
+    try { blobByUrl.delete(u); } catch (e) {}
+    return origRevoke(u);
+  };
+
+  const CHUNK = 128 * 1024;
+  const STEP = 0x8000;
+  function bytesToBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += STEP) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + STEP)));
+    }
+    return btoa(bin);
+  }
+
+  let queue = Promise.resolve();
+  function saveBlob(blob, filename, mimeHint) {
+    queue = queue.then(async () => {
+      const name = String(filename || 'krea-archivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'krea-archivo';
+      const mime = mimeHint || blob.type || 'application/octet-stream';
+      if (!A.beginFile(name, mime)) { notify('No se pudo crear el archivo en Descargas'); return; }
+      try {
+        for (let off = 0; off < blob.size; off += CHUNK) {
+          const ab = await blob.slice(off, off + CHUNK).arrayBuffer();
+          if (!A.appendChunk(bytesToBase64(new Uint8Array(ab)))) throw new Error('escritura');
+        }
+        const dest = A.endFile();
+        if (!dest) throw new Error('cierre');
+        notify('Guardado en ' + dest);
+        try { window.dispatchEvent(new CustomEvent('krea:android-saved', { detail: { name: name, dest: dest } })); } catch (e) {}
+      } catch (e) {
+        try { A.cancelFile(); } catch (e2) {}
+        notify('No se pudo guardar ' + name);
+      }
+    }).catch(() => {});
+    return queue;
+  }
+
+  function saveUrl(url, filename, mimeHint) {
+    const blob = blobByUrl.get(url);
+    if (blob) { saveBlob(blob, filename, mimeHint); return; }
+    fetch(url).then((r) => r.blob()).then((b) => saveBlob(b, filename, mimeHint)).catch(() => notify('No se pudo leer el archivo para guardarlo'));
+  }
+  function isBlobDownload(a) { return !!(a && a.download && /^blob:/i.test(a.href || '')); }
+
+  const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (isBlobDownload(this)) { saveUrl(this.href, this.download, ''); return; }
+    return origClick.apply(this, arguments);
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+    if (isBlobDownload(a)) {
+      e.preventDefault(); e.stopPropagation();
+      saveUrl(a.href, a.download, '');
+    }
+  }, true);
+})();

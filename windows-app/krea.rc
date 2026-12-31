@@ -1,0 +1,30 @@
+#include <winver.h>
+
+1 ICON "favicon.ico"
+1 24 "krea.manifest"
+101 RCDATA "www.pack"
+
+1 VERSIONINFO
+FILEVERSION 0,4,45,0
+PRODUCTVERSION 0,4,45,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Krea"
+      VALUE "FileDescription", "Krea - estudio de dibujo local"
+      VALUE "FileVersion", "0.4.54-alpha"
+      VALUE "InternalName", "Krea"
+      VALUE "OriginalFilename", "Krea.exe"
+      VALUE "ProductName", "Krea"
+      VALUE "ProductVersion", "0.4.54-alpha"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

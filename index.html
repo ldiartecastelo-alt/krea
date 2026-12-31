@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Krea</title>
+  <meta name="theme-color" content="#2f4f79">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/logo-192.png">
+  <link rel="shortcut icon" href="assets/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-192.png">
+  <style>
+    /* Evita el primer pintado sin CSS (FOUC) que dejaba restos/duplicados en WebView Android */
+    html:not(.krea-ready) body { visibility: hidden !important; }
+    html, body { background: #17191d; }
+  </style>
+  <link rel="stylesheet" href="styles.css?v=355">
+  <link rel="stylesheet" href="reskin.css?v=355">
+  <link rel="stylesheet" href="layout.css?v=355">
+  <link rel="stylesheet" href="android/layout.css?v=355">
+  <link rel="stylesheet" href="tablet/layout.css?v=355">
+  <link rel="stylesheet" href="desktop/layout.css?v=355">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-brush" viewBox="0 0 24 24">
+      <path d="M18.4 3.5c1-.9 2.5-.8 3.4.2.9 1 .8 2.5-.2 3.4l-7.1 6.4-3.2-3.2 7.1-6.8Z" fill="currentColor"/>
+      <path d="M9.7 11.7c1.5-.1 2.7.7 3.1 2.1.3 1.2-.1 2.5-1 3.5-1.3 1.5-3.2 2.2-5.6 2.2.7-.9 1-1.9 1-3 0-2.5.9-4.4 2.5-4.8Z" fill="currentColor" opacity=".92"/>
+    </symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24">
+      <path d="M14.2 3.6c.9-.9 2.4-.9 3.3 0l3.1 3.1c.9.9.9 2.4 0 3.3L13.2 17.4 6.6 10.8l7.6-7.2Z" fill="currentColor"/>
+      <path d="M6.6 10.8 13.2 17.4l-1.7 1.7H7.2l-2.9-2.9c-.9-.9-.9-2.4 0-3.3l2.3-2.1Z" fill="currentColor" opacity=".55"/>
+      <path d="M11.2 20.2H20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-bucket" viewBox="0 0 24 24">
+      <path d="M4.2 12.1 11.8 4.5a1.5 1.5 0 0 1 2.1 0l5 5a1.5 1.5 0 0 1 0 2.1l-5.7 5.7a2 2 0 0 1-2.8 0l-4.1-4.1a1.6 1.6 0 0 1-.1-2.1Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+      <path d="m8.6 7.7 6.9 6.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M19.7 13.9s2.2 2.6 2.2 3.9a2.1 2.1 0 0 1-4.2 0c0-1.3 2-3.9 2-3.9Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24">
+      <path d="m4.2 19.8 9.4-9.4M12.2 5.6l6.2 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M18.2 2.6c.4 2.2 1.2 3 3.4 3.4-2.2.4-3 1.2-3.4 3.4-.4-2.2-1.2-3-3.4-3.4 2.2-.4 3-1.2 3.4-3.4Z" fill="currentColor"/>
+      <path d="M6.2 3.5v3.2M4.6 5.1h3.2M18.8 15.8v3.2M17.2 17.4h3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-lasso" viewBox="0 0 24 24">
+      <path d="M12 4.2C7.3 4.2 3.5 6.8 3.5 10c0 2.1 1.5 3.9 3.9 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+      <path d="M12 4.2c4.7 0 8.5 2.6 8.5 5.8 0 2.2-1.8 4.1-4.6 5-2 .7-4.2.9-6.3.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+      <path d="M8.8 15.5c-.8 1.5-2.4 1.8-3.4 1.1-.9-.6-.8-1.8.3-2.3.7-.3 1.5-.2 2.1.3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24">
+      <rect x="4.2" y="5.2" width="15.6" height="13.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3.1 2.4" stroke-linecap="round"/>
+      <rect x="3" y="4" width="2.6" height="2.6" rx=".7" fill="currentColor"/><rect x="18.4" y="4" width="2.6" height="2.6" rx=".7" fill="currentColor"/>
+      <rect x="3" y="17.4" width="2.6" height="2.6" rx=".7" fill="currentColor"/><rect x="18.4" y="17.4" width="2.6" height="2.6" rx=".7" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-shape" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="10.2" height="10.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>
+      <circle cx="15" cy="15" r="5.7" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    </symbol>
+    <symbol id="i-picker" viewBox="0 0 24 24">
+      <path d="m14.3 4.9 4.8 4.8M11.9 7.3l4.8 4.8M4.6 19.4l1.1-4.2 9.3-9.3a2.4 2.4 0 0 1 3.4 3.4l-9.4 9.4-4.4.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="m13.9 6.8 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24">
+      <path d="M9 6.8 4.4 11.4 9 16M5 11.4h8.2a5 5 0 0 1 0 10h-2.7" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24">
+      <path d="m15 6.8 4.6 4.6L15 16M19 11.4h-8.2a5 5 0 0 0 0 10h2.7" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8.2" y="8.2" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M15.8 8.2V6.4A2.2 2.2 0 0 0 13.6 4.2H6.4a2.2 2.2 0 0 0-2.2 2.2v7.2a2.2 2.2 0 0 0 2.2 2.2h1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4.2 7h15.6M9.2 7V5a1 1 0 0 1 1-1h3.6a1 1 0 0 1 1 1v2M6.5 7l.8 11.6A1.6 1.6 0 0 0 8.9 20h6.2a1.6 1.6 0 0 0 1.6-1.4L17.5 7M10 11v5.2M14 11v5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="8.8" cy="9.4" r="1.7" fill="currentColor"/>
+      <path d="m4.4 17.4 5-4.7 3.5 3.2 2.7-2.3 4 3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.6 12S6.1 5.6 12 5.6 21.4 12 21.4 12 17.9 18.4 12 18.4 2.6 12 2.6 12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="12" cy="12" r="1.1" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M3.4 3.4 20.6 20.6M10.2 6c.6-.2 1.2-.3 1.8-.3 5.9 0 9.4 6.3 9.4 6.3a17.5 17.5 0 0 1-3 3.8M6.4 7.7A18 18 0 0 0 2.6 12S6.1 18.4 12 18.4c1.5 0 2.8-.4 4-1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-save" viewBox="0 0 24 24">
+      <path d="M5.2 4.2h10.6l3 3v11.6a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M7.6 4.2v4.8h8V4.2M7.6 19.8v-6.4h9v6.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24">
+      <rect x="3.6" y="3.6" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.75"/>
+      <rect x="13.4" y="3.6" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.75"/>
+      <rect x="3.6" y="13.4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.75"/>
+      <rect x="13.4" y="13.4" width="7" height="7" rx="1.8" fill="currentColor" opacity=".22"/>
+      <rect x="13.4" y="13.4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 4.2v10.6M7.8 10.8 12 15l4.2-4.2M5 19.6h14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"/></symbol>
+    <symbol id="i-invert" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-selection-clear" viewBox="0 0 24 24">
+      <rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 2.4"/>
+      <path d="m8.8 8.8 6.4 6.4M15.2 8.8l-6.4 6.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M11 2.8c.7 4.5 2.3 6.1 6.8 6.8-4.5.7-6.1 2.3-6.8 6.8-.7-4.5-2.3-6.1-6.8-6.8 4.5-.7 6.1-2.3 6.8-6.8Z" fill="currentColor"/>
+      <path d="M18.4 14.8c.3 1.9 1 2.6 2.9 2.9-1.9.3-2.6 1-2.9 2.9-.3-1.9-1-2.6-2.9-2.9 1.9-.3 2.6-1 2.9-2.9Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h4.1M12.1 7H20M4 12h8.1M16.1 12H20M4 17h2.1M10.1 17H20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="10.1" cy="7" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="14.1" cy="12" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="8.1" cy="17" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="m12 3.3 9.2 4.9-9.2 4.9-9.2-4.9L12 3.3Z" fill="currentColor"/>
+      <path d="m4.2 12.1 7.8 4.2 7.8-4.2M4.2 15.9l7.8 4.2 7.8-4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-film" viewBox="0 0 24 24">
+      <rect x="3.2" y="5" width="17.6" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M7.6 5v14M16.4 5v14M3.2 9.2h4.4M3.2 14.8h4.4M16.4 9.2h4.4M16.4 14.8h4.4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="m10.4 9 4.3 3-4.3 3V9Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="M19.2 12H5M11.2 5.8 5 12l6.2 6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-view" viewBox="0 0 24 24">
+      <path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.6" fill="currentColor"/>
+      <path d="M4.6 5.2 3.3 4M19.4 5.2 20.7 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24">
+      <path d="M8.3 12.4V6.1a1.5 1.5 0 0 1 3 0v4.5M11.3 10.5V4.5a1.5 1.5 0 0 1 3 0v6M14.3 10.6V6.4a1.5 1.5 0 0 1 3 0v7.4c0 3.5-2.2 5.9-5.5 5.9h-1.2c-1.9 0-3.3-.8-4.4-2.3l-2.9-3.9a1.6 1.6 0 0 1 2.5-2l1.6 1.8" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4 4.2c1.4-1 3-1.4 4.7-1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24">
+      <path d="m4.4 15.8 11.4-11.4 3.8 3.8L8.2 19.6l-3.8-3.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="m8.3 11.9 1.9 1.9M11.2 9l1.9 1.9M14.1 6.1l1.9 1.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-material" viewBox="0 0 24 24">
+      <rect x="3.6" y="3.6" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="16.8" cy="7.1" r="3.5" fill="currentColor" opacity=".22"/>
+      <circle cx="16.8" cy="7.1" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <rect x="3.6" y="13.4" width="7" height="7" rx="1.6" fill="currentColor" opacity=".22"/>
+      <rect x="3.6" y="13.4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="m16.8 13.1 3.9 6.7h-7.8l3.9-6.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24">
+      <path d="M9 4.2H4.2V9M15 4.2h4.8V9M9 19.8H4.2V15M15 19.8h4.8V15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-blur" viewBox="0 0 24 24">
+      <path d="M12 3.6S5.8 10.3 5.8 14.7a6.2 6.2 0 0 0 12.4 0C18.2 10.3 12 3.6 12 3.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M9.2 15.2c.1 1.5 1.1 2.5 2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M19.4 4.1v2.2M18.3 5.2h2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-text" viewBox="0 0 24 24">
+      <path d="M5.2 6.2V4.5h13.6v1.7M12 4.5v15M9.2 19.5h5.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24">
+      <path d="M4.2 5h15.6l-6.1 7.3v4.9l-3.4 1.7v-6.6L4.2 5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M18.8 16.2c.2 1.2.7 1.7 1.9 1.9-1.2.2-1.7.7-1.9 1.9-.2-1.2-.7-1.7-1.9-1.9 1.2-.2 1.7-.7 1.9-1.9Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3.6 7.4A1.6 1.6 0 0 1 5.2 5.8h4l2 2.1h7.6a1.6 1.6 0 0 1 1.6 1.6v7.9a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6V7.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M3.8 10.2h16.4" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".65"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.4 4.8v14.4l11.4-7.2L7.4 4.8Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.4" y="4.8" width="3.8" height="14.4" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.8" width="3.8" height="14.4" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24">
+      <rect x="3.6" y="3.6" width="6.8" height="6.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="13.6" y="3.6" width="6.8" height="6.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="3.6" y="13.6" width="6.8" height="6.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M14.2 14.2h2.4v2.4h-2.4zM18.4 18.4H21V21h-2.6zM14.2 18.4h2.4V21h-2.4zM18.4 14.2H21v2.4h-2.6z" fill="currentColor"/>
+      <rect x="5.8" y="5.8" width="2.4" height="2.4" rx=".5" fill="currentColor"/>
+      <rect x="15.8" y="5.8" width="2.4" height="2.4" rx=".5" fill="currentColor"/>
+      <rect x="5.8" y="15.8" width="2.4" height="2.4" rx=".5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <rect x="10.2" y="1.9" width="3.6" height="4.1" rx="1.1"/>
+        <rect x="10.2" y="18" width="3.6" height="4.1" rx="1.1"/>
+        <rect x="1.9" y="10.2" width="4.1" height="3.6" rx="1.1"/>
+        <rect x="18" y="10.2" width="4.1" height="3.6" rx="1.1"/>
+        <rect x="10.2" y="1.9" width="3.6" height="4.1" rx="1.1" transform="rotate(45 12 12)"/>
+        <rect x="10.2" y="18" width="3.6" height="4.1" rx="1.1" transform="rotate(45 12 12)"/>
+        <rect x="1.9" y="10.2" width="4.1" height="3.6" rx="1.1" transform="rotate(45 12 12)"/>
+        <rect x="18" y="10.2" width="4.1" height="3.6" rx="1.1" transform="rotate(45 12 12)"/>
+      </g>
+      <circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M9.6 9.3a2.5 2.5 0 1 1 4.1 1.9c-.9.7-1.7 1.3-1.7 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="12" cy="16.7" r="1.05" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24">
+      <path d="M8.2 18.6h8.4a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.1 9.5a4.6 4.6 0 0 0 2.1 9.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M12 10.8v5.4M9.7 13.1 12 10.8l2.3 2.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24">
+      <path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3L4.6 8.9M4.6 4.6v4.3h4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 8.2v4.1l2.7 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m15.6 15.6 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-view-pills" viewBox="0 0 24 24"><rect x="3.5" y="5.4" width="17" height="5.4" rx="2.7" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="7.2" cy="8.1" r="1.5" fill="currentColor"/><rect x="3.5" y="13.2" width="17" height="5.4" rx="2.7" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="16.8" cy="15.9" r="1.5" fill="currentColor"/></symbol>
+<symbol id="i-select-box" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-dasharray="3.1 2.7" stroke-linecap="round"/></symbol>
+<symbol id="i-hand-motion" viewBox="0 0 24 24"><path d="M9.2 11.5V6.2a1.35 1.35 0 0 1 2.7 0v4.1M11.9 10V5.3a1.35 1.35 0 0 1 2.7 0v4.9M14.6 10.2V6.2a1.35 1.35 0 0 1 2.7 0v7.7c0 3.7-2.3 6.1-5.6 6.1-2.4 0-3.8-1.1-5.1-3.3l-2-3.5a1.35 1.35 0 0 1 2.3-1.4l1.6 2.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.2 4.6c1-.9 2.1-1.2 3.4-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 8c.4-.6.9-1.1 1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-shape-overlap" viewBox="0 0 24 24"><rect x="3.6" y="3.8" width="11" height="11" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="14.8" cy="14.6" r="5.4" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+<symbol id="i-ruler-diag" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="8.2" width="19.6" height="7.6" rx="1.8"/><path d="M7 8.2v2.7M11 8.2v2.7M15 8.2v2.7M19 8.2v2.7"/></g></symbol>
+<symbol id="i-materials-pic" viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="8.4" cy="9.6" r="1.7" fill="currentColor"/><path d="m4.8 17 4.6-4.7 3.5 3.3 2.7-2.3 3.8 3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-transform" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.6 5.6M12 3l2.4 2.6M12 21l-2.4-2.6M12 21l2.4-2.6M3 12l2.6-2.4M3 12l2.6 2.4M21 12l-2.6-2.4M21 12l-2.6 2.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-drop-blur" viewBox="0 0 24 24"><path d="M12 3.2c3.2 4.1 5.7 7 5.7 10.4a5.7 5.7 0 0 1-11.4 0c0-3.4 2.5-6.3 5.7-10.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+<symbol id="i-cursor-arrow" viewBox="0 0 24 24"><path d="M5.2 3.8 18.6 11l-5.7 1.7-2.4 5.6L5.2 3.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+<symbol id="i-panels" viewBox="0 0 24 24"><rect x="3.6" y="4.2" width="16.8" height="15.6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M3.6 11h16.8M10.4 11v8.8M14.8 11v8.8" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+<symbol id="i-canvas-frame" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="15.6" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="7" y="7" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-canvas-texture" viewBox="0 0 24 24"><path d="M4.2 19.8 15.6 8.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14.2 6.2c1.2-1.2 3-2.2 4.2-2.4.6-.1.9.2.8.8-.2 1.2-1.2 3-2.4 4.2l-2.4-.2-1.2-1.2.9-1.1Z" fill="currentColor"/><path d="M4.2 15.2 8.8 19.8M7.6 11.8l4.6 4.6M11 8.4l4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></symbol>
+<symbol id="i-cat-todos" viewBox="0 0 24 24"><path d="M5 18v-5M9.5 18V8M14 18v-7M18.5 18V5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+<symbol id="i-pattern" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="12" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/></g><path d="m12 9.4 2.6 2.6-2.6 2.6L9.4 12 12 9.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+<symbol id="i-cat-simple" viewBox="0 0 24 24"><path d="M3.5 15.5c2-5 4-5 5.5-3.5s1.6 4 3.2 2.4 1.3-4 2.8-4.2 1.5 2 2.8 1.6 1.7-2.5 2.7-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-cat-bosquejo" viewBox="0 0 24 24"><path d="m4.2 19.8 1.2-4.4L16.6 4.2a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.6 18.6l-4.4 1.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.8 6 3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+<symbol id="i-cat-comic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8 4v16M4 12h16M12 12v8" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+<symbol id="i-cat-tinta" viewBox="0 0 24 24"><path d="m12 3.4 5.2 6.2-2.4 8.8H9.2L6.8 9.6 12 3.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 9.5v5.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+<symbol id="i-cat-vector" viewBox="0 0 24 24"><path d="M4.5 17c2.4-9.4 6.2-11.6 9-8.8s4.3 1.6 6-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="2.8" y="15.4" width="3.4" height="3.4" fill="currentColor"/><rect x="17.8" y="4.4" width="3.4" height="3.4" fill="currentColor"/></symbol>
+<symbol id="i-cat-aero" viewBox="0 0 24 24"><path d="M5 19h5v-6H5v6ZM7.5 13V8.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="14.5" cy="6" r="1" fill="currentColor"/><circle cx="17.5" cy="8.5" r=".9" fill="currentColor"/><circle cx="14" cy="10" r=".8" fill="currentColor"/><circle cx="18.8" cy="5" r=".7" fill="currentColor"/><circle cx="19" cy="11.5" r=".8" fill="currentColor"/></symbol>
+<symbol id="i-cat-water" viewBox="0 0 24 24"><path d="M12 3.4c3.2 4.1 5.7 7 5.7 10.4a5.7 5.7 0 0 1-11.4 0c0-3.4 2.5-6.3 5.7-10.4Z" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M9.5 14.5c.2 1.4 1.2 2.3 2.6 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.5 8.2c1.6-2.6 4.4-4 7.7-4 2.7 0 5 .9 6.7 2.6M19.5 4.6v3.8h-3.8M19.5 15.8c-1.6 2.6-4.4 4-7.7 4-2.7 0-5-.9-6.7-2.6M4.5 19.4v-3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.4 8.3 2.6 3.7-4.1 1.1 1.5-4.8ZM10.2 12.2l-2.7 3 4.1 1-1.4-4Z" fill="currentColor"/></symbol>
+<symbol id="i-swap-tools" viewBox="0 0 24 24">
+  <!-- Pincel delgado arriba-izquierda -->
+  <path d="M12.4 2.3c.4-.4 1.1-.4 1.5 0l.7.7c.4.4.4 1.1 0 1.5l-4.8 5-2.2-2.1 4.8-5.1Z" fill="currentColor"/>
+  <path d="M3.5 10.9 6.9 7.5l1.9 1.8-3.4 3.4-2.7.6.8-2.4Z" fill="currentColor"/>
+  <path d="m7.9 8.8 2 1.8" fill="none" stroke="#62656a" stroke-width="1.4"/>
+  <!-- Borrador delgado abajo-derecha -->
+  <g transform="rotate(-45 17 17)">
+    <rect x="12.6" y="14.8" width="1.3" height="4.4" rx=".5" fill="currentColor"/>
+    <rect x="14.7" y="14.8" width="6.4" height="4.4" rx=".9" fill="currentColor"/>
+  </g>
+  <!-- Flechas de intercambio -->
+  <path d="M16.2 4.6h4.9v5.2M18.8 7.5l2.3 2.3 2.2-2.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8.6 20.2H4.1v-3.8M6.3 18 4.1 15.8 1.9 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="i-bezier-full" viewBox="0 0 24 24"><path d="M4 17c4-10 12-10 16 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.2" y="15.2" width="3.6" height="3.6" rx=".4" fill="currentColor"/><rect x="18.2" y="15.2" width="3.6" height="3.6" rx=".4" fill="currentColor"/></symbol>
+<symbol id="i-bezier-section" viewBox="0 0 24 24"><path d="M4 18 20 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.2" y="16.2" width="3.6" height="3.6" rx=".4" fill="currentColor"/><rect x="18.2" y="4.2" width="3.6" height="3.6" rx=".4" fill="currentColor"/></symbol>
+<symbol id="i-handle-smooth" viewBox="0 0 24 24"><path d="M3 15c3-9 6-9 9-4s6 5 9-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="11" r="2.1" fill="currentColor"/></symbol>
+<symbol id="i-handle-normal" viewBox="0 0 24 24"><path d="M3 16c3 0 4-9 9-9s6 9 9 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="8.5" r="2.1" fill="currentColor"/></symbol>
+<symbol id="i-handle-angular" viewBox="0 0 24 24"><path d="M3 17 9 7l5 9 6-9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="1.8" fill="currentColor"/><circle cx="14" cy="16" r="1.8" fill="currentColor"/></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 17.2 2.8 7.4l5 3.9L12 4.8l4.2 6.5 5-3.9L20 17.2H4ZM6.2 20h11.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.8H4.5L6 16.5ZM10 20.2a2.1 2.1 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></symbol>
+<symbol id="i-more-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.2" y="10.4" width="13.6" height="9.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.2 8.2h3l1.4-2h6.8l1.4 2h3a1.8 1.8 0 0 1 1.8 1.8v8a1.8 1.8 0 0 1-1.8 1.8H4.2a1.8 1.8 0 0 1-1.8-1.8V10a1.8 1.8 0 0 1 1.8-1.8Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="12" cy="13.8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-clear-layer" viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 4.5h5v5h-5zM14.5 4.5h5v5h-5zM9.5 9.5h5v5h-5zM4.5 14.5h5v5h-5zM14.5 14.5h5v5h-5z" fill="currentColor"/></symbol>
+    <symbol id="i-flip-h" viewBox="0 0 24 24"><path d="M11 5 5.5 12 11 19V5ZM13 5l5.5 7-5.5 7V5Z" fill="currentColor"/><path d="M12 3v18" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="i-flip-v" viewBox="0 0 24 24"><path d="M5 11 12 5.5 19 11H5ZM5 13l7 5.5 7-5.5H5Z" fill="currentColor"/><path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="i-flip-to-h" viewBox="0 0 24 24"><path d="M9 5 3.5 12 9 19V5ZM15 5l5.5 7L15 19V5Z" fill="currentColor"/><path d="M12 3v18" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 9.5A4 4 0 0 1 9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-flip-to-v" viewBox="0 0 24 24"><path d="M5 9 12 3.5 19 9H5ZM5 15l7 5.5 7-5.5H5Z" fill="currentColor"/><path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M14.5 5A4 4 0 0 1 19 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-merge-line" viewBox="0 0 24 24"><path d="M12 3v11M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 17.5h15M6.5 20.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-merge-curve" viewBox="0 0 24 24"><path d="M6 4v7a5 5 0 0 0 5 5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m13 12 4.5 4L13 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.4v9.2L12 21l-8-4.4V7.4L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 7.4 8 4.5 8-4.5M12 11.9V21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder-brush" viewBox="0 0 24 24">
+      <path d="M2.9 7.1A1.8 1.8 0 0 1 4.7 5.3h4l2 2.1h7.6a1.8 1.8 0 0 1 1.8 1.8v8.2a1.8 1.8 0 0 1-1.8 1.8H4.7a1.8 1.8 0 0 1-1.8-1.8V7.1Z" fill="#fbfbfa" stroke="#15171a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M13.3 14.8c.6-.7 1.7-1.6 3.6-2.9.9-.6 2-1.3 2.7-1.6.5-.2.9.4.5.8-1 .9-2.4 2-3.6 3l-2.1 1.6-1.1-.9Z" fill="#0b0c0d"/>
+      <path d="M13.1 15.4 10.7 17.7l-1.3-1.2 2.4-2.3 1.3 1.2Z" fill="#0b0c0d"/>
+      <path d="M9.2 16.6c1 .9 1 2.2-.1 3.3-1 .9-2.4 1.3-3.9 1.1.5-.5.8-1.2.9-1.9.2-1.9 1.2-3.2 3.1-2.5Z" fill="#0b0c0d"/>
+      <path d="M12.4 14.7 13.7 15.9" stroke="#fbfbfa" stroke-width=".7" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-folder-brush-plus" viewBox="0 0 24 24">
+      <path d="M2.9 7.1A1.8 1.8 0 0 1 4.7 5.3h4l2 2.1h7.6a1.8 1.8 0 0 1 1.8 1.8v8.2a1.8 1.8 0 0 1-1.8 1.8H4.7a1.8 1.8 0 0 1-1.8-1.8V7.1Z" fill="#fbfbfa" stroke="#15171a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M13.3 14.8c.6-.7 1.7-1.6 3.6-2.9.9-.6 2-1.3 2.7-1.6.5-.2.9.4.5.8-1 .9-2.4 2-3.6 3l-2.1 1.6-1.1-.9Z" fill="#0b0c0d"/>
+      <path d="M13.1 15.4 10.7 17.7l-1.3-1.2 2.4-2.3 1.3 1.2Z" fill="#0b0c0d"/>
+      <path d="M9.2 16.6c1 .9 1 2.2-.1 3.3-1 .9-2.4 1.3-3.9 1.1.5-.5.8-1.2.9-1.9.2-1.9 1.2-3.2 3.1-2.5Z" fill="#0b0c0d"/>
+      <path d="M12.4 14.7 13.7 15.9" stroke="#fbfbfa" stroke-width=".7" stroke-linecap="round" fill="none"/>
+      <circle cx="12" cy="13.3" r="4.6" fill="#ffffff" stroke="#15171a" stroke-width="1.5"/>
+      <path d="M12 10.7v5.2M9.4 13.3h5.2" fill="none" stroke="#15171a" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.58 5.23 5.77.84-4.18 4.07.99 5.75L12 16.67l-5.16 2.72.99-5.75L3.65 9.57l5.77-.84L12 3.5Z"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4.2 19.8.9-4.1L16.9 4a1.5 1.5 0 0 1 2.1 0l1 1a1.5 1.5 0 0 1 0 2.1L8.3 18.9l-4.1.9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.8 6.1 3.1 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3.6 7.4A1.6 1.6 0 0 1 5.2 5.8h4l2 2.1h7.6a1.6 1.6 0 0 1 1.6 1.6v7.9a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6V7.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 11.4v5M9.5 13.9h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-vector-square" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7.4" height="7.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16.6" cy="7.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m7.3 13.4 3.8 6.8H3.5l3.8-6.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.4 13.6h6.6v6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-fx-square" viewBox="0 0 24 24"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><text x="12" y="15.3" text-anchor="middle" font-size="8.2" font-weight="700" font-family="Arial, Helvetica, sans-serif" fill="currentColor">FX</text></symbol>
+    <symbol id="i-clone-layer" viewBox="0 0 24 24"><rect x="7.5" y="3.8" width="12.7" height="12.7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.8" y="7.5" width="12.7" height="12.7" rx="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-free-canvas" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.2"/><path d="M13.6 17.2 19.8 11l1.8 1.8-6.2 6.2-2.5.7.7-2.5ZM18.4 12.4l1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-keyframe" viewBox="0 0 24 24"><path d="m12 3.6 8.4 8.4L12 20.4 3.6 12 12 3.6Z" fill="none" stroke="currentColor" stroke-width="1.76" stroke-linejoin="round"/><path d="m12 8 4 4-4 4-4-4 4-4Z" fill="currentColor"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 3.5v17M6 14.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20.5v-17M6 9.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5.5 9 6.5 6.5L18.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lasso-loop" viewBox="0 0 24 24"><path d="M17.5 9.5c-1-4-5-6-9-4.6S2.6 10.6 4.6 14c1.7 2.9 5.2 2.9 7 .8 1.5-1.7.2-4.2-2.4-4.2-3.4 0-4.4 4.2-2.2 7 1.1 1.4 2.6 2.2 4.3 2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-vector-eraser" viewBox="0 0 24 24"><path d="m14.8 4.6 4.6 4.6-9.2 9.2H5.6l-1.4-4.6 10.6-9.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m10.2 9.2 4.6 4.6M3 20.5h18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-fill-shape" viewBox="0 0 24 24"><path d="M5 11.5 12.5 4l6 6-7.5 7.5a2 2 0 0 1-2.8 0l-3.2-3.2a2 2 0 0 1 0-2.8Z" fill="currentColor"/><path d="M14 4.6 17.2 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-circle-dashed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3.4 2.6"/><circle cx="12" cy="12" r="4.4" fill="currentColor"/></symbol>
+    <symbol id="i-checker-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3.4 2.6"/><path d="M6.5 9h4v4h-4zM10.5 13h4v4h-4zM14.5 9h4v4h-4z" fill="currentColor"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17.4 3.6 20.6 6.8l-3.2 3.2M20.2 6.8H8.4a4.4 4.4 0 0 0-4.4 4.4v1.2M6.6 20.4 3.4 17.2l3.2-3.2M3.8 17.2h11.8a4.4 4.4 0 0 0 4.4-4.4v-1.2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4.2 9.4h3.4L12 5.6v12.8l-4.4-3.8H4.2a.8.8 0 0 1-.8-.8v-3.6a.8.8 0 0 1 .8-.8Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.6a7.7 7.7 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4.2 9.4h3.4L12 5.6v12.8l-4.4-3.8H4.2a.8.8 0 0 1-.8-.8v-3.6a.8.8 0 0 1 .8-.8Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m15.4 9.2 5 5.6M20.4 9.2l-5 5.6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9.2 17.6V6.2l9.4-1.9v11.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.7" cy="17.6" rx="2.5" ry="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="16.1" cy="15.7" rx="2.5" ry="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  </svg>
+
+
+  <!-- ===================== PANTALLA DE INICIO ===================== -->
+  <section id="homeScreen" class="home-screen">
+    <header class="home-header">
+      <div class="home-mini-brand">
+        <svg class="home-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="kreaGradHomeMini" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#22d3ee"/><stop offset="0.55" stop-color="#818cf8"/><stop offset="1" stop-color="#f472b6"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#kreaGradHomeMini)"/>
+          <path d="M21 17v30M21 32l15-15M26.5 26.5 39 47" fill="none" stroke="#0b1020" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="46.5" cy="18.5" r="5.2" fill="#fde68a"/>
+        </svg>
+        <span>Krea</span>
+      </div>
+      <div class="home-header-actions">
+        <button id="themeToggleBtn" class="home-round-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema">
+          <svg><use href="#i-theme"></use></svg>
+        </button>
+        <button id="homeHelpTopBtn" class="home-round-btn" type="button" title="Cómo utilizar" aria-label="Cómo utilizar">
+          <svg><use href="#i-help"></use></svg>
+        </button>
+        <button id="homeSettingsTopBtn" class="home-round-btn" type="button" title="Ajustes" aria-label="Ajustes">
+          <svg><use href="#i-sliders"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="home-content">
+      <div class="home-hero">
+        <svg class="home-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="kreaGradHomeBig" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#22d3ee"/><stop offset="0.55" stop-color="#818cf8"/><stop offset="1" stop-color="#f472b6"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#kreaGradHomeBig)"/>
+          <path d="M21 17v30M21 32l15-15M26.5 26.5 39 47" fill="none" stroke="#0b1020" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="46.5" cy="18.5" r="5.2" fill="#fde68a"/>
+        </svg>
+        <h1 class="home-title">Krea</h1>
+        <p class="home-sub">Estudio de dibujo local</p>
+      </div>
+
+      <div class="home-circles">
+        <button id="galleryBtn" class="home-circle" type="button">
+          <span class="home-circle-ico"><svg><use href="#i-gallery"></use></svg></span>
+          <span>Mi galería</span>
+        </button>
+        <button id="homeContinueBtn" class="home-circle home-circle-main" type="button">
+          <span class="home-circle-ico"><svg><use href="#i-brush"></use></svg></span>
+          <span>Continuar</span>
+        </button>
+        <button id="newProjectBtn" class="home-circle" type="button">
+          <span class="home-circle-ico"><svg><use href="#i-plus"></use></svg></span>
+          <span>Nuevo lienzo</span>
+        </button>
+      </div>
+
+      <div class="home-recent-head">
+        <h2>Proyectos recientes</h2>
+        <button id="homeGalleryLink" class="link-btn" type="button">Ver todos</button>
+      </div>
+      <div id="homeRecent" class="home-recent" aria-live="polite"></div>
+    </div>
+
+    <div class="home-waves" aria-hidden="true">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0 170 C 220 90 360 240 620 190 C 860 145 1030 70 1240 140 C 1330 168 1400 150 1440 138 L 1440 320 L 0 320 Z" fill="rgba(125, 211, 252, 0.10)"/>
+        <path d="M0 220 C 260 160 420 280 720 230 C 980 188 1140 140 1440 210 L 1440 320 L 0 320 Z" fill="rgba(165, 180, 252, 0.13)"/>
+        <path d="M0 270 C 260 220 520 310 800 270 C 1060 232 1260 250 1440 275 L 1440 320 L 0 320 Z" fill="rgba(244, 114, 182, 0.10)"/>
+      </svg>
+    </div>
+    <p class="home-foot">Krea · 100% local · sin cuentas ni membresía</p>
+  </section>
+
+  <!-- ===================== EDITOR ===================== -->
+  <section id="editorScreen" class="editor-screen hidden">
+    <header class="editor-topbar">
+      <div class="editor-title">
+        <input id="projectName" type="text" maxlength="60" value="Sin título" aria-label="Nombre del proyecto" spellcheck="false">
+        <span id="saveState" class="save-state">Guardado</span>
+        <span id="docInfo" class="chip hidden">1024 × 1024</span>
+      </div>
+      <div class="editor-top-right">
+        <button id="viewMenuBtn" class="circle-btn" type="button" title="Menú de vista" aria-label="Menú de vista">
+          <svg><use href="#i-view-pills"></use></svg>
+        </button>
+        <button id="selectionMenuBtn" class="circle-btn" type="button" title="Área de selección" aria-label="Área de selección">
+          <svg><use href="#i-select-box"></use></svg>
+        </button>
+        <button id="stabilizerBtn" class="circle-btn" type="button" title="Estabilizador" aria-label="Estabilizador">
+          <svg><use href="#i-hand-motion"></use></svg>
+        </button>
+        <button id="shapeToolBtn" class="circle-btn" type="button" title="Herramienta de forma" aria-label="Herramienta de forma">
+          <svg><use href="#i-shape-overlap"></use></svg>
+        </button>
+        <button id="rulerBtn" class="circle-btn" type="button" title="Regla" aria-label="Regla">
+          <svg><use href="#i-ruler-diag"></use></svg>
+        </button>
+        <button id="materialsBtn" class="circle-btn" type="button" title="Materiales" aria-label="Materiales">
+          <svg><use href="#i-materials-pic"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <!-- Paleta flotante de herramientas (columnas configurables) -->
+      <div id="toolPalette" class="tool-palette cols-2" aria-label="Selector de herramientas" data-slot="ToolPalette">
+        <button class="palette-item" type="button" data-tool="transform">
+          <svg><use href="#i-transform"></use></svg><span>Transformar</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="wand">
+          <svg><use href="#i-wand"></use></svg><span>Varita mágica</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="smart">
+          <svg><use href="#i-spark"></use></svg><span>Selección inteligente</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="lasso">
+          <svg><use href="#i-lasso"></use></svg><span>Lazo</span>
+        </button>
+        <button id="paletteFilterBtn" class="palette-item" type="button">
+          <svg><use href="#i-filter"></use></svg><span>Filtro FX</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="brush">
+          <svg><use href="#i-brush"></use></svg><span>Pincel</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="eraser">
+          <svg><use href="#i-eraser"></use></svg><span>Borrador</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="blur">
+          <svg><use href="#i-blur"></use></svg><span>Difuminar</span>
+        </button>
+        <button id="paletteBlurBtn" class="palette-item" type="button">
+          <svg><use href="#i-drop-blur"></use></svg><span>Desenfoque</span>
+        </button>
+        <button id="paletteSpecialBtn" class="palette-item" type="button" data-tool="special">
+          <svg><use href="#i-spark"></use></svg><span>Pluma especial</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="bucket">
+          <svg><use href="#i-bucket"></use></svg><span>Relleno</span>
+        </button>
+        <button id="paletteVectorBtn" class="palette-item" type="button">
+          <svg><use href="#i-cursor-arrow"></use></svg><span>Vector</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="text">
+          <svg><use href="#i-text"></use></svg><span>Texto</span>
+        </button>
+        <button id="paletteMangaBtn" class="palette-item" type="button">
+          <svg><use href="#i-panels"></use></svg><span>Divisor de viñetas</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="eyedropper">
+          <svg><use href="#i-picker"></use></svg><span>Cuentagotas</span>
+        </button>
+        <button id="paletteCanvasBtn" class="palette-item" type="button">
+          <svg><use href="#i-canvas-frame"></use></svg><span>Lienzo</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="rect">
+          <svg><use href="#i-rect"></use></svg><span>Marco</span>
+        </button>
+        <button class="palette-item" type="button" data-tool="shape">
+          <svg><use href="#i-shape"></use></svg><span>Forma</span>
+        </button>
+      </div>
+
+      <section class="stage-wrap" aria-label="Lienzo" data-slot="CanvasViewport">
+        <div id="canvasStage" class="stage">
+          <canvas id="freeCanvas" class="free-canvas-layer" aria-hidden="true"></canvas>
+          <canvas id="viewCanvas"></canvas>
+          <canvas id="gridCanvas"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+      </section>
+
+      <div id="selectionStatus" class="selection-pill">Sin selección</div>
+      <span id="statusHint" class="sr-only"></span>
+
+      <!-- Ventana flotante de pincel / color / capas -->
+      <aside class="sidebar" id="sidebarPanel" aria-label="Ventanas de pincel, color y capas" data-slot="InspectorDrawer">
+        <div class="sheet-head">
+          <div class="sheet-tabs" role="tablist">
+            <button class="sheet-tab active" type="button" role="tab" data-panel-tab="settings">Pincel</button>
+            <button class="sheet-tab" type="button" role="tab" data-panel-tab="color">Color</button>
+            <button class="sheet-tab" type="button" role="tab" data-panel-tab="layers">Capas</button>
+          </div>
+          <button id="closePanelBtn" class="icon-btn" type="button" title="Cerrar ventana" aria-label="Cerrar ventana">
+            <svg><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <!-- PINCEL -->
+          <div id="panelSettings" class="sheet-pane active">
+            <section class="panel brush-window" data-slot="BrushCatalogDrawer">
+              <div class="panel-head">
+                <h2 id="toolPanelTitle">Pincel</h2>
+                <span id="toolShortcut" class="muted">B</span>
+              </div>
+
+              <div class="brush-presets-head">Pinceles</div>
+              <div id="brushPresetList" class="brush-preset-list"></div>
+
+              <div class="tool-options" data-options="brush eraser">
+                <label class="slider-row">
+                  <span>Tamaño</span>
+                  <input id="optSize" type="range" min="0.3" max="220" step="0.1" value="24">
+                  <output id="optSizeVal">24 px</output>
+                </label>
+                <label class="slider-row">
+                  <span>Opacidad</span>
+                  <input id="optOpacity" type="range" min="1" max="100" value="100">
+                  <output id="optOpacityVal">100%</output>
+                </label>
+                <label class="slider-row">
+                  <span>Dureza</span>
+                  <input id="optHardness" type="range" min="0" max="100" value="80">
+                  <output id="optHardnessVal">80%</output>
+                </label>
+                <label class="slider-row">
+                  <span>Estabilizador</span>
+                  <input id="optStabilizer" type="range" min="0" max="100" value="30">
+                  <output id="optStabilizerVal">30</output>
+                </label>
+                <label class="check-row">
+                  <input id="optPressure" type="checkbox" checked>
+                  <span>Sensibilidad a presión / lápiz</span>
+                </label>
+              </div>
+
+              <div class="tool-options hidden" data-options="bucket">
+                <label class="slider-row">
+                  <span>Tolerancia</span>
+                  <input id="optBucketTol" type="range" min="0" max="100" value="28">
+                  <output id="optBucketTolVal">28</output>
+                </label>
+                <label class="check-row">
+                  <input id="optBucketContig" type="checkbox" checked>
+                  <span>Solo zona contigua</span>
+                </label>
+                <label class="field-row">
+                  <span>Muestrear</span>
+                  <select id="optBucketSample">
+                    <option value="layer">Capa activa</option>
+                    <option value="composite">Composición visible</option>
+                  </select>
+                </label>
+                <p class="hint">Toca el lienzo para rellenar un área con el color actual.</p>
+              </div>
+
+              <div class="tool-options hidden" data-options="wand">
+                <label class="slider-row">
+                  <span>Tolerancia</span>
+                  <input id="optWandTol" type="range" min="0" max="100" value="28">
+                  <output id="optWandTolVal">28</output>
+                </label>
+                <label class="check-row">
+                  <input id="optWandContig" type="checkbox" checked>
+                  <span>Solo zona contigua</span>
+                </label>
+                <div class="seg-row">
+                  <span>Modo</span>
+                  <div class="segmented" data-segmented="wand">
+                    <button type="button" data-value="new" class="active">Nueva</button>
+                    <button type="button" data-value="add">Añadir</button>
+                    <button type="button" data-value="subtract">Restar</button>
+                  </div>
+                </div>
+                <p class="hint">Toca un color para seleccionar áreas similares.</p>
+              </div>
+
+              <div class="tool-options hidden" data-options="lasso">
+                <div class="seg-row">
+                  <span>Modo</span>
+                  <div class="segmented" data-segmented="lasso">
+                    <button type="button" data-value="new" class="active">Nueva</button>
+                    <button type="button" data-value="add">Añadir</button>
+                    <button type="button" data-value="subtract">Restar</button>
+                  </div>
+                </div>
+                <p class="hint">Arrastra sobre el lienzo para rodear un área; se cierra al soltar.</p>
+              </div>
+
+              <div class="tool-options hidden" data-options="rect">
+                <div class="seg-row">
+                  <span>Modo</span>
+                  <div class="segmented" data-segmented="rect">
+                    <button type="button" data-value="new" class="active">Nueva</button>
+                    <button type="button" data-value="add">Añadir</button>
+                    <button type="button" data-value="subtract">Restar</button>
+                  </div>
+                </div>
+                <p class="hint">Arrastra para seleccionar un marco rectangular.</p>
+              </div>
+
+              <div class="tool-options hidden" data-options="eyedropper">
+                <p class="hint">Toca sobre el lienzo para tomar su color como color principal.</p>
+              </div>
+
+              <div id="selectionActions" class="selection-actions hidden">
+                <button id="invertSelectionBtn" class="btn small" type="button" title="Invertir la selección">
+                  <svg><use href="#i-invert"></use></svg><span>Invertir</span>
+                </button>
+                <button id="clearSelectionBtn" class="btn small" type="button" title="Quitar la selección">
+                  <svg><use href="#i-selection-clear"></use></svg><span>Quitar</span>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- CAPAS (v3, paridad ibisPaint) -->
+          <div id="panelLayers" class="sheet-pane">
+            <section class="panel layers-panel" data-v3="1" data-slot="LayerStackPanel">
+              <div class="panel-head lp-head">
+                <h2>Capa</h2>
+                <button id="edit3dLayerBtn" class="lp-3d-pill hidden" type="button" title="Editar capa 3D">Editar capa 3D</button>
+                <span id="animLayerBadge" class="anim-layer-badge hidden" title="Capas sincronizadas entre todos los fotogramas (estilo FlipaClip)">Capas sincronizadas</span>
+                <span id="layerCount" class="muted lp-count">1</span>
+              </div>
+              <div class="lp-grid">
+                <div class="lp-left">
+                  <div class="lp-preview"><canvas id="layerPanelPreview" width="180" height="180"></canvas></div>
+                  <div class="lp-actions">
+                    <button id="addLayerBtn" class="lp-act" type="button" title="Añadir capa" aria-label="Añadir capa" aria-haspopup="menu"><svg><use href="#i-plus"></use></svg></button>
+                    <button id="duplicateLayerBtn" class="lp-act" type="button" title="Clonar capa" aria-label="Clonar capa"><svg><use href="#i-clone-layer"></use></svg></button>
+                    <button id="layerSpecialBtn" class="lp-act" type="button" title="Añade una Capa Especial" aria-label="Añade una Capa Especial"><svg><use href="#i-plus-square"></use></svg></button>
+                    <button id="lpMergeBtn" class="lp-act" type="button" title="Combinar hacia abajo" aria-label="Combinar hacia abajo"><svg><use href="#i-flip-v"></use></svg></button>
+                    <button id="lpCanvasLayerBtn" class="lp-act" type="button" title="Importar foto desde la galería" aria-label="Importar foto desde la galería"><svg><use href="#i-camera"></use></svg></button>
+                    <button id="importLayerBtn" type="button" title="Importar imagen como capa" hidden></button>
+                    <button id="moveLayerUpBtn" type="button" hidden></button>
+                    <button id="moveLayerDownBtn" type="button" hidden></button>
+                    <button id="deleteLayerBtn" type="button" hidden></button>
+                  </div>
+                </div>
+                <div class="lp-center layers-center">
+                  <div id="layerList" class="layer-list" role="listbox" aria-label="Lista de capas"></div>
+                  <div class="bg-row">
+                    <span>Fondo</span>
+                    <div class="bg-buttons">
+                      <button type="button" class="bg-btn bg-btn-color" id="bgColorBtn" title="Color del lienzo" aria-label="Color del lienzo"></button>
+                      <button type="button" class="bg-btn bg-btn-checker" data-bg="checker" title="Fondo transparente (cuadrícula clara)" aria-label="Fondo transparente"></button>
+                      <button type="button" class="bg-btn bg-btn-checker bg-btn-checker-dark" data-bg="checker-dark" title="Fondo transparente (cuadrícula oscura)" aria-label="Fondo transparente oscuro"></button>
+                      <button type="button" class="bg-btn bg-btn-texture" id="bgTextureBtn" title="Textura del lienzo" aria-label="Textura del lienzo"><svg><use href="#i-canvas-texture"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="lp-rail" id="lpRail" role="toolbar" aria-label="Acciones de capa">
+                  <button type="button" class="lp-rail-btn" data-lp="clear" title="Limpiar capa" aria-label="Limpiar capa"><svg><use href="#i-clear-layer"></use></svg></button>
+                  <button type="button" class="lp-rail-btn" data-lp="invert" title="Invertir color de la capa" aria-label="Invertir color de la capa"><svg><use href="#i-invert"></use></svg></button>
+                  <button type="button" class="lp-rail-btn" data-lp="move" title="Mover / Transformar capa" aria-label="Mover / Transformar capa"><svg><use href="#i-transform"></use></svg></button>
+                  <button type="button" class="lp-rail-btn" data-lp="flip-h" title="Voltear horizontalmente" aria-label="Voltear horizontalmente"><svg><use href="#i-flip-h"></use></svg></button>
+                  <button type="button" class="lp-rail-btn" data-lp="flip-v" title="Voltear verticalmente" aria-label="Voltear verticalmente"><svg><use href="#i-flip-v"></use></svg></button>
+                  <button type="button" class="lp-rail-btn" data-lp="merge-next" title="Incorporar a la sig. capa" aria-label="Incorporar a la sig. capa"><svg><use href="#i-merge-line"></use></svg></button>
+                  <button type="button" class="lp-rail-btn" data-lp="delete" title="Eliminar capa" aria-label="Eliminar capa"><svg><use href="#i-trash"></use></svg></button>
+                  <button type="button" class="lp-rail-btn lp-rail-fx" data-lp="fx" title="Filtros (FX) de la capa" aria-label="Filtros FX">FX</button>
+                  <button type="button" class="lp-rail-btn" data-lp="more" title="Más acciones" aria-label="Más acciones" aria-haspopup="menu"><svg><use href="#i-more-v"></use></svg></button>
+                </div>
+              </div>
+              <div id="layerAddMenu" class="lp-pop lp-add-menu hidden" role="menu" aria-label="Añadir capa">
+                <button type="button" role="menuitem" data-addlayer="folder"><svg><use href="#i-folder-plus"></use></svg><span>Añadir carpeta</span></button>
+                <button type="button" role="menuitem" data-addlayer="vector"><svg><use href="#i-vector-square"></use></svg><span>Añadir capa vectorial</span></button>
+                <button type="button" role="menuitem" data-addlayer="3d"><svg><use href="#i-cube"></use></svg><span>Añadir capa 3D</span></button>
+                <button type="button" role="menuitem" data-addlayer="adjust"><svg><use href="#i-fx-square"></use></svg><span>Agregar capa de ajuste</span></button>
+                <button type="button" role="menuitem" data-addlayer="clone"><svg><use href="#i-clone-layer"></use></svg><span>Clonar capa</span></button>
+                <button type="button" role="menuitem" data-addlayer="from-folder" class="hidden-special"><svg><use href="#i-folder"></use></svg><span>Añade una Capa desde la Carpeta</span></button>
+                <button type="button" role="menuitem" data-addlayer="canvas"><svg><use href="#i-camera"></use></svg><span>Importar foto desde la galería</span></button>
+              </div>
+              <div id="layerMenuPop" class="lp-pop lp-more-menu hidden" role="menu" aria-label="Acciones de capa">
+                <button type="button" role="menuitem" data-lmenu="white-gray">Blanco a transparente (Escala de grises)</button>
+                <button type="button" role="menuitem" data-lmenu="white-color">Blanco a transparente (Color)</button>
+                <button type="button" role="menuitem" data-lmenu="select-opacity">Selecciona la opacidad</button>
+                <button type="button" role="menuitem" data-lmenu="rename">Renombrar capa</button>
+                <button type="button" role="menuitem" data-lmenu="lock">Bloquear capa</button>
+                <button type="button" role="menuitem" data-lmenu="solo">Iniciar Modo Solo</button>
+                <button type="button" role="menuitem" data-lmenu="up">Subir capa</button>
+                <button type="button" role="menuitem" data-lmenu="down">Bajar capa</button>
+                <button type="button" role="menuitem" data-lmenu="rasterize">Rasterizar</button>
+                <button type="button" role="menuitem" data-lmenu="png">Guardar como PNG Transparente</button>
+              </div>
+              <div class="lp-bottom">
+                <div class="lp-bottom-row">
+                  <div class="lp-bottom-left">
+                    <button type="button" id="lpMergeDownBtn" class="lp-bottom-ico lp-clip-btn" title="Capa o máscara de recorte (clipping)" aria-label="Capa o máscara de recorte"><svg><use href="#i-merge-curve"></use></svg></button>
+                    <button type="button" id="lpAlphaBtn" class="lp-bottom-ico lp-alpha" title="Bloqueo alfa" aria-label="Bloqueo alfa">α</button>
+                  </div>
+                  <button type="button" id="layerBlendBtn" class="blend-btn lp-blend"><strong id="layerBlendBtnLabel">Normal</strong><svg><use href="#i-chevron-down"></use></svg></button>
+                </div>
+                <div class="lp-op-row">
+                  <output id="layerOpacityVal" class="lp-op-val">100%</output>
+                  <button type="button" id="layerOpMinus" class="lp-step" aria-label="Reducir opacidad">−</button>
+                  <input id="layerOpacity" type="range" min="0" max="100" value="100" aria-label="Opacidad de capa">
+                  <button type="button" id="layerOpPlus" class="lp-step" aria-label="Aumentar opacidad">+</button>
+                </div>
+                <div class="lp-legacy" hidden>
+                  <select id="layerBlend" aria-hidden="true">
+                      <option value="source-over">Normal</option>
+                      <option value="multiply">Multiplicar</option>
+                      <option value="screen">Trama</option>
+                      <option value="overlay">Superponer</option>
+                      <option value="darken">Oscurecer</option>
+                      <option value="lighten">Aclarar</option>
+                      <option value="color-dodge">Sobreexponer color</option>
+                      <option value="color-burn">Subexponer color</option>
+                      <option value="hard-light">Luz fuerte</option>
+                      <option value="soft-light">Luz suave</option>
+                      <option value="difference">Diferencia</option>
+                      <option value="exclusion">Exclusión</option>
+                      <option value="hue">Tono</option>
+                      <option value="saturation">Saturación</option>
+                      <option value="color">Color</option>
+                      <option value="luminosity">Luminosidad</option>
+                      <option value="lighter">Añadir / aclarar</option>
+                  </select>
+                  <div id="layerFlags"></div>
+                  <div id="layerMoreMenu" class="layer-more-menu hidden"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Ventana flotante de Color independiente (permanece abierta como ventana estática) -->
+      <aside class="sidebar color-float-window" id="colorFloatWindow" aria-label="Ventana de color" data-slot="ColorFloatWindow">
+        <div class="sheet-body">
+          <div id="panelColor" class="sheet-pane" data-slot="ColorPanel">
+            <section class="panel color-panel">
+              <div class="panel-head">
+                <h2>Color</h2>
+                <span id="colorHexLabel" class="muted mono">#1F2937</span>
+              </div>
+              <div class="color-row">
+                <label class="color-well" title="Elegir color">
+                  <input id="colorInput" type="color" value="#1f2937" aria-label="Color principal">
+                  <span></span>
+                </label>
+                <div class="palette" id="palette" aria-label="Paleta rápida"></div>
+              </div>
+              <p class="hint">Elige un color de la paleta o toca el recuadro para abrir el selector de color.</p>
+            </section>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- Barra de animación sobre el lienzo (modo Animación) -->
+      <div id="animBar" class="anim-bar" hidden aria-label="Barra de animación">
+        <div class="anim-bar-head">
+          <span id="animBarInfo" class="anim-bar-info">1/1</span>
+        </div>
+        <div class="anim-bar-main">
+          <div id="animBarFrames" class="anim-bar-frames" aria-label="Clips de dibujo de la animación"></div>
+          <div class="anim-bar-actions">
+            <button id="animBarAdd" class="anim-circle-btn" type="button" title="Añadir fotograma" aria-label="Añadir fotograma"><svg><use href="#i-plus"></use></svg></button>
+            <button id="animBarPlay" class="anim-circle-btn anim-circle-play" type="button" title="Reproducir" aria-label="Reproducir"><svg><use href="#i-play"></use></svg></button>
+            <button id="animBarMore" class="anim-circle-btn" type="button" title="Más opciones de animación" aria-label="Más opciones de animación" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-more-v"></use></svg></button>
+          </div>
+        </div>
+        <div id="animBarMenu" class="anim-bar-menu hidden" role="menu" aria-label="Opciones de animación">
+          <button type="button" class="anim-menu-item" data-anim-action="settings" role="menuitem"><svg><use href="#i-settings"></use></svg><span>Configuración de animación</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="audio" role="menuitem"><svg><use href="#i-music"></use></svg><span>Importar audio local</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="video-mode" role="menuitem"><svg><use href="#i-camera"></use></svg><span>Convertir a modo vídeo (60 fps)</span></button>
+          <div class="anim-menu-title">Línea de tiempo (modo clip)</div>
+          <button type="button" class="anim-menu-item" data-anim-action="clip-mode" role="menuitemcheckbox" aria-checked="false"><svg><use href="#i-copy"></use></svg><span>Modo clip</span><i class="anim-menu-switch" aria-hidden="true"><b></b></i></button>
+          <button type="button" class="anim-menu-item" data-anim-action="free-canvas" role="menuitemcheckbox" aria-checked="false"><svg><use href="#i-free-canvas"></use></svg><span>Dibujar fuera del lienzo (Free Canvas)</span><i class="anim-menu-switch" aria-hidden="true"><b></b></i></button>
+          <button type="button" class="anim-menu-item" data-anim-action="bg-trim" role="menuitem"><svg><use href="#i-crop"></use></svg><span>Recortar tramos de imagen y vídeo…</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="keyframe" role="menuitem"><svg><use href="#i-keyframe"></use></svg><span>Keyframes de la capa actual…</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="clip-copy" role="menuitem"><svg><use href="#i-copy"></use></svg><span>Copiar fotogramas</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="clip-cut" role="menuitem"><svg><use href="#i-trash"></use></svg><span>Cortar fotogramas</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="clip-paste" role="menuitem"><svg><use href="#i-plus-square"></use></svg><span>Pegar fotogramas</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="dup-section" role="menuitem"><svg><use href="#i-layers"></use></svg><span>Duplicar sección de fotogramas…</span></button>
+          <div class="anim-menu-title">Fotograma</div>
+          <button type="button" class="anim-menu-item" data-anim-action="clip-config" role="menuitem"><svg><use href="#i-sliders"></use></svg><span>Configuración del fotograma</span></button>
+          <button type="button" class="anim-menu-item" data-anim-action="duplicate" role="menuitem"><svg><use href="#i-copy"></use></svg><span>Duplicar fotograma</span></button>
+          <button type="button" class="anim-menu-item danger" data-anim-action="delete" role="menuitem"><svg><use href="#i-trash"></use></svg><span>Eliminar fotograma</span></button>
+          <div class="anim-menu-sep" id="animMenuAudioSep" hidden></div>
+          <button type="button" class="anim-menu-item danger" id="animMenuAudioClear" data-anim-action="audio-clear" role="menuitem" hidden><svg><use href="#i-trash"></use></svg><span>Borrar pista de audio</span></button>
+        </div>
+        <div id="animClipPanel" class="anim-clip-panel hidden" role="region" aria-label="Modo clip" data-slot="ClipTimeline">
+          <button type="button" id="animClipGrab" class="aclip-grab" title="Subir o bajar la línea de tiempo" aria-label="Subir o bajar la línea de tiempo" aria-expanded="true"><span class="aclip-grab-pill"></span><span class="aclip-grab-label">Línea de tiempo</span></button>
+          <div class="aclip-toolbar" role="toolbar" aria-label="Controles de modo clip">
+            <button type="button" id="animClipPlay" class="aclip-tool aclip-round" title="Reproducir" aria-label="Reproducir"><svg><use href="#i-play"></use></svg></button>
+            <button type="button" id="animClipAdd" class="aclip-tool aclip-round" title="Añadir fotograma en blanco" aria-label="Añadir fotograma en blanco"><svg><use href="#i-plus"></use></svg></button>
+            <button type="button" id="animClipFpsBtn" class="aclip-tool aclip-fps" title="Fotogramas por segundo" aria-haspopup="listbox" aria-expanded="false">12 FPS</button>
+            <div id="animClipFpsPop" class="aclip-pop hidden" role="listbox" aria-label="Fotogramas por segundo"></div>
+            <button type="button" id="animClipFixBg" class="aclip-tool" title="Fijar el fondo (bloquear cambios del fondo)" aria-pressed="false"><svg><use href="#i-lock"></use></svg><span>Fijar BG</span></button>
+            <button type="button" id="animClipFree" class="aclip-tool" title="Free Canvas: dibujar fuera del lienzo" aria-pressed="false"><svg><use href="#i-free-canvas"></use></svg><span>Free canvas</span></button>
+            <button type="button" id="animClipTrim" class="aclip-tool" title="Recortar tramos de imagen y vídeo del fondo"><svg><use href="#i-crop"></use></svg><span>Recortar</span></button>
+            <button type="button" id="animClipKeyframe" class="aclip-tool" title="Keyframes de la capa actual"><svg><use href="#i-keyframe"></use></svg><span>Keyframe</span></button>
+            <button type="button" id="animClipManual" class="aclip-tool" title="Selección manual de fotogramas" aria-pressed="false"><svg><use href="#i-select-box"></use></svg><span>Sel. Manual</span></button>
+            <button type="button" id="animClipCopy" class="aclip-tool" title="Copiar fotogramas seleccionados"><svg><use href="#i-copy"></use></svg><span>Copiar</span></button>
+            <button type="button" id="animClipBack" class="aclip-tool" title="Insertar fotogramas copiados detrás" disabled><span class="aclip-tri">◀</span><span>Atrás</span></button>
+            <button type="button" id="animClipFwd" class="aclip-tool" title="Insertar fotogramas copiados delante" disabled><span class="aclip-tri">▶</span><span>Adelante</span></button>
+            <span class="aclip-spacer"></span>
+            <button type="button" id="animClipMore" class="aclip-tool aclip-round" title="Más opciones de animación" aria-label="Más opciones de animación" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-more-v"></use></svg></button>
+            <button type="button" id="animClipClose" class="aclip-tool aclip-round aclip-close" title="Salir de modo clip" aria-label="Salir de modo clip">✕</button>
+          </div>
+          <div id="animClipFilmstrip" class="aclip-filmstrip" role="listbox" aria-label="Tira de fotogramas"></div>
+          <div id="animAudioPop" class="aclip-pop aclip-audio-pop hidden" role="dialog" aria-label="Ajustes de la pista de audio">
+            <div class="aclip-audio-pop-head"><b id="animAudioPopTitle">Audio 1</b><button type="button" id="animAudioPopClose" class="aclip-pop-close" title="Cerrar" aria-label="Cerrar">✕</button></div>
+            <div class="aclip-audio-pop-file" id="animAudioPopFile">Sin pista de audio</div>
+            <label class="aclip-audio-field"><span>Volumen</span><input type="range" id="animAudioVolume" min="0" max="100" step="1" value="100"><output id="animAudioVolumeVal">100%</output></label>
+            <label class="aclip-audio-field"><span>Desfase</span><input type="range" id="animAudioOffset" min="0" max="2000" step="10" value="0"><output id="animAudioOffsetVal">0 ms</output></label>
+            <label class="aclip-audio-field"><span>Inicio</span><input type="range" id="animAudioTrimStart" min="0" max="1000" step="10" value="0"><output id="animAudioTrimStartVal">0.00 s</output></label>
+            <label class="aclip-audio-field"><span>Fin</span><input type="range" id="animAudioTrimEnd" min="0" max="1000" step="10" value="1000"><output id="animAudioTrimEndVal">0.00 s</output></label>
+            <div class="aclip-audio-times">
+              <label><span>Inicio exacto</span><span class="aclip-time-input"><input type="number" id="animAudioTrimStartNum" min="0" step="0.01" value="0" aria-label="Inicio exacto en segundos"><em>s</em></span></label>
+              <label><span>Fin exacto</span><span class="aclip-time-input"><input type="number" id="animAudioTrimEndNum" min="0" step="0.01" value="0" aria-label="Fin exacto en segundos"><em>s</em></span></label>
+            </div>
+            <label class="aclip-audio-field"><span>Fundido de entrada</span><input type="range" id="animAudioFadeIn" min="0" max="2000" step="10" value="0"><output id="animAudioFadeInVal">0.00 s</output></label>
+            <label class="aclip-audio-field"><span>Fundido de salida</span><input type="range" id="animAudioFadeOut" min="0" max="2000" step="10" value="0"><output id="animAudioFadeOutVal">0.00 s</output></label>
+            <label class="aclip-audio-check"><input type="checkbox" id="animAudioLoop"><span>Repetir pista en bucle</span></label>
+            <div class="aclip-audio-pop-actions">
+              <button type="button" id="animAudioTrimReset">Restablecer recorte</button>
+              <button type="button" id="animAudioTrackClear">Quitar audio</button>
+              <button type="button" id="animAudioTrackDel">Eliminar pista</button>
+            </div>
+          </div>
+          <div id="animBgTrimPop" class="aclip-pop aclip-audio-pop aclip-tool-pop aclip-bgtrim-pop hidden" role="dialog" aria-label="Recortar tramos de imagen y vídeo">
+            <div class="aclip-audio-pop-head"><b>Recortar tramos</b><button type="button" id="animBgTrimClose" class="aclip-pop-close" title="Cerrar" aria-label="Cerrar">✕</button></div>
+            <div class="aclip-audio-pop-file" id="animBgTrimName">Fondo / BG</div>
+            <label class="aclip-audio-field"><span>Desde F</span><input type="range" id="animBgTrimStartF" min="0" max="0" step="1" value="0"><output id="animBgTrimStartFVal">F1</output></label>
+            <label class="aclip-audio-field"><span>Hasta F</span><input type="range" id="animBgTrimEndF" min="0" max="0" step="1" value="0"><output id="animBgTrimEndFVal">F1</output></label>
+            <div id="animBgTrimVideoFields">
+              <label class="aclip-audio-field"><span>Inicio vídeo</span><input type="range" id="animBgTrimStartT" min="0" max="1" step="0.01" value="0"><output id="animBgTrimStartTVal">0.00 s</output></label>
+              <label class="aclip-audio-field"><span>Fin vídeo</span><input type="range" id="animBgTrimEndT" min="0" max="1" step="0.01" value="1"><output id="animBgTrimEndTVal">0.00 s</output></label>
+            </div>
+            <p class="hint" id="animBgTrimHint">El fondo queda fijo detrás de las capas en cada fotograma del tramo elegido.</p>
+            <div class="aclip-audio-pop-actions">
+              <button type="button" id="animBgTrimReset">Restablecer</button>
+              <button type="button" id="animBgTrimDone">Listo</button>
+            </div>
+          </div>
+          <div id="animKeyframePop" class="aclip-pop aclip-audio-pop aclip-tool-pop aclip-keyframe-pop hidden" role="dialog" aria-label="Keyframes de la capa actual">
+            <div class="aclip-audio-pop-head"><b id="animKfTitle">Keyframes</b><button type="button" id="animKfClose" class="aclip-pop-close" title="Cerrar" aria-label="Cerrar">✕</button></div>
+            <div class="aclip-audio-pop-file" id="animKfInfo">Capa actual</div>
+            <label class="aclip-audio-field"><span>Posición X</span><input type="range" id="animKfX" min="-200" max="200" step="1" value="0"><output id="animKfXVal">0 px</output></label>
+            <label class="aclip-audio-field"><span>Posición Y</span><input type="range" id="animKfY" min="-200" max="200" step="1" value="0"><output id="animKfYVal">0 px</output></label>
+            <label class="aclip-audio-field"><span>Escala</span><input type="range" id="animKfScale" min="10" max="300" step="1" value="100"><output id="animKfScaleVal">100%</output></label>
+            <label class="aclip-audio-field"><span>Rotación</span><input type="range" id="animKfRot" min="-180" max="180" step="1" value="0"><output id="animKfRotVal">0°</output></label>
+            <label class="aclip-audio-field"><span>Opacidad</span><input type="range" id="animKfOpacity" min="0" max="100" step="1" value="100"><output id="animKfOpacityVal">100%</output></label>
+            <div class="aclip-audio-pop-actions">
+              <button type="button" id="animKfDelete">Eliminar keyframe actual</button>
+              <button type="button" id="animKfDone">Listo</button>
+            </div>
+          </div>
+          <div class="aclip-body">
+            <div class="aclip-side">
+              <div class="aclip-side-head"><button type="button" id="animClipLayerAdd" class="aclip-addlayer"><svg><use href="#i-plus"></use></svg><span>Capa</span></button><button type="button" id="animClipAudioAdd" class="aclip-addlayer aclip-addaudio" title="Añadir pista de audio"><svg><use href="#i-music"></use></svg><span>Audio</span></button></div>
+              <div id="animClipSideRows" class="aclip-side-rows"></div>
+              <div class="aclip-side-foot"></div>
+            </div>
+            <div class="aclip-right">
+              <div class="aclip-ruler-scroll" id="animClipRulerScroll"><div class="aclip-ruler" id="animClipRuler"></div></div>
+              <div class="aclip-tracks" id="animClipTracks">
+                <div class="aclip-tracks-inner" id="animClipTracksInner">
+                  <div id="animClipLanes"></div>
+                </div>
+              </div>
+              <div class="aclip-range-scroll" id="animClipRangeScroll"><div class="aclip-rangebar" id="animClipRangeBar"></div></div>
+              <div class="aclip-playhead" id="animClipPlayhead"></div>
+            </div>
+          </div>
+          <div class="aclip-transport">
+            <button type="button" id="animClipPrev" class="aclip-transport-step" title="Fotograma anterior" aria-label="Fotograma anterior"><svg><use href="#i-chevron-left"></use></svg></button>
+            <button type="button" id="animClipCenterPlay" class="aclip-transport-play" title="Reproducir" aria-label="Reproducir"><svg><use href="#i-play"></use></svg></button>
+            <button type="button" id="animClipNext" class="aclip-transport-step" title="Fotograma siguiente" aria-label="Fotograma siguiente"><svg><use href="#i-chevron-right"></use></svg></button>
+            <button type="button" id="animClipRangeLoop" class="aclip-transport-loop" title="Bucle del rango seleccionado" aria-label="Bucle del rango seleccionado" aria-pressed="false" disabled><svg><use href="#i-repeat"></use></svg></button>
+            <span id="animClipTransportInfo" class="aclip-transport-info">F1/1 · 0.00 s</span>
+          </div>
+          <div class="aclip-foot-status"><span id="animClipLayerHint"></span><span id="animRecStatus" class="anim-rec-status">Sin grabación</span></div>
+        </div>
+      </div>
+
+      <!-- Tira rápida de tamaño y opacidad -->
+      <div class="quick-strip" id="quickStrip" data-slot="ClipSlidersDrawer">
+        <div class="quick-readout" title="Grosor actual"><span id="sizeCircleReadout">24</span><small>px</small></div>
+        <button id="qSettingsBtn" class="quick-gear" type="button" title="Más ajustes de pincel" aria-label="Más ajustes de pincel">
+          <svg><use href="#i-sliders"></use></svg>
+        </button>
+        <div class="quick-sliders">
+          <div class="quick-slider-row qs-size-row">
+            <output class="qs-value" id="qsSizeVal">24.0</output>
+            <button id="qSizeMinus" class="qs-btn" type="button" aria-label="Reducir tamaño">−</button>
+            <input id="qSize" type="range" min="0.3" max="220" step="0.1" value="24" aria-label="Tamaño rápido">
+            <button id="qSizePlus" class="qs-btn" type="button" aria-label="Aumentar tamaño">+</button>
+          </div>
+          <div class="quick-slider-row qs-opacity-row">
+            <output class="qs-value" id="qsOpacityVal">100</output>
+            <button id="qOpacityMinus" class="qs-btn" type="button" aria-label="Reducir opacidad">−</button>
+            <input id="qOpacity" type="range" min="1" max="100" value="100" aria-label="Opacidad rápida">
+            <button id="qOpacityPlus" class="qs-btn" type="button" aria-label="Aumentar opacidad">+</button>
+          </div>
+          <div class="quick-slider-row qs-zoom-row">
+            <output class="qs-value" id="qsZoomVal">100%</output>
+            <button id="qZoomMinus" class="qs-btn" type="button" title="Alejar" aria-label="Alejar zoom">−</button>
+            <div class="csp-zoom-slider" id="cspZoomSlider">
+              <span class="csp-zoom-fill" aria-hidden="true"></span>
+              <input id="qZoom" type="range" min="0" max="1000" step="1" value="317" aria-label="Zoom del lienzo">
+            </div>
+            <button id="qZoomPlus" class="qs-btn" type="button" title="Acercar" aria-label="Acercar zoom">+</button>
+          </div>
+        </div>
+        <button id="quickStripToggle" class="quick-collapse" type="button" title="Ocultar sliders" aria-label="Ocultar sliders" aria-expanded="true">»</button>
+      </div>
+
+      <!-- Barra inferior principal -->
+      <nav class="bottombar" aria-label="Barra inferior principal" data-slot="ToolDock">
+        <button id="quickSwapBtn" class="bottom-btn has-swap-mark" type="button" title="Alternar pincel / borrador" aria-label="Alternar pincel / borrador">
+          <svg class="swap-main" aria-hidden="true"><use href="#i-swap-tools"></use></svg>
+        </button>
+        <button id="railBrushBtn" class="bottom-btn" type="button" title="Pincel" aria-label="Pincel">
+          <svg><use href="#i-brush"></use></svg>
+        </button>
+        <button id="sizeCircleBtn" class="bottom-size-btn" type="button" title="Grosor del pincel" aria-label="Grosor del pincel">
+          <span id="sizeCircleVal">24</span>
+        </button>
+        <button id="railColorBtn" class="bottom-color-btn" type="button" title="Color y paletas" aria-label="Color y paletas">
+          <span id="railColorDot"></span>
+        </button>
+        <button id="fullScreenBtn" class="bottom-btn bottom-fullscreen" type="button" title="Modo toggle (transparentar interfaz)" aria-label="Modo toggle (transparentar interfaz)" aria-pressed="false">
+          <svg><use href="#i-arrow-down"></use></svg>
+        </button>
+        <button id="undoBtn" class="bottom-btn bottom-undo" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled>
+          <svg><use href="#i-undo"></use></svg>
+        </button>
+        <button id="redoBtn" class="bottom-btn bottom-redo" type="button" title="Rehacer (Ctrl+Shift+Z)" aria-label="Rehacer" disabled>
+          <svg><use href="#i-redo"></use></svg>
+        </button>
+        <button id="railLayersBtn" class="bottom-btn bottom-layers" type="button" title="Panel de capas" aria-label="Panel de capas">
+          <svg><use href="#i-layers"></use></svg>
+          <span id="layerBadge" class="layer-badge">1</span>
+        </button>
+        <button id="backMenuBtn" class="bottom-btn bottom-back" type="button" title="Menú de la flecha izquierda" aria-label="Menú de la flecha izquierda">
+          <svg><use href="#i-back"></use></svg>
+        </button>
+      </nav>
+      <button id="exitZenBtn" class="exit-zen-btn hidden" type="button" title="Salir de pantalla completa">
+        <svg><use href="#i-close"></use></svg><span>Salir</span>
+      </button>
+    </main>
+  </section>
+
+  <!-- Nuevo lienzo -->
+  <dialog id="newDialog" class="dialog new-dialog">
+    <div class="dialog-head">
+      <h2>Nuevo lienzo</h2>
+      <button class="icon-btn dialog-close" type="button" data-close="newDialog" aria-label="Cerrar">
+        <svg><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <div class="dialog-body new-canvas-body">
+      <details class="new-advanced" id="newAdvanced">
+        <summary><span>Nombre y carpeta</span><small id="newAdvancedSummary">Sin título · Sin carpeta</small></summary>
+        <label class="field-block">
+          <span>Nombre del proyecto</span>
+          <input id="newName" type="text" maxlength="60" value="Sin título" spellcheck="false">
+        </label>
+        <div class="field-block">
+          <span>Carpeta</span>
+          <div class="grid-folder-row">
+            <select id="newFolder" aria-label="Carpeta del nuevo proyecto"></select>
+            <button type="button" id="newImportPhotoBtn" class="btn small"><svg><use href="#i-image"></use></svg><span>Importar foto</span></button>
+            <input type="file" id="newImportPhotoFile" accept="image/*" hidden>
+          </div>
+        </div>
+      </details>
+      <div id="presetGrid" class="preset-sections">
+        <div class="preset-section">
+          <h3>Ilustración</h3>
+          <button type="button" class="preset size-row" data-w="32" data-h="32" data-dpi="96">
+            <span class="size-ico"></span><span class="size-name">Personalizado</span><span class="size-meta">32 × 32 editable</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1080" data-h="2408" data-dpi="144">
+            <span class="size-ico tall"></span><span class="size-name">HD (Calidad)</span><span class="size-meta">1080 × 2408</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="2048" data-h="2048" data-dpi="144">
+            <span class="size-ico"></span><span class="size-name">1 : 1 (2K)</span><span class="size-meta">2048 × 2048</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1536" data-h="2048" data-dpi="144">
+            <span class="size-ico"></span><span class="size-name">3 : 4 (2K)</span><span class="size-meta">1536 × 2048</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1080" data-h="1920" data-dpi="144">
+            <span class="size-ico tall"></span><span class="size-name">9 : 16 (2K)</span><span class="size-meta">1080 × 1920</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1500" data-h="500" data-dpi="96">
+            <span class="size-ico wide"></span><span class="size-name">Encabezado X</span><span class="size-meta">1500 × 500</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="370" data-h="320" data-dpi="96">
+            <span class="size-ico wide"></span><span class="size-name">Sello Chat</span><span class="size-meta">370 × 320</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="690" data-h="4096" data-dpi="144">
+            <span class="size-ico tall"></span><span class="size-name">Vertical</span><span class="size-meta">690 × 4096</span>
+          </button>
+        </div>
+        <div class="preset-section">
+          <h3>Para imprimir</h3>
+          <button type="button" class="preset size-row" data-w="744" data-h="1148" data-dpi="300">
+            <span class="size-ico"></span><span class="size-name">Manuscrito de manga</span><span class="size-meta">744 × 1148 · 300 dpi</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1181" data-h="1748" data-dpi="300">
+            <span class="size-ico"></span><span class="size-name">Postal (JP)</span><span class="size-meta">300 dpi · 1181 × 1748</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1240" data-h="1754" data-dpi="150">
+            <span class="size-ico"></span><span class="size-name">A4</span><span class="size-meta">150 dpi · 1240 × 1754</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="874" data-h="1240" data-dpi="150">
+            <span class="size-ico"></span><span class="size-name">A5</span><span class="size-meta">150 dpi · 874 × 1240</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1476" data-h="2085" data-dpi="150">
+            <span class="size-ico"></span><span class="size-name">B4</span><span class="size-meta">150 dpi · 1476 × 2085</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1039" data-h="1476" data-dpi="150">
+            <span class="size-ico"></span><span class="size-name">B5</span><span class="size-meta">150 dpi · 1039 × 1476</span>
+          </button>
+          <button type="button" class="preset size-row" data-w="1378" data-h="1378" data-dpi="350">
+            <span class="size-ico"></span><span class="size-name">Personalizado</span><span class="size-meta">350 dpi · 1378 × 1378</span>
+          </button>
+        </div>
+        <div class="preset-section">
+          <h3>Animación</h3>
+          <button type="button" class="preset size-row anim-preset" data-anim="1" data-w="640" data-h="640" data-dpi="96" data-fps="12" title="Animación 1:1 (Low Definition) · 640 × 640">
+            <span class="size-ico anim-play-ico"><svg><use href="#i-play"></use></svg></span><span class="size-name">1 : 1 (LLD)</span><span class="size-meta">640 × 640</span>
+          </button>
+          <button type="button" class="preset size-row anim-preset" data-anim="1" data-w="640" data-h="480" data-dpi="96" data-fps="12" title="Animación 3:4 (LD) · 640 × 480 (proporción real 4:3)">
+            <span class="size-ico anim-play-ico"><svg><use href="#i-play"></use></svg></span><span class="size-name">3 : 4 (LD)</span><span class="size-meta">640 × 480</span>
+          </button>
+          <button type="button" class="preset size-row anim-preset" data-anim="1" data-w="1280" data-h="720" data-dpi="96" data-fps="12" title="Animación 9:16 (SD) · 1280 × 720">
+            <span class="size-ico anim-play-ico"><svg><use href="#i-play"></use></svg></span><span class="size-name">9 : 16 (SD)<em class="anim-dot" aria-hidden="true"></em></span><span class="size-meta">1280 × 720</span>
+          </button>
+          <button type="button" class="preset size-row anim-preset anim-custom-preset" data-anim="1" data-w="1000" data-h="738" data-dpi="96" data-fps="12" title="Animación personalizada · abre el diálogo de tamaño">
+            <span class="size-ico anim-play-ico"><svg><use href="#i-play"></use></svg></span><span class="size-name">Personalizado<em class="anim-dot" aria-hidden="true"></em></span><span class="size-meta">1000 × 738</span><span class="size-edit-ico" aria-hidden="true"><svg><use href="#i-sliders"></use></svg></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="preset-section custom-section">
+        <h3>Personalizado</h3>
+        <div class="two-col">
+          <label class="field-block">
+            <span>Ancho (px)</span>
+            <input id="newWidth" type="number" min="1" max="4096" step="1" value="1024">
+          </label>
+          <label class="field-block">
+            <span>Alto (px)</span>
+            <input id="newHeight" type="number" min="1" max="4096" step="1" value="1024">
+          </label>
+          <label class="field-block">
+            <span>Resolución (DPI)</span>
+            <input id="newDpi" type="number" min="1" max="1200" step="1" value="96">
+          </label>
+        </div>
+      </div>
+
+      <div class="preset-section new-brush-section">
+        <h3>Pincel</h3>
+        <button type="button" class="preset size-row" id="newBrushPatternBtn" title="Crear un pincel con un patrón original">
+          <span class="size-ico new-brush-ico"><svg><use href="#i-pattern"></use></svg></span>
+          <span class="size-name">Patrón de pincel</span>
+          <span class="size-meta">Crear pincel con patrón original</span>
+        </button>
+      </div>
+
+      <div class="field-block">
+        <span>Fondo</span>
+        <div class="bg-choices">
+          <label class="bg-choice"><input type="radio" name="newBg" value="white" checked><span class="bg-swatch white"></span>Blanco</label>
+          <label class="bg-choice"><input type="radio" name="newBg" value="transparent"><span class="bg-swatch transparent"></span>Transparente</label>
+          <label class="bg-choice"><input type="radio" name="newBg" value="dark"><span class="bg-swatch dark"></span>Oscuro</label>
+        </div>
+      </div>
+      <p class="hint">Máximo 2048 px por lado. Los proyectos se guardan solo en este navegador.</p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn ghost" data-close="newDialog">Cancelar</button>
+      <button type="button" id="createProjectBtn" class="btn primary">Crear lienzo</button>
+    </div>
+  </dialog>
+
+  <!-- Confirmación al elegir Patrón de pincel en Nuevo -->
+  <dialog id="patternNoticeDialog" class="dialog pc-notice-dialog" aria-label="Confirmación">
+    <div class="pc-notice-body">
+      <h3>Confirmar</h3>
+      <p>Cuando creas un patrón de pincel original, la imagen, nombre, título de la obra y fecha de creación de la obra de patrón de pincel se guardan en este dispositivo. No incluyas en ellos ningún contenido inapropiado ni información personal. En Krea nada se sube a Internet ni se muestra a otros usuarios.</p>
+      <div class="pc-notice-actions">
+        <button type="button" class="btn" id="patternNoticeCancel">Cancelar</button>
+        <button type="button" class="btn" id="patternNoticeOk">Aceptar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirmación al añadir un pincel personalizado (lección 31 de ibisPaint) -->
+  <dialog id="customBrushAddedDialog" class="dialog pc-notice-dialog" aria-label="Pincel personalizado">
+    <div class="pc-notice-body">
+      <h3>Pincel personalizado</h3>
+      <p>Pincel personalizado añadido.</p>
+      <div class="pc-notice-actions">
+        <button type="button" class="btn" id="customBrushAddedOk">Aceptar</button>
+      </div>
+    </div>
+  </dialog>
+  <!-- Confirmación al borrar un pincel personalizado -->
+  <dialog id="customBrushDeleteDialog" class="dialog pc-notice-dialog" aria-label="Pincel personalizado">
+    <div class="pc-notice-body">
+      <h3>Pincel personalizado</h3>
+      <p>¿Quieres eliminar este pincel personalizado?</p>
+      <div class="pc-notice-actions">
+        <button type="button" class="btn" id="customBrushDeleteCancel">Cancelar</button>
+        <button type="button" class="btn" id="customBrushDeleteOk">Aceptar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Tamaño personalizado de animación -->
+  <dialog id="animSizeDialog" class="dialog anim-size-dialog">
+    <div class="dialog-head anim-size-head">
+      <h2>Tamaño personalizado</h2>
+      <button class="icon-btn dialog-close" type="button" data-close="animSizeDialog" aria-label="Cerrar"><svg><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="dialog-body anim-size-body">
+      <div class="anim-size-card">
+        <h3>Tamaño del lienzo</h3>
+        <div class="anim-size-top"><span class="anim-size-play"><svg><use href="#i-play"></use></svg></span><strong id="animSizeReadout">1000 × 738</strong></div>
+        <div class="anim-size-dim">
+          <span class="anim-dim-label">W</span>
+          <button type="button" class="anim-size-step" id="animSizeWMinus" aria-label="Reducir ancho">−</button>
+          <input id="animSizeWRange" type="range" min="64" max="1920" step="1" value="1000" aria-label="Ancho">
+          <button type="button" class="anim-size-step" id="animSizeWPlus" aria-label="Aumentar ancho">+</button>
+          <input id="animSizeWNum" type="number" min="64" max="1920" step="1" value="1000" aria-label="Ancho en píxeles">
+        </div>
+        <div class="anim-size-dim">
+          <span class="anim-dim-label">H</span>
+          <button type="button" class="anim-size-step" id="animSizeHMinus" aria-label="Reducir alto">−</button>
+          <input id="animSizeHRange" type="range" min="64" max="1920" step="1" value="738" aria-label="Alto">
+          <button type="button" class="anim-size-step" id="animSizeHPlus" aria-label="Aumentar alto">+</button>
+          <input id="animSizeHNum" type="number" min="64" max="1920" step="1" value="738" aria-label="Alto en píxeles">
+        </div>
+      </div>
+      <h3 class="anim-size-sec">Animación</h3>
+      <div class="anim-size-preview"><canvas id="animSizePreview" width="360" height="260"></canvas></div>
+      <div class="anim-size-fps-head"><span>Fotogramas por segundo</span><output id="animSizeFpsVal">12</output></div>
+      <div class="anim-size-fps-row">
+        <button id="animSizeFpsMinus" class="anim-size-step" type="button" aria-label="Reducir FPS">−</button>
+        <input id="animSizeFps" type="range" min="1" max="60" step="1" value="12" aria-label="Fotogramas por segundo">
+        <button id="animSizeFpsPlus" class="anim-size-step" type="button" aria-label="Aumentar FPS">+</button>
+      </div>
+      <button id="animSizeAccept" type="button" class="btn primary anim-size-accept">Aceptar</button>
+    </div>
+  </dialog>
+
+  <!-- Galería -->
+  <dialog id="galleryDialog" class="dialog wide">
+    <div class="dialog-head">
+      <div>
+        <h2>Mis proyectos</h2>
+        <p class="dialog-sub">Galería local guardada en IndexedDB dentro de este navegador.</p>
+      </div>
+      <button class="icon-btn dialog-close" type="button" data-close="galleryDialog" aria-label="Cerrar">
+        <svg><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="gallery-top">
+        <button id="galleryNewBtn" class="btn primary" type="button">
+          <svg><use href="#i-plus"></use></svg><span>Nuevo lienzo</span>
+        </button>
+        <div class="gallery-tools">
+          <select id="galleryFolderFilter" aria-label="Filtrar por carpeta">
+            <option value="all">Todas las carpetas</option>
+            <option value="none">Sin carpeta</option>
+          </select>
+          <button id="newFolderBtn" class="btn small" type="button"><svg><use href="#i-folder"></use></svg><span>Nueva carpeta</span></button>
+          <button id="galleryTrashBtn" class="btn small" type="button"><svg><use href="#i-trash"></use></svg><span>Papelera</span></button>
+          <button id="importBackupBtn" class="btn small" type="button"><svg><use href="#i-restore"></use></svg><span>Importar .ipv</span></button>
+        </div>
+        <span id="galleryCount" class="muted"></span>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+      <div id="galleryEmpty" class="empty-state hidden">
+        <svg><use href="#i-spark"></use></svg>
+        <h3>Aún no hay proyectos</h3>
+        <p>Crea tu primer lienzo y empieza a dibujar. Todo quedará guardado en tu galería local.</p>
+      </div>
+    </div>
+    <div id="galleryStatusInfo" class="gallery-status-info"></div>
+    <div class="gallery-bottombar">
+      <button id="galNewBtn2" class="gallery-bar-btn" type="button" title="Nuevo proyecto" aria-label="Nuevo proyecto"><svg><use href="#i-plus"></use></svg></button>
+      <button id="galInfoBtn" class="gallery-bar-btn" type="button" title="Información" aria-label="Información"><svg><use href="#i-help"></use></svg></button>
+      <button id="galPlayBtn" class="gallery-bar-btn" type="button" title="Reproducir animación" aria-label="Reproducir animación"><svg><use href="#i-play"></use></svg></button>
+      <button id="galShareBtn" class="gallery-bar-btn" type="button" title="Compartir" aria-label="Compartir"><svg><use href="#i-download"></use></svg></button>
+      <button id="galMoreBtn" class="gallery-bar-btn" type="button" title="Más opciones" aria-label="Más opciones"><svg><use href="#i-more"></use></svg></button>
+      <button id="galEditBtn" class="gallery-bar-btn gallery-edit-btn" type="button" title="Editar selección">Editar</button>
+      <div id="galleryMoreMenu" class="gallery-more-menu hidden">
+        <button id="galTrashItem" type="button" class="back-item">Obras eliminadas recientemente</button>
+        <button id="galStorageItem" type="button" class="back-item">Cambiar carpeta de almacenamiento interno</button>
+        <button id="galImportPathItem" type="button" class="back-item">Mostrar ruta de importación</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Exportar -->
+  <dialog id="exportDialog" class="dialog">
+    <div class="dialog-head">
+      <h2>Exportar imagen</h2>
+      <button class="icon-btn dialog-close" type="button" data-close="exportDialog" aria-label="Cerrar">
+        <svg><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <label class="field-block">
+        <span>Nombre del archivo</span>
+        <input id="exportName" type="text" maxlength="80" value="krea" spellcheck="false">
+      </label>
+      <label class="field-block">
+        <span>Formato</span>
+        <select id="exportFormat">
+          <option value="png-bg">PNG — con fondo</option>
+          <option value="png-alpha">PNG — fondo transparente</option>
+          <option value="jpeg">JPEG — calidad 92 %</option>
+          <option value="webp">WebP — calidad 92 %</option>
+        </select>
+      </label>
+      <p id="exportInfo" class="hint">Se exportará a la resolución completa del lienzo: 1024 × 1024 px.</p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn ghost" data-close="exportDialog">Cancelar</button>
+      <button type="button" id="doExportBtn" class="btn primary">
+        <svg><use href="#i-download"></use></svg><span>Descargar</span>
+      </button>
+    </div>
+  </dialog>
+
+  <input type="file" id="importFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <input type="file" id="animPhotoInput" accept="image/*" multiple hidden>
+
+  <dialog id="canvasTextureDialog" class="texture-sheet" aria-label="Textura del lienzo">
+    <div id="bgTextureGrid" class="bg-texture-list" role="listbox" aria-label="Texturas del lienzo"></div>
+    <i class="popup-pointer" id="bgTexturePointer" aria-hidden="true"></i>
+  </dialog>
+
+  <dialog id="bgColorPickerDialog" class="bgcp-dialog" aria-label="Color del fondo del lienzo">
+    <div class="bgcp-inner">
+      <div class="bgcp-head">
+        <h2>Color</h2>
+        <div class="bgcp-right">
+          <div class="bgcp-swatches" title="Fondo actual (fijo) y color nuevo (vivo)"><span id="bgcpSwPrev"></span><span id="bgcpSwCur"></span></div>
+        </div>
+      </div>
+      <div class="bgcp-body">
+        <div class="bgcp-pane" data-bgcp-pane="palette">
+          <div class="bgcp-pal-bar"><span class="bgcp-pal-name"><svg><use href="#i-chevron-down"></use></svg>Paleta</span><span class="bgcp-pal-icons"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="18.5" r="1.7" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
+          <div class="bgcp-pal-grid" id="bgcpPalGrid"></div>
+          <div class="bgcp-recent-label">Recientes</div>
+          <div class="bgcp-recent" id="bgcpRecent"></div>
+        </div>
+        <div class="bgcp-pane hidden" data-bgcp-pane="wheel">
+          <div class="bgcp-wheel-wrap"><canvas id="bgcpWheel" width="240" height="240"></canvas><span id="bgcpHex" class="bgcp-hex">#FFFFFF</span></div>
+        </div>
+        <div class="bgcp-pane hidden" data-bgcp-pane="sliders">
+          <div class="bgcp-sliders" id="bgcpSliders"></div>
+        </div>
+      </div>
+      <div class="bgcp-tabs" role="tablist" aria-label="Modo del selector de color">
+        <button type="button" data-bgcp-tab="palette" class="active" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="9.8" y="4" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="15.6" y="4" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="4" y="9.8" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="9.8" y="9.8" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="15.6" y="9.8" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="4" y="15.6" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="9.8" y="15.6" width="4.4" height="4.4" rx=".6" fill="currentColor"/><rect x="15.6" y="15.6" width="4.4" height="4.4" rx=".6" fill="currentColor"/></svg><span>Paleta</span></button>
+        <button type="button" data-bgcp-tab="wheel" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 6.6 17.4 12 12 17.4 6.6 12Z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Rueda</span></button>
+        <button type="button" data-bgcp-tab="sliders" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><circle cx="10" cy="17" r="2.2" fill="currentColor"/></svg><span>Deslizadores</span></button>
+      </div>
+    </div>
+    <i class="popup-pointer popup-pointer-dark" id="bgcpPointer" aria-hidden="true"></i>
+  </dialog>
+  <button id="saveBtn" type="button" hidden></button>
+  <button id="exportBtn" type="button" hidden></button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>window.addEventListener('error', function (e) { try { (window.__kreaErrors = window.__kreaErrors || []).push(String(e.message || e.error) + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno); } catch (x) {} });</script>
+  <script src="android-bridge.js?v=355" defer></script>
+  <script src="qrcode.min.js?v=355" defer></script>
+  <script src="app.js?v=355" defer></script>
+  <script src="features.js?v=355" defer></script>
+  <script src="features-io.js?v=355" defer></script>
+  <script src="drive-config.js?v=355" defer></script>
+  <script src="drive-backup.js?v=355" defer></script>
+  <script src="features-special.js?v=355" defer></script>
+  <script src="features-transform.js?v=355" defer></script>
+  <script src="features-3d.js?v=355" defer></script>
+  <script src="reskin.js?v=355" defer></script>
+  <script src="parity-layers.js?v=355" defer></script>
+  <script src="parity-tools.js?v=355" defer></script>
+  <script src="parity-text.js?v=355" defer></script>
+  <script src="parity-canvas.js?v=355" defer></script>
+  <script src="jsQR.min.js?v=355" defer></script>
+  <script src="parity-brush-qr.js?v=355" defer></script>
+  <script src="pixel-art.js?v=355" defer></script>
+  <script src="tablet-detect.js?v=355" defer></script>
+  <script src="changelog.js?v=355" defer></script>
+  <script src="parity-welcome.js?v=355" defer></script>
+  <script src="native-engine.js?v=355" defer></script>
+  <script src="react.production.min.js?v=355" defer></script>
+  <script src="react-dom.production.min.js?v=355" defer></script>
+  <script src="adaptive-engine.js?v=355" defer></script>
+  <script>
+    // PWA local/offline: registra el Service Worker propio y avisa de actualizaciones
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      // En la app Android empaquetada los archivos ya están dentro del APK y se
+      // sirven por https local interceptado; no hace falta Service Worker.
+      if (window.KreaAndroid) return;
+      if (!/^https?:$/.test(location.protocol)) return;
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloading = false;
+      function showUpdate(reg) {
+        if (!reg || !reg.waiting) return;
+        var bar = document.getElementById('swUpdateBar');
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'swUpdateBar';
+          bar.className = 'sw-update-bar';
+          bar.innerHTML = '<span>Nueva versión de Krea disponible</span><button type="button" id="swUpdateReload">Recargar</button>';
+          document.body.appendChild(bar);
+          bar.querySelector('#swUpdateReload').addEventListener('click', function () {
+            try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
+          });
+        }
+        bar.classList.add('show');
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || reloading) { hadController = true; return; }
+        reloading = true;
+        location.reload();
+      });
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update().catch(function () {}); } catch (e) {}
+          if (reg.waiting) showUpdate(reg);
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing; if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(reg);
+            });
+          });
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && reg && reg.update) { try { reg.update().catch(function () {}); } catch (e) {} }
+          });
+        }).catch(function () {});
+      });
+    })();
+  </script>
+</body>
+</html>

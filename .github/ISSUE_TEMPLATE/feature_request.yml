@@ -1,0 +1,48 @@
+name: Proponer una mejora
+description: Sugiere una función, mejora de interfaz o soporte de plataforma
+title: "[Mejora] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cuéntanos qué problema quieres resolver. Krea prioriza funciones locales, sin telemetría ni dependencias externas innecesarias.
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema o necesidad tienes?
+      placeholder: "Me gustaría poder..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Describe cómo imaginas la solución o la función.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas o referencias
+      description: Otras apps o enfoques que sirvan de inspiración (sin copiar recursos ni código).
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Plataformas donde sería útil
+      multiple: true
+      options:
+        - Web / PC
+        - Android
+        - Tableta / lápiz
+        - Windows
+        - Linux
+        - macOS
+        - iOS
+  - type: checkboxes
+    id: collaboration
+    attributes:
+      label: Colaboración
+      options:
+        - label: Me gustaría ayudar a implementarlo o probarlo
+          required: false

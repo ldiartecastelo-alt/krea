@@ -1,0 +1,41 @@
+Krea · Alpha 0.4.23 para iOS (iPhone / iPad)
+============================================
+
+Este paquete contiene el PROYECTO XCODE completo de Krea para iOS:
+- Krea.xcodeproj
+- Krea/KreaApp.swift (SwiftUI)
+- Krea/WebView.swift (WKWebView)
+- Krea/LocalServer.swift (servidor HTTP local 127.0.0.1 con Network.framework)
+- Krea/Info.plist + Assets.xcassets (icono AppIcon 1024)
+- Krea/www/ (toda la app web offline de Krea incrustada como recurso)
+
+POR QUÉ NO INCLUYE UN .IPA FIRMADO
+----------------------------------
+Apple exige macOS + Xcode y una cuenta de desarrollador (Apple ID) para compilar
+y firmar aplicaciones iOS. Este proyecto no se puede compilar ni firmar desde
+Linux, por lo que se entrega el proyecto Xcode listo para abrir en un Mac.
+
+CÓMO COMPILAR E INSTALAR (en un Mac con Xcode 15 o posterior)
+-------------------------------------------------------------
+1. Descomprime este ZIP y abre Krea.xcodeproj con Xcode.
+2. En el navegador del proyecto selecciona el target «Krea» → pestaña
+   «Signing & Capabilities» y elige tu Team (Apple ID personal o de pago).
+   Si quieres, cambia el Bundle Identifier (por defecto org.krea.ios).
+3. Conecta tu iPhone/iPad por cable (o usa un simulador) y pulsa Run (▶).
+   En el iPhone activa Modo desarrollador si iOS lo solicita.
+4. Para generar un IPA: Producto → Archive → Distribute App → Development/Ad Hoc.
+   También puedes usar AltStore/Sideloadly con el IPA resultante.
+
+FUNCIONAMIENTO
+--------------
+- La app inicia un servidor local solo en 127.0.0.1 (puertos 41737–41760) que
+  sirve la carpeta Krea/www incluida en el bundle.
+- WKWebView carga http://127.0.0.1:PUERTO/index.html, por lo que IndexedDB,
+  localStorage y el Service Worker funcionan en un origen local seguro.
+- Los dibujos y ajustes se guardan solo en el dispositivo (dentro del WebView).
+- Krea es 100 % local: sin cuentas, nube, anuncios ni telemetría.
+
+REQUISITOS
+----------
+- iOS/iPadOS 15.0 o posterior.
+- Xcode 15+ y macOS para compilar y firmar.

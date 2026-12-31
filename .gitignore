@@ -1,0 +1,50 @@
+# Secretos y material de firma (NUNCA subir al repositorio)
+.keystore/
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+client_secret*.json
+
+# Artefactos de compilación y empaquetado
+**/build/
+**/dist/
+ios-app/Krea/www/
+*.apk
+*.aab
+*.idsig
+*.exe
+*.msi
+*.msix
+*.dmg
+*.pkg
+*.deb
+*.rpm
+*.AppImage
+*.ipa
+*.zip
+*.tar.gz
+*.tgz
+
+# Dependencias y cachés
+node_modules/
+__pycache__/
+*.pyc
+.cache/
+
+# Registros y archivos temporales
+*.log
+*.tmp
+*.swp
+*~
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.code-workspace

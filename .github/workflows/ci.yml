@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Comprobar sintaxis JavaScript
+        run: |
+          for f in *.js; do
+            echo "node --check $f"
+            node --check "$f"
+          done
+
+      - name: Comprobar sintaxis de scripts shell
+        run: |
+          while IFS= read -r f; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done < <(find . -name '*.sh' -not -path './.git/*' -not -path '*/build/*' -not -path '*/dist/*' | sort)
+
+      - name: Pruebas unitarias
+        run: node --test tests/brush-qr.test.mjs

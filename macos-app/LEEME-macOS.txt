@@ -1,0 +1,23 @@
+Krea · Alpha 0.4.23 para macOS (Intel y Apple Silicon)
+=====================================================
+
+1. Descomprime el ZIP y arrastra Krea.app a Aplicaciones (o déjalo en cualquier carpeta).
+2. Ábrelo con doble clic. Si macOS lo bloquea por no estar firmado:
+   - Clic derecho sobre Krea.app → Abrir → Abrir, o
+   - Terminal:  xattr -dr com.apple.quarantine /ruta/a/Krea.app
+
+Requisitos:
+- macOS 11 Big Sur o posterior (Intel o Apple Silicon).
+- Python 3 (incluido con Xcode Command Line Tools: xcode-select --install,
+  o descárgalo de python.org).
+- Google Chrome, Microsoft Edge, Chromium o Brave para la ventana tipo app (--app).
+  Si no hay ninguno, Krea se abre en tu navegador predeterminado y mantiene
+  una ventana de diálogo para cerrar Krea al terminar.
+
+Dónde se guardan tus dibujos:
+- En este Mac, dentro del perfil local de Krea:
+  ~/Library/Application Support/Krea/PerfilNavegador
+- Krea es 100 % local: sin cuentas, nube, anuncios ni telemetría.
+
+Nota: esta Alpha no está notarizada por Apple. La app ejecuta un servidor local
+solo en 127.0.0.1 que sirve la web incluida en Krea.app/Contents/Resources/www.

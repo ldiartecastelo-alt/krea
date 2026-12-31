@@ -1,0 +1,16 @@
+{
+  "name": "Krea — Estudio de dibujo local",
+  "short_name": "Krea",
+  "description": "Estudio de dibujo 100 % local: pinceles, capas, animación y 3D.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2f4f79",
+  "theme_color": "#2f4f79",
+  "icons": [
+    { "src": "assets/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

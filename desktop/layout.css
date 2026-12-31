@@ -1,0 +1,182 @@
+/* =====================================================================
+   ORDENADOR / ESCRITORIO (≥1200 px)
+   Área amplia, inspección simultánea de patrón/mosaico/prueba y rail
+   lateral acoplable en Modo clip con soporte de clic y atajo Alt+S.
+   ===================================================================== */
+@media (min-width: 1200px) {
+  /* --- BrushCatalogDrawer: catálogo ancho y denso --- */
+  .sidebar:has(#panelSettings.active) {
+    left: 50% !important; right: auto !important;
+    top: clamp(calc(var(--topbar-h) + 12px), 10dvh, 105px) !important; bottom: auto !important;
+    width: min(1080px, calc(100vw - 96px)) !important;
+    height: min(80dvh, 760px) !important;
+    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 30px) !important;
+    border-radius: 10px !important;
+  }
+  .sidebar:has(#panelSettings.active).open { transform: translate(-50%, 0); }
+  .sidebar:has(#panelSettings.active) #brushLib { gap: 8px 14px !important; }
+  .sidebar:has(#panelSettings.active) .brush-col-left { flex: 1.08 1 0; }
+  .sidebar:has(#panelSettings.active) .brush-col-right { flex: .92 1 0; }
+  .sidebar:has(#panelSettings.active) .brush-preview-card { min-height: 230px; }
+  .sidebar:has(#panelSettings.active) .brush-row { min-height: 48px; padding: 1px 8px 1px 8px; }
+  .sidebar:has(#panelSettings.active) .brush-row-prev { height: 28px; }
+  .sidebar:has(#panelSettings.active) .brush-row-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "prev size" "name size" "meta size";
+  }
+  .sidebar:has(#panelSettings.active) .bp-meta { display: block; grid-area: meta; padding-left: 2px; font-size: 9.5px; line-height: 1.1; color: #6a7078; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar:has(#panelSettings.active) .brush-section-title { padding: 5px 10px 4px; font-size: 12.5px; }
+
+  /* --- ClipSlidersDrawer: rail lateral derecho acoplable con flecha toggle --- */
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip {
+    left: auto !important; right: 12px !important; bottom: auto !important; top: calc(var(--topbar-h) + 14px) !important;
+    width: 96px !important; height: 292px !important; max-height: none !important; min-height: 0 !important;
+    padding: 36px 4px 8px !important; gap: 0 !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+    background: #5f6267 !important; border: 1px solid rgba(255, 255, 255, .18) !important;
+    border-radius: 8px !important; box-shadow: none !important;
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important;
+    z-index: 24 !important; overflow: visible !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-sliders {
+    display: flex !important; flex-direction: row !important; align-items: stretch !important; justify-content: center !important;
+    width: 100% !important; height: 248px !important; flex: 0 0 auto !important; gap: 4px !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row {
+    position: relative !important; display: block !important; width: 40px !important; height: 248px !important; padding: 0 !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row::before {
+    display: block !important; content: 'Grosor'; position: absolute; left: 0; right: 0; top: 0; text-align: center;
+    font-size: 9.5px; font-weight: 600; color: #ffffff; letter-spacing: 0;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row.qs-opacity-row::before { content: 'Opacidad'; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-value {
+    position: absolute !important; left: -4px !important; right: -4px !important; top: 13px !important;
+    width: auto !important; height: 16px !important; line-height: 16px !important;
+    font-size: 11.5px !important; font-weight: 700 !important; text-align: center !important; color: #ffffff !important; padding: 0 !important;
+    text-shadow: none !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-btn {
+    position: absolute !important; left: 50% !important; width: 28px !important; height: 28px !important; margin-left: -14px !important;
+    padding: 0 !important; border-radius: 50% !important; font-size: 18px !important; line-height: 1 !important; z-index: 2;
+    background: #2b2e33 !important; border: 1px solid rgba(255, 255, 255, .2) !important; color: #fff !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-btn:first-of-type { top: 31px; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-btn:last-of-type { bottom: 0; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row input[type="range"] {
+    position: absolute !important; left: 50% !important; top: 50% !important; width: 182px !important; height: 8px !important;
+    min-height: 0 !important; max-height: none !important; margin: 0 !important; flex: none !important;
+    transform: translate(-50%, -50%) rotate(-90deg) !important; transform-origin: center !important;
+    writing-mode: horizontal-tb !important; direction: ltr !important; -webkit-appearance: none !important; appearance: none !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #3b82f6 0 var(--fill, 0%), rgba(255, 255, 255, .3) var(--fill, 0%) 100%) !important;
+    box-shadow: none !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row.qs-opacity-row input[type="range"] {
+    background-color: #d9dadb !important;
+    background-image: linear-gradient(90deg, rgba(15, 17, 21, 0) 0%, rgba(15, 17, 21, .16) 32%, rgba(15, 17, 21, .94) 100%), repeating-conic-gradient(#f1f1f1 0% 25%, #a9abad 0% 50%) !important;
+    background-size: 100% 100%, 10px 10px !important; background-repeat: no-repeat, repeat !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode):not(.sliders-collapsed) .quick-strip .quick-collapse {
+    position: absolute !important; left: auto !important; right: calc(100% + 6px) !important; top: 50% !important;
+    transform: translateY(-50%) !important; width: 28px !important; height: 48px !important;
+    padding: 0 !important; display: grid !important; place-items: center; font-size: 18px !important; line-height: 1 !important;
+    border-radius: 6px !important; background: #3f4247 !important; color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, .22) !important; box-shadow: none !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode).sliders-collapsed .quick-strip {
+    top: 38% !important; right: 0 !important; left: auto !important; bottom: auto !important;
+    width: 30px !important; height: 68px !important; padding: 0 !important; border-radius: 8px 0 0 8px !important;
+    background: #4b4e54 !important; border: 1px solid rgba(255, 255, 255, .22) !important; border-right: 0 !important;
+    justify-content: center !important; align-items: center !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode).sliders-collapsed .quick-strip .quick-sliders { display: none !important; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode).sliders-collapsed .quick-strip .quick-collapse {
+    position: static !important; transform: none !important; width: 28px !important; height: 64px !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+    display: grid !important; place-items: center; font-size: 18px !important; color: #ffffff !important;
+  }
+
+  /* --- BrushPatternEditor escritorio: inspección simultánea patrón + mosaico + prueba --- */
+  #patternCreatorDialog:not(.pc-setup-mode) {
+    width: min(1180px, calc(100vw - 32px)) !important; height: min(90dvh, 820px) !important;
+  }
+  #patternCreatorDialog .pc-workspace,
+  #patternCreatorDialog.pc-edit-mode .pc-workspace,
+  #patternCreatorDialog.pc-test-mode .pc-workspace {
+    grid-template-columns: minmax(0, 1fr) 340px !important; gap: 14px;
+  }
+  #patternCreatorDialog .pc-stage,
+  #patternCreatorDialog.pc-edit-mode .pc-stage,
+  #patternCreatorDialog.pc-test-mode .pc-stage {
+    width: min(100%, 540px, 58dvh) !important; max-height: none !important;
+  }
+  #patternCreatorDialog .pc-side { display: flex !important; overflow-y: auto; }
+  #patternCreatorDialog .pc-tile-card #pcTilePreview { max-width: 180px !important; }
+  #patternCreatorDialog .pc-bottom {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto !important; gap: 16px !important;
+  }
+  #patternCreatorDialog .pc-preview-card #pcPreview { aspect-ratio: 340 / 96; }
+}
+
+/* =====================================================================
+   ETAPA 22 · Escritorio: creador de patrón alineado con ibisPaint
+   - Editar patrón: lienzo centrado; Probar trazo: lienzo + panel de 340 px.
+   ===================================================================== */
+@media (min-width: 1200px) {
+  #patternCreatorDialog:not(.pc-setup-mode) { width: min(1140px, calc(100vw - 28px)) !important; height: min(92dvh, 840px) !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-workspace { grid-template-columns: minmax(0, 1fr) !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-side { display: none !important; }
+  #patternCreatorDialog.pc-test-mode .pc-workspace { grid-template-columns: minmax(0, 1fr) 340px !important; gap: 14px; }
+  #patternCreatorDialog.pc-test-mode .pc-side { display: flex !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-stage { width: min(100%, 580px, 58dvh) !important; max-height: none !important; }
+  #patternCreatorDialog.pc-test-mode .pc-stage { width: min(100%, 500px, 54dvh) !important; max-height: none !important; }
+  #patternCreatorDialog .pc-mobile-tabs { display: none !important; }
+  #patternCreatorDialog.pc-setup-mode { width: min(420px, calc(100vw - 28px)) !important; height: fit-content !important; }
+}
+
+/* ETAPA 23 · Escritorio: editor de patrón a pantalla completa */
+@media (min-width: 1200px) {
+  #patternCreatorDialog.pc-edit-mode, #patternCreatorDialog.pc-test-mode {
+    position: fixed !important; inset: 0 !important; margin: 0 !important;
+    width: 100vw !important; max-width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important;
+    border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
+  }
+  #patternCreatorDialog.pc-edit-mode .pc-workspace { grid-template-columns: minmax(0, 1fr) !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-side { display: none !important; }
+  #patternCreatorDialog.pc-test-mode .pc-workspace { grid-template-columns: minmax(0, 1fr) 360px !important; gap: 16px; }
+  #patternCreatorDialog.pc-test-mode .pc-side { display: flex !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-stage { width: min(100%, 640px, 64dvh) !important; max-height: calc(100dvh - 260px) !important; }
+  #patternCreatorDialog.pc-test-mode .pc-stage { width: min(100%, 540px, 58dvh) !important; max-height: calc(100dvh - 260px) !important; }
+}
+
+/* --- Menús contextuales de Textura del lienzo y Color del fondo (PC) --- */
+@media (min-width: 1200px) {
+  #canvasTextureDialog.texture-sheet::backdrop,
+  #bgColorPickerDialog.bgcp-dialog::backdrop { background: transparent !important; }
+  #canvasTextureDialog .bg-tex-row { min-height: 72px; }
+  #canvasTextureDialog .bg-tex-prev-wrap, #canvasTextureDialog .bg-tex-prev { width: 56px; height: 56px; }
+  #bgColorPickerDialog .bgcp-pane { min-height: 304px; }
+  #bgColorPickerDialog #bgcpWheel { width: min(280px, 100%); }
+}
+
+/* --- Panel Capa acoplado en PC: ancho suficiente para nombres y controles (referencia ibisPaint) --- */
+@media (min-width: 1200px) {
+  .workspace.panels-docked .sidebar.docked:has(#panelLayers.active) { width: 432px !important; }
+  .workspace.panels-docked:has(.sidebar.docked #panelLayers.active) .stage-wrap { padding-left: 458px !important; }
+  .workspace.panels-docked:has(.sidebar.docked #panelLayers.active) .tool-palette { left: 458px; }
+  .workspace.panels-docked .sidebar.docked:has(#panelLayers.active) .layers-center .layer-name { font-size: 13px; }
+  .workspace.panels-docked .sidebar.docked:has(#panelLayers.active) .layers-center .bg-row { padding: 6px 10px; gap: 8px; }
+  .workspace.panels-docked .sidebar.docked:has(#panelLayers.active) .layers-center .bg-btn { width: 28px; height: 28px; }
+}
+
+/* --- Etapa 40: menús compactos en PC --- */
+@media (min-width: 1200px) {
+  #bgColorPickerDialog .bgcp-pane { min-height: 236px; }
+  #bgColorPickerDialog #bgcpWheel { width: min(212px, 100%); }
+  #canvasTextureDialog .bg-tex-row { min-height: 66px; }
+  #canvasTextureDialog .bg-tex-prev-wrap, #canvasTextureDialog .bg-tex-prev { width: 50px; height: 50px; }
+  #canvasTextureDialog .bg-tex-name { font-size: 15px; }
+}

@@ -1,0 +1,315 @@
+/* =====================================================================
+   ANDROID / MÓVIL (≤759 px)
+   Disposición vertical, cajones modales y mínima oclusión del lienzo.
+   ===================================================================== */
+@media (max-width: 759px) {
+  /* --- BrushCatalogDrawer: hoja compacta de un carril, lista densa y preview pequeño --- */
+  .sidebar:has(#panelSettings.active) {
+    left: 50% !important; right: auto !important; width: calc(100vw - 8px) !important;
+    bottom: calc(var(--bottombar-h) + 4px) !important;
+    height: 62dvh !important; max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 12px) !important;
+    border-radius: 10px 10px 0 0 !important;
+    transform: translate(-50%, calc(100% + 90px));
+  }
+  .sidebar:has(#panelSettings.active).open { transform: translate(-50%, 0) !important; }
+  .sidebar:has(#panelSettings.active) .brush-window { padding: 8px 10px 0 !important; }
+  .sidebar:has(#panelSettings.active) .brush-window .panel-head { margin: 0 2px 4px !important; }
+  .sidebar:has(#panelSettings.active) .brush-window .panel-head h2 { font-size: 17px; }
+  .sidebar:has(#panelSettings.active) #brushLib { gap: 4px; }
+  .sidebar:has(#panelSettings.active) .brush-preview-card { height: 64px !important; border-radius: 6px !important; }
+  .sidebar:has(#panelSettings.active) .brush-preview-name { font-size: 14px; left: 8px; bottom: 2px; }
+  .sidebar:has(#panelSettings.active) .brush-lib-top { height: 32px; }
+  .sidebar:has(#panelSettings.active) .brush-lib-top .brush-tabs { height: 32px; }
+  .sidebar:has(#panelSettings.active) .brush-tabs .sheet-tab { height: 30px; font-size: 12px; }
+  .sidebar:has(#panelSettings.active) .brush-search,
+  .sidebar:has(#panelSettings.active) .brush-search-trigger { width: 32px; height: 32px; }
+  .sidebar:has(#panelSettings.active) .brush-tools-row { height: 26px; padding: 0 2px !important; }
+  .sidebar:has(#panelSettings.active) .brush-row { min-height: 46px; padding: 1px 6px 1px 6px; }
+  .sidebar:has(#panelSettings.active) .brush-row-prev { height: 25px; }
+  .sidebar:has(#panelSettings.active) .brush-row-main .bp-name { font-size: 12px; }
+  .sidebar:has(#panelSettings.active) .brush-lib-bar { margin: 2px -10px 0 !important; padding: 6px 12px 9px !important; border-radius: 0 !important; }
+  .sidebar:has(#panelSettings.active) .brush-bar-field > span { font-size: 13px; }
+  .sidebar:has(#panelSettings.active) .brush-bar-field > output { font-size: 12px; }
+  .sidebar:has(#panelSettings.active) .brush-bar-field button { width: 25px; height: 25px; font-size: 16px; }
+
+  /* --- ClipSlidersDrawer: rail lateral derecho plegable exclusivo del Modo clip --- */
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip {
+    left: auto !important; right: 8px !important; bottom: auto !important; top: calc(var(--topbar-h) + 10px) !important;
+    width: 86px !important; height: 240px !important; max-height: none !important; min-height: 0 !important;
+    padding: 28px 4px 6px !important; gap: 0 !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+    background: #5f6267 !important; border: 1px solid rgba(255, 255, 255, .18) !important;
+    border-radius: 8px !important; box-shadow: none !important;
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important;
+    z-index: 27 !important; overflow: visible !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-sliders {
+    display: flex !important; flex-direction: row !important; align-items: stretch !important; justify-content: center !important;
+    width: 100% !important; height: 204px !important; flex: 0 0 auto !important; gap: 4px !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row {
+    position: relative !important; display: block !important; width: 37px !important; height: 204px !important; padding: 0 !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row::before {
+    display: block !important; content: 'Grosor'; position: absolute; left: -2px; right: -2px; top: 0; text-align: center;
+    font-size: 8.5px; font-weight: 600; color: #ffffff; letter-spacing: 0;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row.qs-opacity-row::before { content: 'Opacidad'; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-value {
+    position: absolute !important; left: -4px !important; right: -4px !important; top: 11px !important;
+    width: auto !important; height: 14px !important; line-height: 14px !important;
+    font-size: 10px !important; font-weight: 700 !important; text-align: center !important; color: #ffffff !important; padding: 0 !important;
+    text-shadow: none !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-btn {
+    position: absolute !important; left: 50% !important; width: 24px !important; height: 24px !important; margin-left: -12px !important;
+    padding: 0 !important; border-radius: 50% !important; font-size: 16px !important; line-height: 1 !important; z-index: 2;
+    background: #2b2e33 !important; border: 1px solid rgba(255, 255, 255, .2) !important; color: #fff !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-btn:first-of-type { top: 28px; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row .qs-btn:last-of-type { bottom: 0; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row input[type="range"] {
+    position: absolute !important; left: 50% !important; top: 50% !important; width: 146px !important; height: 8px !important;
+    min-height: 0 !important; max-height: none !important; margin: 0 !important; flex: none !important;
+    transform: translate(-50%, -50%) rotate(-90deg) !important; transform-origin: center !important;
+    writing-mode: horizontal-tb !important; direction: ltr !important; -webkit-appearance: none !important; appearance: none !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #3b82f6 0 var(--fill, 0%), rgba(255, 255, 255, .3) var(--fill, 0%) 100%) !important;
+    box-shadow: none !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row.qs-opacity-row input[type="range"] {
+    background-color: #d9dadb !important;
+    background-image: linear-gradient(90deg, rgba(15, 17, 21, 0) 0%, rgba(15, 17, 21, .16) 32%, rgba(15, 17, 21, .94) 100%), repeating-conic-gradient(#f1f1f1 0% 25%, #a9abad 0% 50%) !important;
+    background-size: 100% 100%, 10px 10px !important; background-repeat: no-repeat, repeat !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip .quick-slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 19px; height: 19px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  }
+  /* Botón toggle expandido: a la izquierda del rail derecho, flecha » para plegar hacia el borde */
+  .workspace.anim-mode:has(.anim-bar.clip-mode):not(.sliders-collapsed) .quick-strip .quick-collapse {
+    position: absolute !important; left: auto !important; right: calc(100% + 6px) !important; top: 50% !important;
+    transform: translateY(-50%) !important; width: 26px !important; height: 44px !important;
+    padding: 0 !important; display: grid !important; place-items: center; font-size: 16px !important; line-height: 1 !important;
+    border-radius: 6px !important; background: #3f4247 !important; color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, .22) !important; box-shadow: none !important;
+  }
+  /* Colapsado por defecto: pestaña/flecha « al borde derecho del lienzo */
+  .workspace.anim-mode:has(.anim-bar.clip-mode).sliders-collapsed .quick-strip {
+    top: 38% !important; right: 0 !important; left: auto !important; bottom: auto !important;
+    width: 30px !important; height: 68px !important; padding: 0 !important; border-radius: 8px 0 0 8px !important;
+    background: #4b4e54 !important; border: 1px solid rgba(255, 255, 255, .22) !important; border-right: 0 !important;
+    justify-content: center !important; align-items: center !important;
+  }
+  .workspace.anim-mode:has(.anim-bar.clip-mode).sliders-collapsed .quick-strip .quick-sliders { display: none !important; }
+  .workspace.anim-mode:has(.anim-bar.clip-mode).sliders-collapsed .quick-strip .quick-collapse {
+    position: static !important; transform: none !important; width: 28px !important; height: 64px !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+    display: grid !important; place-items: center; font-size: 18px !important; color: #ffffff !important;
+  }
+
+  /* --- BrushPatternEditor Android: pestañas Parámetros / Patrón / Prueba, preview compacta y scroll vertical --- */
+  #patternCreatorDialog .pc-mobile-tabs {
+    display: flex !important; flex: 0 0 auto; gap: 0; margin: 0 -10px 2px;
+    height: 40px; background: #3f4247; border-top: 1px solid rgba(255, 255, 255, .12); border-bottom: 1px solid rgba(255, 255, 255, .14);
+  }
+  #patternCreatorDialog .pc-mobile-tabs button {
+    flex: 1 1 0; height: 40px; padding: 0 6px; border: 0; border-bottom: 2px solid transparent;
+    background: transparent; color: #cfd5dc; font-size: 12.5px; font-weight: 600;
+  }
+  #patternCreatorDialog .pc-mobile-tabs button.active { color: #ffffff; border-bottom-color: #3b82f6; background: rgba(255, 255, 255, .05); }
+  #patternCreatorDialog .pc-body { padding: 0 10px 8px !important; overflow-y: auto !important; }
+  #patternCreatorDialog .pc-editor { gap: 8px; flex: 0 0 auto !important; }
+  #patternCreatorDialog .pc-workspace {
+    display: flex !important; flex-direction: column !important; gap: 8px; flex: 0 0 auto !important; min-height: 0 !important;
+  }
+  #patternCreatorDialog .pc-side {
+    border-left: 0 !important; padding-left: 0 !important; overflow: visible !important;
+    display: flex !important; flex-direction: column; gap: 0 !important;
+  }
+  #patternCreatorDialog.pc-tab-pattern .pc-side { display: none !important; }
+  #patternCreatorDialog.pc-tab-params .pc-stage-wrap { display: none !important; }
+  #patternCreatorDialog.pc-tab-params .pc-side { display: flex !important; }
+  #patternCreatorDialog.pc-tab-test .pc-stage-wrap { display: flex !important; }
+  #patternCreatorDialog.pc-tab-test .pc-side { display: flex !important; }
+  #patternCreatorDialog .pc-mode-seg { display: none !important; }
+  #patternCreatorDialog .pc-bottom {
+    grid-template-columns: 1fr !important; gap: 7px !important; position: sticky !important; bottom: -8px; z-index: 6;
+  }
+  #patternCreatorDialog .pc-stage,
+  #patternCreatorDialog.pc-edit-mode .pc-stage,
+  #patternCreatorDialog.pc-test-mode .pc-stage,
+  #patternCreatorDialog.pc-tab-test .pc-stage { width: min(100%, 330px) !important; max-height: none !important; }
+  #patternCreatorDialog .pc-tile-card #pcTilePreview { max-width: 132px !important; }
+  #patternCreatorDialog .pc-preview-card #pcPreview { width: 100%; }
+}
+
+/* =====================================================================
+   ETAPA 22 · Android: flujo de patrón de pincel alineado con ibisPaint
+   ===================================================================== */
+@media (max-width: 759px) {
+  /* El toggle Editar patrón / Probar trazo también está disponible en móvil */
+  #patternCreatorDialog .pc-mode-seg { display: flex !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-workspace { grid-template-columns: 1fr !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-side { display: none !important; }
+  #patternCreatorDialog.pc-test-mode .pc-workspace { grid-template-columns: 1fr !important; }
+  #patternCreatorDialog.pc-test-mode .pc-side { display: flex !important; }
+  #patternCreatorDialog .pc-bottom { position: sticky !important; bottom: -8px; z-index: 8; }
+  #patternCreatorDialog .pc-leave-menu { bottom: 148px; }
+  #patternCreatorDialog .pc-base-pop { left: 6px; right: 6px; bottom: 148px; width: auto; }
+  #patternCreatorDialog .pc-picker { position: absolute; top: 54px; max-height: 58dvh; }
+}
+
+/* ETAPA 23 · Android: editor de patrón a pantalla completa */
+@media (max-width: 759px) {
+  #patternCreatorDialog.pc-edit-mode, #patternCreatorDialog.pc-test-mode {
+    inset: 0 !important; margin: 0 !important; width: 100vw !important; max-width: 100vw !important;
+    height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; border: 0 !important;
+  }
+  #patternCreatorDialog.pc-edit-mode .pc-stage { width: min(100%, 430px, 44dvh) !important; max-height: none !important; }
+  #patternCreatorDialog.pc-test-mode .pc-stage { width: min(100%, 330px) !important; max-height: none !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-body, #patternCreatorDialog.pc-test-mode .pc-body { padding: 6px 8px !important; }
+  #patternCreatorDialog.pc-test-mode .pc-body { overflow-y: auto !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-editor, #patternCreatorDialog.pc-test-mode .pc-editor { min-height: 0; }
+  #patternCreatorDialog.pc-edit-mode .pc-bottom { position: static !important; }
+}
+
+/* ETAPA 23 · Android: barra inferior anclada al pie en Editar patrón */
+@media (max-width: 759px) {
+  #patternCreatorDialog.pc-edit-mode .pc-workspace { flex: 1 1 auto !important; min-height: 0 !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-stage-wrap { flex: 1 1 auto !important; justify-content: center; }
+  #patternCreatorDialog.pc-edit-mode .pc-bottom { margin-top: auto !important; }
+}
+
+/* ETAPA 23 · Android: el editor ocupa todo el alto para anclar la barra inferior */
+@media (max-width: 759px) {
+  #patternCreatorDialog.pc-edit-mode .pc-editor,
+  #patternCreatorDialog.pc-test-mode .pc-editor { flex: 1 1 auto !important; min-height: 0 !important; }
+  #patternCreatorDialog.pc-edit-mode .pc-stage-wrap { justify-content: center; }
+}
+
+/* --- Menús contextuales de Textura del lienzo y Color del fondo (Android) --- */
+@media (max-width: 759px) {
+  #canvasTextureDialog.texture-sheet::backdrop,
+  #bgColorPickerDialog.bgcp-dialog::backdrop { background: transparent !important; }
+  #canvasTextureDialog .bg-tex-row { min-height: 64px; padding: 6px 10px 6px 6px; gap: 8px; }
+  #canvasTextureDialog .bg-tex-prev-wrap, #canvasTextureDialog .bg-tex-prev { width: 52px; height: 52px; }
+  #canvasTextureDialog .bg-tex-name { font-size: 15.5px; }
+  #bgColorPickerDialog .bgcp-head { padding: 10px 10px 8px 14px; }
+  #bgColorPickerDialog .bgcp-head h2 { font-size: 17px; }
+  #bgColorPickerDialog .bgcp-body { padding: 0 10px 8px; }
+  #bgColorPickerDialog .bgcp-pane { min-height: 280px; }
+  #bgColorPickerDialog #bgcpWheel { width: min(252px, 100%); }
+  #bgColorPickerDialog .bgcp-sliders { gap: 9px; padding: 10px 0 6px; }
+  #bgColorPickerDialog .bgcp-tabs { height: 58px; }
+  #bgColorPickerDialog .bgcp-tabs button { font-size: 11px; }
+  #bgColorPickerDialog .bgcp-tabs button svg { width: 22px; height: 22px; }
+}
+
+/* --- Panel Capa en Android: hoja ancha con márgenes simétricos (referencia ibisPaint) --- */
+@media (max-width: 759px) {
+  .sidebar:not(.docked):has(#panelLayers.active) { width: calc(100vw - 12px) !important; }
+}
+
+/* --- Textura del lienzo en Android: filas proporcionales a la referencia --- */
+@media (max-width: 759px) {
+  #canvasTextureDialog .bg-tex-row { min-height: 72px; padding: 7px 12px 7px 6px; gap: 10px; }
+  #canvasTextureDialog .bg-tex-prev-wrap, #canvasTextureDialog .bg-tex-prev { width: 58px; height: 58px; }
+  #canvasTextureDialog .bg-tex-check { width: 24px; height: 24px; }
+  #canvasTextureDialog .bg-tex-name { font-size: 16.5px; }
+}
+
+/* --- Etapa 40: menús estrechos en Android (dejan ver la interfaz) --- */
+@media (max-width: 759px) {
+  #bgColorPickerDialog .bgcp-head { padding: 7px 8px 5px 10px; }
+  #bgColorPickerDialog .bgcp-head h2 { font-size: 15.5px; }
+  #bgColorPickerDialog .bgcp-swatches { width: 64px; height: 24px; }
+  #bgColorPickerDialog .bgcp-close { width: 24px; height: 24px; }
+  #bgColorPickerDialog .bgcp-body { padding: 0 6px 6px; }
+  #bgColorPickerDialog .bgcp-pane { min-height: 222px; }
+  #bgColorPickerDialog #bgcpWheel { width: min(198px, 100%); }
+  #bgColorPickerDialog .bgcp-sliders { gap: 6px; padding: 7px 0 3px; }
+  #bgColorPickerDialog .bgcp-slider-row { height: 26px; gap: 6px; }
+  #bgColorPickerDialog .bgcp-slider-val { flex: 0 0 34px; font-size: 12.5px; }
+  #bgColorPickerDialog .bgcp-step { width: 20px; height: 20px; font-size: 13px; }
+  #bgColorPickerDialog .bgcp-tabs { height: 48px; }
+  #bgColorPickerDialog .bgcp-tabs button { font-size: 10px; }
+  #bgColorPickerDialog .bgcp-tabs button svg { width: 19px; height: 19px; }
+  #canvasTextureDialog .bg-tex-row { min-height: 58px; padding: 5px 9px 5px 5px; gap: 8px; }
+  #canvasTextureDialog .bg-tex-prev-wrap, #canvasTextureDialog .bg-tex-prev { width: 46px; height: 46px; }
+  #canvasTextureDialog .bg-tex-check { width: 20px; height: 20px; }
+  #canvasTextureDialog .bg-tex-name { font-size: 14.5px; }
+  /* Modo de combinación más estrecho y compacto */
+  #blendDialog.blend-popup-dialog { width: min(286px, calc(100vw - 56px)) !important; max-height: 64dvh !important; }
+  .blend-popup { padding: 7px !important; gap: 6px !important; max-height: 64dvh !important; }
+  .blend-popup .blend-tabs { height: 32px !important; }
+  .blend-popup .blend-tabs .sheet-tab { height: 30px !important; font-size: 11px !important; }
+  .blend-row { min-height: 39px !important; padding: 4px 10px !important; font-size: 14px !important; gap: 7px !important; }
+  .blend-row svg { width: 17px !important; height: 17px !important; }
+  .blend-section-title { padding: 4px 10px !important; font-size: 11.5px !important; }
+  .tono-row { min-height: 41px !important; padding: 4px 10px !important; font-size: 14px !important; gap: 9px !important; }
+  .tono-thumb { width: 28px !important; height: 28px !important; }
+}
+
+/* --- Menú de ajustes del pincel en Android (columna única, orden 3) --- */
+@media (max-width: 759px) {
+  .brush-col .brush-inline-panel { order: 3; max-height: 32dvh; margin: 0 -10px 6px !important; border-radius: 0 0 10px 10px !important; }
+  .brush-inline-panel .bip-head { padding: 6px 12px 3px; }
+  .brush-inline-panel .bip-body { padding: 0 12px 8px; gap: 4px; }
+  .brush-inline-panel .bip-row { font-size: 10.5px; }
+}
+
+/* --- Etapa 53: panel Pincel Android más alto (al menos 4 pinceles visibles) y ajustes por categorías --- */
+@media (max-width: 759px) {
+  .sidebar:has(#panelSettings.active) {
+    height: 70dvh !important;
+    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8px) !important;
+  }
+  .sidebar:has(#panelSettings.active) .brush-preview-card { height: 52px !important; }
+  .sidebar:has(#panelSettings.active) .brush-main { min-height: 196px; }
+  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-history-placeholder { min-height: 10px; height: 10px; opacity: .4; margin-bottom: 2px !important; }
+  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-section-title { min-height: 20px; padding: 3px 10px; font-size: 11.5px; }
+  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-row { min-height: 46px; margin-bottom: 2px !important; }
+  .brush-col .brush-inline-panel { max-height: 25dvh; }
+}
+
+/* --- Ajustes del pincel visibles en móvil (Estabilizador y controles accesibles) --- */
+@media (max-width: 759px) {
+  .sidebar:has(#panelSettings.active) {
+    height: 84dvh !important;
+    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8px) !important;
+  }
+  .sidebar:has(#panelSettings.active) .brush-preview-card { height: 44px !important; }
+  .sidebar:has(#panelSettings.active) .brush-main { min-height: 88px; }
+  .sidebar:has(#panelSettings.active) .brush-col .brush-inline-panel {
+    flex: 0 0 auto; height: 190px; min-height: 0; max-height: 34dvh;
+  }
+  .sidebar:has(#panelSettings.active) .brush-col .brush-inline-panel.collapsed { height: 34px; }
+  .sidebar:has(#panelSettings.active) .brush-col .brush-inline-panel .bip-body { overflow-y: auto; }
+}
+
+/* Referencia redimensionada en móvil: el ancho lo fija el usuario */
+.ref-window.ref-resized { max-width: none !important; }
+
+/* --- Ventanas flotantes proporcionadas (estilo ibisPaint): dejan ver barras y lienzo --- */
+@media (max-width: 759px) {
+  .sidebar, .sidebar.open,
+  .sidebar:has(#panelSettings.active), .sidebar:has(#panelSettings.active).open,
+  .sidebar:not(.docked):has(#panelLayers.active), .sidebar:not(.docked):has(#panelLayers.active).open,
+  .sidebar:has(#panelColor.active), .sidebar:has(#panelColor.active).open {
+    left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important;
+    top: auto !important; bottom: calc(var(--bottombar-h) + 64px) !important;
+    height: 64dvh !important; max-height: 64dvh !important; min-height: 0 !important;
+    border-radius: 16px !important;
+    transform: translateY(calc(100% + 120px));
+  }
+  .sidebar.open,
+  .sidebar:has(#panelSettings.active).open,
+  .sidebar:not(.docked):has(#panelLayers.active).open,
+  .sidebar:has(#panelColor.active).open { transform: translateY(0) !important; }
+  /* Selector de color en Android: unos 3-4 mm más abajo (24 px), mismo tamaño */
+  .sidebar:has(#panelColor.active), .sidebar:has(#panelColor.active).open {
+    bottom: calc(var(--bottombar-h) + 40px) !important;
+  }
+  .sidebar .brush-lib-bar { margin: 2px -10px 0 !important; padding: 6px 12px 8px !important; }
+  .sidebar .brush-col .brush-inline-panel { height: auto !important; max-height: 28dvh !important; }
+  .sidebar .brush-window { padding: 8px 10px 0 !important; }
+}
