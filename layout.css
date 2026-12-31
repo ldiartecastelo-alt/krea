@@ -11186,3 +11186,19 @@ dialog#penKeyPickerDialog::backdrop { background: rgba(0,0,0,.48); }
 .brush-lib.is-custom .brush-main { overflow-y: hidden !important; }
 .brush-lib-list::-webkit-scrollbar { width: 6px; }
 .brush-lib-list::-webkit-scrollbar-thumb { background: rgba(80, 85, 92, .45); border-radius: 999px; }
+
+/* Logo clásico K arcoíris + rea (restaurado) */
+#homeScreen .home-title.home-wordmark-text {
+  font-size: clamp(72px, 23vw, 116px) !important; line-height: 1 !important;
+  letter-spacing: -0.035em !important; width: auto !important; max-width: none !important;
+  margin: 8px 0 0 !important; display: flex !important; align-items: center; justify-content: center; gap: 0;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-weight: 800;
+}
+#homeScreen .home-title.home-wordmark-text .hw-part { display: inline-block; }
+#homeScreen .home-title.home-wordmark-text .hw-k {
+  background: linear-gradient(120deg, #ff5f6d 0%, #ffb347 20%, #ffe66d 38%, #6ee7b7 56%, #38bdf8 74%, #a78bfa 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important; -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .12));
+}
+#rulerMenu #rulerOffsetXRow, #rulerMenu #rulerOffsetYRow { display: grid !important; visibility: visible !important; opacity: 1 !important; }

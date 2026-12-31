@@ -185,7 +185,7 @@
     lasso: { mode: 'new' },
     rect: { mode: 'new' },
     shape: { type: 'off', sides: 6, vectorMode: 'full', handleMode: 'smooth', fill: false },
-    ruler: { mode: 'none', angle: 0, segments: 6, count: 2, color: '#ef4444', symColor: '#3b82f6' },
+    ruler: { mode: 'none', angle: 0, segments: 6, count: 2, offsetX: 0, offsetY: 0, color: '#ef4444', symColor: '#3b82f6' },
     stabMode: 'realtime',
     stabPrevious: 30,
     usePrevStab: false,
@@ -2601,21 +2601,25 @@
   function drawSymmetricStamp(ctx, x, y, radius, stamp, opacity, xform = null) {
     const doc = state.doc;
     const mode = state.ruler && state.ruler.mode ? state.ruler.mode : 'none';
-    const w = doc.width, h = doc.height, cx = w / 2, cy = h / 2;
+    const rl = state.ruler || {};
+    const w = doc.width, h = doc.height;
+    const cx = w / 2 + ((Number(rl.offsetX) || 0) / 100) * (w / 2);
+    const cy = h / 2 + ((Number(rl.offsetY) || 0) / 100) * (h / 2);
     const rot = xform ? (xform.rot || 0) : 0, sx = xform ? (xform.sx || 1) : 1, sy = xform ? (xform.sy || 1) : 1;
     const put = (px, py) => rawStampOn(ctx, px, py, radius, stamp, opacity, rot, sx, sy);
     put(x, y);
-    if (mode === 'mirror-x') put(w - x, y);
-    else if (mode === 'mirror-y') put(x, h - y);
+    const mx = 2 * cx - x, my = 2 * cy - y;
+    if (mode === 'mirror-x') put(mx, y);
+    else if (mode === 'mirror-y') put(x, my);
     else if (mode === 'mirror-xy') {
-      put(w - x, y);
-      put(x, h - y);
-      put(w - x, h - y);
+      put(mx, y);
+      put(x, my);
+      put(mx, my);
     } else if (mode === 'multiaxis') {
       const dx = x - cx, dy = y - cy;
-      put(w - x, y);
-      put(x, h - y);
-      put(w - x, h - y);
+      put(mx, y);
+      put(x, my);
+      put(mx, my);
       for (const a of [Math.PI / 4, -Math.PI / 4]) {
         const rx = dx * Math.cos(a) - dy * Math.sin(a);
         const ry = dx * Math.sin(a) + dy * Math.cos(a);
@@ -3298,10 +3302,14 @@
     const pad = radius * (btype === 'double' ? 1.6 : 1) + 2;
     const _symMode = state.ruler && state.ruler.mode ? state.ruler.mode : 'none';
     const _W = state.doc.width, _H = state.doc.height;
+    const _rl = state.ruler || {};
+    const _cx = _W / 2 + ((Number(_rl.offsetX) || 0) / 100) * (_W / 2);
+    const _cy = _H / 2 + ((Number(_rl.offsetY) || 0) / 100) * (_H / 2);
+    const _mx = 2 * _cx - px, _my = 2 * _cy - py;
     const _symPts = [[px, py]];
-    if (_symMode === 'mirror-x' || _symMode === 'mirror-xy' || _symMode === 'multiaxis') _symPts.push([_W - px, py]);
-    if (_symMode === 'mirror-y' || _symMode === 'mirror-xy' || _symMode === 'multiaxis') _symPts.push([px, _H - py]);
-    if (_symMode === 'mirror-xy' || _symMode === 'multiaxis') _symPts.push([_W - px, _H - py]);
+    if (_symMode === 'mirror-x' || _symMode === 'mirror-xy' || _symMode === 'multiaxis') _symPts.push([_mx, py]);
+    if (_symMode === 'mirror-y' || _symMode === 'mirror-xy' || _symMode === 'multiaxis') _symPts.push([px, _my]);
+    if (_symMode === 'mirror-xy' || _symMode === 'multiaxis') _symPts.push([_mx, _my]);
     for (const [qx, qy] of _symPts) {
       s.bbox.minX = Math.min(s.bbox.minX, qx - pad);
       s.bbox.minY = Math.min(s.bbox.minY, qy - pad);
@@ -3321,7 +3329,8 @@
     if (!s) return;
     if (!first) hapticTick(4);
     if (state.ruler.mode === 'line') {
-      const cx = state.doc.width / 2, cy = state.doc.height / 2;
+      const cx = state.doc.width / 2 + ((Number(state.ruler.offsetX) || 0) / 100) * (state.doc.width / 2);
+      const cy = state.doc.height / 2 + ((Number(state.ruler.offsetY) || 0) / 100) * (state.doc.height / 2);
       const ang = ((state.ruler.angle || 0) * Math.PI) / 180;
       const dx = target.x - cx, dy = target.y - cy;
       const t = dx * Math.cos(ang) + dy * Math.sin(ang);

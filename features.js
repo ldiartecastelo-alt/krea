@@ -160,7 +160,10 @@
     const mode = r.mode || 'none';
     const symModes = ['mirror-x', 'mirror-y', 'mirror-xy', 'multiaxis', 'kaleidoscope', 'radial', 'array', 'perspective', 'isometric'];
     if (mode && mode !== 'none') {
-      const w = doc.width, h = doc.height, cx = w / 2, cy = h / 2;
+      const w = doc.width, h = doc.height;
+      const ocx = w / 2 + ((Number(r.offsetX) || 0) / 100) * (w / 2);
+      const ocy = h / 2 + ((Number(r.offsetY) || 0) / 100) * (h / 2);
+      const cx = ocx, cy = ocy;
       const diag = Math.hypot(w, h);
       const stroke = hexToRgba(symModes.includes(mode) ? (r.symColor || '#3b82f6') : (r.color || '#ef4444'), 0.82);
       ctx.save();
@@ -196,7 +199,7 @@
         const n = Math.max(2, Math.round(r.count || 2));
         for (let i = 1; i < n; i++) { ctx.moveTo(i * w / n, 0); ctx.lineTo(i * w / n, h); ctx.moveTo(0, i * h / n); ctx.lineTo(w, i * h / n); }
       } else if (mode === 'perspective') {
-        const hy = h * 0.42;
+        const hy = h * 0.42 + (ocy - h / 2);
         ctx.moveTo(0, hy); ctx.lineTo(w, hy);
         for (let i = -4; i <= 4; i++) { ctx.moveTo(cx, hy); ctx.lineTo(cx + (i * w) / 4, h); }
       } else if (mode === 'isometric') {
@@ -394,6 +397,8 @@
         <label class="slider-row" id="rulerAngleRow"><span>Ángulo</span><input id="rulerAngle" type="range" min="-90" max="90" value="0"><output id="rulerAngleVal">0°</output></label>
         <label class="slider-row" id="rulerSegRow"><span>Divisiones</span><input id="rulerSegments" type="range" min="2" max="24" value="6"><output id="rulerSegmentsVal">6</output></label>
         <label class="slider-row" id="rulerCountRow"><span>Repeticiones</span><input id="rulerCount" type="range" min="2" max="6" value="2"><output id="rulerCountVal">2×2</output></label>
+        <label class="slider-row" id="rulerOffsetXRow"><span>Centro X</span><input id="rulerOffsetX" type="range" min="-100" max="100" step="1" value="0"><output id="rulerOffsetXVal">0%</output></label>
+        <label class="slider-row" id="rulerOffsetYRow"><span>Centro Y</span><input id="rulerOffsetY" type="range" min="-100" max="100" step="1" value="0"><output id="rulerOffsetYVal">0%</output></label>
         <p class="hint">Las reglas de simetría multiplican el trazo; la regla recta lo guía sobre una línea.</p>
       </div>
 
@@ -748,6 +753,8 @@
     const ar = $('rulerAngleRow'); if (ar) ar.style.opacity = r.mode === 'line' ? '1' : '0.45';
     const sr = $('rulerSegRow'); if (sr) sr.style.opacity = (r.mode === 'kaleidoscope' || r.mode === 'radial') ? '1' : '0.45';
     const cr = $('rulerCountRow'); if (cr) cr.style.opacity = r.mode === 'array' ? '1' : '0.45';
+    const ox = $('rulerOffsetX'); if (ox) { ox.value = Number(r.offsetX) || 0; $('rulerOffsetXVal').textContent = (Number(r.offsetX) || 0) + '%'; }
+    const oy = $('rulerOffsetY'); if (oy) { oy.value = Number(r.offsetY) || 0; $('rulerOffsetYVal').textContent = (Number(r.offsetY) || 0) + '%'; }
     try { drawAux(); } catch (e) {}
   }
 
@@ -765,6 +772,8 @@
     $('rulerAngle')?.addEventListener('input', (e) => { K.state.ruler.angle = +e.target.value; $('rulerAngleVal').textContent = e.target.value + '°'; drawAux(); });
     $('rulerSegments')?.addEventListener('input', (e) => { K.state.ruler.segments = +e.target.value; $('rulerSegmentsVal').textContent = e.target.value; drawAux(); });
     $('rulerCount')?.addEventListener('input', (e) => { K.state.ruler.count = +e.target.value; $('rulerCountVal').textContent = `${e.target.value}×${e.target.value}`; drawAux(); });
+    $('rulerOffsetX')?.addEventListener('input', (e) => { K.state.ruler.offsetX = +e.target.value; $('rulerOffsetXVal').textContent = e.target.value + '%'; drawAux(); });
+    $('rulerOffsetY')?.addEventListener('input', (e) => { K.state.ruler.offsetY = +e.target.value; $('rulerOffsetYVal').textContent = e.target.value + '%'; drawAux(); });
   }
 
   // =========================================================================
