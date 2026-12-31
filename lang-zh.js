@@ -196,7 +196,7 @@
     'Elige o crea la carpeta Krea en Google Drive para permitir el acceso.': '請選擇或建立 Google Drive 中的 Krea 資料夾以允許存取。',
     'Pulsa Acceder, elige tu cuenta de Google y luego la carpeta Krea en Google Drive. Krea guardará tus copias .ipv automáticamente.': '點擊「登入」，選擇你的 Google 帳戶，然後選擇 Google Drive 中的 Krea 資料夾。Krea 會自動儲存你的 .ipv 備份。',
     'Pulsa Acceder con Google: se abrirá la cuenta de Google en este navegador y volverás a Krea con tus respaldos sincronizados.': '點擊「使用 Google 登入」：會在此瀏覽器開啟 Google 登入頁面，完成後會返回 Krea 並同步你的備份。',
-    'Novedades de la Alpha': 'Alpha 新功能', '¡Bienvenido a la Alpha de Krea': '歡迎使用 Krea Alpha',
+    'Novedades de la Alpha': '測試版新功能', '¡Bienvenido a la Alpha de Krea': '歡迎使用 Krea Alpha',
     'Usar Krea': '使用 Krea', 'Bienvenido': '歡迎', 'Nuevo proyecto': '新專案', 'Abrir proyecto': '開啟專案',
     'Borrador': '橡皮擦', 'Lápiz': '鉛筆', 'Tableta': '繪圖板', 'Tableta gráfica': '繪圖板',
     'Botones de la tableta (ExpressKeys)': '繪圖板按鍵（ExpressKeys）', 'Sensibilidad a presión / lápiz': '壓力／觸控筆靈敏度',
@@ -415,6 +415,238 @@
 
   try { if (window.localStorage && !localStorage.getItem('krea:changelogSeen')) localStorage.setItem('krea:changelogSeen', '0.4.54-alpha'); } catch (e) {}
 
+  Object.assign(W, {
+    'Color y paletas': '顏色與調色盤', 'Ocultar sliders': '隱藏滑桿', 'Opacidad rápida': '快速不透明度',
+    'Zoom del lienzo': '畫布縮放', 'Aumentar ancho': '增加寬度', 'Cerrar ventana': '關閉視窗',
+    'Lista de capas': '圖層列表', 'Panel de capas': '圖層面板', 'Reducir tamaño': '縮小尺寸',
+    'Aumentar alto': '增加高度', 'Grosor actual': '目前粗細', 'Menú de vista': '檢視選單',
+    'Paleta rápida': '快速調色盤', 'Reducir ancho': '減少寬度', 'Acercar zoom': '放大',
+    'Alejar zoom': '縮小', 'Aumentar FPS': '增加 FPS', 'Reducir FPS': '減少 FPS',
+    'Bloqueo alfa': '透明度鎖定', 'Cambiar tema': '變更主題', 'Confirmación': '確認',
+    'Elegir color': '選擇顏色', 'Limpiar capa': '清除圖層', 'Más acciones': '更多動作',
+    'Más opciones': '更多選項', 'Reducir alto': '減少高度', 'Reducir': '減少', 'Aumentar': '增加',
+    'Dibujar fuera del lienzo (Free Canvas)': '在畫布外繪圖（自由畫布）',
+    'Convertir a modo vídeo (60 fps)': '轉換為影片模式（60 幀/秒）',
+    'Iniciar Modo Solo': '開始單獨模式', 'Modo Solo': '單獨模式',
+    'Capa o máscara de recorte (clipping)': '剪裁圖層或遮色片',
+    'Galería local guardada en IndexedDB dentro de este navegador.': '本機畫廊儲存在此瀏覽器的本機資料庫中。',
+    'Subexposición lineal': '線性加深', 'Sobreexposición lineal': '線性加亮', 'toBlob falló': '影像匯出失敗',
+    'Archivo ': '檔案 ', ' · capa 3D': ' · 3D 圖層', 'Rayos de luz': '光束',
+    'Añade un resplandor radial direccional.': '新增具方向性的放射光暈。',
+    'Detecta bordes y devuelve líneas oscuras sobre blanco.': '偵測邊緣並在白底上傳回深色線條。',
+    'Transformación (inclinar)': '變形（傾斜）',
+    'Inclina la capa horizontal o verticalmente.': '水平或垂直傾斜圖層。',
+    'Desenfoca toda la capa con un radio ajustable.': '以可調整半徑模糊整個圖層。',
+    'Difumina desde el punto central hacia fuera, como zoom en movimiento.': '從中心向外模糊，像動態縮放。',
+    'Aberración cromática': '色差', 'Separa los canales rojo y azul para un efecto de lente.': '分離紅藍色版以產生鏡頭效果。',
+    'Separación': '分離', 'Añade un halo luminoso alrededor del dibujo.': '在繪圖周圍新增光暈。',
+    'Oscurece las esquinas de la capa con un degradado radial.': '以放射漸層加深圖層四角。',
+    'Extensión': '延伸', 'Mezcla la capa con una copia desenfocada para un brillo suave.': '將圖層與模糊副本混合以產生柔和光澤。',
+    'Ondula la imagen con un desplazamiento senoidal.': '以正弦位移使圖片波動。',
+    'Gira los píxeles alrededor del centro con intensidad ajustable.': '以可調強度繞中心旋轉像素。',
+    'Deforma la capa en perspectiva vertical u horizontal.': '以垂直或水平透視使圖層變形。',
+    'Ajusta brillo y contraste a la vez.': '同時調整亮度與對比。',
+    'Detecta los bordes de la capa.': '偵測圖層邊緣。',
+    'Gira y mezcla copias alrededor del centro.': '繞中心旋轉並混合副本。',
+    'Bloques suavizados como cristal esmerilado.': '如磨砂玻璃般的柔和方塊。',
+    'Ilumina los bordes interiores del dibujo.': '照亮繪圖的內側邊緣。',
+    'Añade una sombra desplazada detrás del contenido.': '在內容後方新增偏移陰影。',
+    'Relieve direccional sobre los bordes.': '在邊緣產生方向性浮雕。',
+    'Amplía o reduce el centro como una lente de agua.': '如水滴鏡頭般放大或縮小中心。',
+    'Oscurece los bordes del contenido como acuarela húmeda.': '如水彩濕邊般加深內容邊緣。',
+    'Resplandor luminoso en las zonas claras.': '在明亮區域產生光暈。',
+    'Separación RGB': 'RGB 分離', 'Convierte la imagen en facetas irregulares.': '將圖片轉為不規則切面。',
+    'Variación': '變化', 'Lente ojo de pez': '魚眼鏡頭', 'Distorsiona como una lente ojo de pez.': '像魚眼鏡頭般扭曲。',
+    'Ondulación': '波動', 'Ondas circulares desde el centro.': '從中心擴散的圓形波紋。',
+    'Expansión': '擴張', 'Expande o contrae desde el centro.': '從中心擴張或收縮。',
+    'Gradación paralela': '平行漸層', 'Gradación concéntrica': '同心漸層',
+    'Los filtros que apliques aparecerán aquí.': '你套用的濾鏡會顯示在這裡。',
+    'No hay filtros en esta categoría.': '此分類中沒有濾鏡。', 'No se pudo aplicar el filtro': '無法套用濾鏡',
+    'Desplegar parámetros': '展開參數', 'Plegar parámetros': '收合參數', 'Historial de animación:': '動畫歷史：',
+    'Una vez': '一次', 'No se pudo insertar el fondo': '無法插入背景', 'No se pudo leer el fondo elegido': '無法讀取所選背景',
+    'No se pudieron exportar los sprites': '無法匯出 Sprite', 'No se pudo exportar el GIF': '無法匯出 GIF',
+    'No se pudo exportar la secuencia PNG': '無法匯出 PNG 序列', 'No hay keyframe en este fotograma': '此影格沒有關鍵影格',
+    'Ajuste en vivo:': '即時調整：', 'No se pudo importar la foto': '無法匯入照片',
+    'Convirtiendo a imagen de boceto…': '正在轉換為草稿圖片…', 'No se pudo convertir a boceto': '無法轉換為草稿',
+    'Mi carpeta': '我的資料夾', ' · arrastra para ordenar': ' · 拖曳以排序', ' como favorito': ' 設為最愛',
+    ' de favoritos': ' 從最愛移除', ' de su carpeta': ' 從其資料夾', 'vacío': '空白', 'Dinámico': '動態',
+    'Grado de desenfoque': '模糊程度', 'Temblor de desenfoque': '模糊抖動', 'Plana (caligráfica)': '平筆（書法）',
+    'Aspecto de la punta': '筆尖外觀', 'Dispersión': '分散', 'Distancia de sombra': '陰影距離',
+    'Usar sensibilidad a la presión del lápiz': '使用觸控筆壓力感應',
+    'Usar inclinación del lápiz (tiltX / tiltY)': '使用觸控筆傾斜（tiltX / tiltY）', 'Corazón': '愛心',
+    'Sin plantillas que coincidan.': '沒有符合的範本。',
+    'Dibuja algo en el patrón antes de aplicarlo': '套用前請先在圖案上繪製一些內容',
+    'Dibuja algo en el patrón antes de guardarlo': '儲存前請先在圖案上繪製一些內容',
+    'Dibuja algo en el patrón antes de volver': '返回前請先在圖案上繪製一些內容',
+    'Dibuja algo en el patrón antes de registrarlo': '登錄前請先在圖案上繪製一些內容',
+    'No se pudo guardar el patrón en la galería': '無法將圖案儲存至畫廊',
+    'Prueba de trazo limpia': '乾淨筆觸測試', 'No hay un lienzo anterior disponible': '沒有可用的上一個畫布',
+    'Prueba de dibujo limpia': '乾淨繪圖測試', 'Prueba de patrón': '圖案測試', 'patrón': '圖案', 'actual': '目前', 'nuevo': '新增',
+    'Crea un patrón propio con el editor estilo ibisPaint: plantilla, tipo,': '使用 ibisPaint 風格編輯器建立自己的圖案：範本、類型、',
+    'El patrón está vacío': '圖案是空的', 'PSD con capas': '分層 PSD',
+    'Acerca el lápiz al lienzo y toca para probar…': '將觸控筆靠近畫布並輕觸以測試…',
+    'No se detectó lápiz; seguirá funcionando con táctil y ratón.': '未偵測到觸控筆；仍可使用觸控與滑鼠。',
+    'Detección: PointerEvent': '偵測：PointerEvent',
+    'Bloqueado: conecta una tableta gráfica externa (lápiz) y toca el lienzo': '已鎖定：連接外部繪圖板（觸控筆）並輕觸畫布',
+    'Conecta una tableta gráfica (lápiz) para editar la curva de presión.': '連接繪圖板（觸控筆）以編輯壓力曲線。',
+    'No hay fuentes importadas; las fuentes del sistema no se modifican': '沒有匯入的字型；系統字型不會被修改',
+    'Denegado · pulsa para volver a solicitar': '已拒絕 · 點擊以再次請求', 'Sin solicitar todavía': '尚未請求',
+    'Se concede al elegir archivos con el selector del sistema (sin permiso': '透過系統選擇器選擇檔案時授予（無需權限',
+    'Elegir archivo…': '選擇檔案…', 'Permitir cámara': '允許相機', 'Permitir micrófono': '允許麥克風',
+    'No se eligió ningún archivo': '未選擇任何檔案', 'No se pudo abrir el selector de archivos': '無法開啟檔案選擇器',
+    'Acepta el acceso a la cámara en el diálogo de Android': '請在 Android 對話框中允許相機存取',
+    'Acepta el acceso al micrófono en el diálogo de Android': '請在 Android 對話框中允許麥克風存取',
+    'sin mediaDevices': '沒有媒體裝置支援', 'No se concedió el permiso; puedes intentarlo de nuevo': '未授予權限；你可以再試一次',
+    'No se pudo abrir la configuración de manga': '無法開啟漫畫設定', 'Triángulo': '三角形',
+    'No se pudo mover el título al menú:': '無法將標題移至選單：', 'Paño': '布料', 'Placa de acero': '鋼板',
+    'Papel japonés': '日本紙', 'Papel de acuarela': '水彩紙', 'Papel de dibujo': '畫紙', 'Mármol': '大理石',
+    'No se pudieron importar las fotos': '無法匯入照片', 'Sección transversal': '橫截面',
+    'Sección transversal: une inicio y fin': '橫截面：連接起點與終點',
+    'Desplazamiento del marco interior X': '內框位移 X', 'Desplazamiento del marco interior Y': '內框位移 Y',
+    'Forzar atenuación activado': '強制淡化已啟用', 'Forzar atenuación desactivado': '強制淡化已停用',
+    'Botón 1 del lápiz': '觸控筆按鈕 1', 'Botón 2 del lápiz': '觸控筆按鈕 2', 'Goma del lápiz': '觸控筆橡皮擦',
+    'Abre la lista de teclas/atajos o captura una tecla para': '開啟按鍵／快捷鍵列表，或擷取按鍵以',
+    'añadida': '已新增', 'pulsa': '點擊', 'para importar o': '以匯入或', 'para grabar': '以錄製',
+    'repetición en bucle activada': '已啟用循環播放', 'sin bucle': '不循環',
+    'fotogramas movidos a': '個影格已移至', 'fotogramas →': '個影格 →', 'fotograma': '影格', 'cuadrícula': '格線',
+    'Sprites exportados: hoja PNG + atlas XML': '已匯出 Sprite：PNG 圖集 + XML 座標表',
+    'Atlas XML exportado': '已匯出 XML 座標表', 'Secuencia PNG exportada': '已匯出 PNG 序列'
+  });
+
+  Object.assign(W, {
+    'Archivo': '檔案', '· capa 3D': '· 3D 圖層', 'arrastra para ordenar': '拖曳以排序',
+    'como favorito': '設為最愛', 'de favoritos': '從最愛移除', 'de su carpeta': '從其資料夾',
+    'Sin tecla…': '未設定按鍵…', 'Botón del lápiz': '觸控筆按鍵', 'Detectar tecla física…': '偵測實體按鍵…',
+    'Asigna la tecla que emite el botón físico de tu tableta o elige una de': '指定繪圖板實體按鍵送出的按鍵，或從中選擇一個',
+    'Puedes personalizar los botones aunque aún no conectes el lápiz.': '即使尚未連接觸控筆，也可以自訂按鍵。',
+    'Configura hasta 8 botones de tu tableta: elige un comando y luego su t': '最多可設定 8 個繪圖板按鍵：選擇指令，然後選擇其按鍵',
+    'Presiona ahora una tecla del teclado o el botón físico de la tableta (': '請立即按下鍵盤按鍵或繪圖板實體按鍵（',
+    ' (elige también su comando)': '（也請選擇其指令）',
+    'Sin teclado físico: elige abajo un signo, letra o comando (Ctrl+Z, E,': '沒有實體鍵盤時：請在下方選擇符號、字母或指令（Ctrl+Z、E、',
+    '. Los botones del lápiz se mapean abajo.': '。觸控筆按鍵會在下方對應。',
+    'Botones de la tableta restablecidos': '繪圖板按鍵已重設', 'Botones del lápiz restablecidos': '觸控筆按鍵已重設',
+    'No hay capas de texto.': '沒有文字圖層。', 'Bajar': '下移', 'Selecciona una carpeta': '請選擇資料夾',
+    'La carpeta está vacía': '資料夾是空的', 'Selecciona una capa para combinar hacia abajo': '請選擇圖層以向下合併',
+    'No hay una capa inferior para combinar': '沒有可向下合併的圖層', 'Desbloquea las capas para combinarlas': '請解鎖圖層以合併',
+    'No se puede combinar sobre ese tipo de capa': '無法合併至該類型圖層', 'Selecciona una capa': '請選擇圖層',
+    'Esta capa no se puede rasterizar': '此圖層無法點陣化', 'No había zonas blancas que convertir': '沒有可轉換的白色區域',
+    'Sin parámetros: se aplica directamente.': '無參數：直接套用。', 'Clonar carpeta': '複製資料夾',
+    'Selector de fusión no disponible': '混合模式選擇器無法使用',
+    'Este navegador no puede descomprimir datos IPBZ': '此瀏覽器無法解壓縮 IPBZ 資料',
+    'Leyendo el código QR de la imagen…': '正在讀取圖片中的 QR 碼…', 'No se pudo leer el QR': '無法讀取 QR 碼',
+    'Código no válido': '代碼無效',
+    'La cámara no está disponible en este navegador. Usa «Elegir imagen».': '此瀏覽器無法使用相機。請使用「選擇圖片」。',
+    'Abriendo la cámara…': '正在開啟相機…', 'Apunta el código QR dentro del recuadro…': '請將 QR 碼對準框內…',
+    'No se pudo abrir la cámara. Revisa el permiso del navegador o elige una imagen.': '無法開啟相機。請檢查瀏覽器權限或選擇圖片。',
+    'No se pudo generar el QR': '無法產生 QR 碼', 'No se pudo generar el PNG del QR': '無法產生 QR 的 PNG',
+    'QR guardado como PNG': 'QR 已儲存為 PNG', 'No se pudo descargar el QR': '無法下載 QR',
+    'Empuja, pellizca, expande, gira o restaura los píxeles de la capa activa.': '推擠、捏合、擴張、旋轉或還原使用中圖層的像素。',
+    'Borra el interior del lazo dibujado a mano alzada.': '清除手繪套索內部。',
+    'Clona desde una zona desplazada que acompaña al puntero.': '從跟隨游標的偏移區域複製。',
+    'Clona siempre desde el mismo punto de origen fijado al empezar.': '一律從開始時固定的原點複製。',
+    'Desplaza el origen de copia con el trazo.': '隨筆觸移動複製來源。', 'Objetivo: lienzo completo': '目標：完整畫布',
+    'Transformación aplicada': '已套用變形', 'Transformación cancelada': '已取消變形',
+    'Maniquí': '人偶', 'Maniquí (corriendo)': '人偶（跑步）', 'Maniquí (saltando)': '人偶（跳躍）',
+    'OBJ sin geometría': 'OBJ 沒有幾何資料', 'La pose solo está disponible para maniquíes.': '姿勢僅適用於人偶。',
+    'Sin objetos': '沒有物件', 'Selecciona una capa 3D': '請選擇 3D 圖層', 'Objeto añadido:': '已新增物件：',
+    'Cálida': '暖色', 'Fría': '冷色', 'Acción no disponible': '動作無法使用',
+    'PNG exportado sin desenfoque:': '已匯出無模糊 PNG：', 'No se pudo exportar PNG': '無法匯出 PNG',
+    'Sin tableta seleccionada': '未選擇繪圖板', 'motor no listo': '引擎尚未就緒',
+    'WebHID no disponible en este navegador': '此瀏覽器不支援 WebHID', 'Dispositivo HID': 'HID 裝置',
+    'No se pudo consultar WebHID': '無法查詢 WebHID', 'Aplicación móvil Krea': 'Krea 行動應用程式',
+    'Teléfono': '手機', 'Táctil (': '觸控（', 'Sin lápiz/HID detectado aún': '尚未偵測到觸控筆／HID',
+    'No se pudo crear el archivo en Descargas': '無法在「下載」資料夾建立檔案', 'No se pudo guardar ': '無法儲存 ',
+    'No se pudo leer el archivo para guardarlo': '無法讀取檔案以儲存',
+    'días hasta la primera versión': '天至首個版本', 'días invertidos hasta la última Alfa-estable': '天投入至最新穩定測試版',
+    'Creada el': '建立於', 'Primera versión:': '首個版本：', 'Última Alfa-estable:': '最新穩定測試版：',
+    'días': '天', 'invertidos': '投入', 'Alpha': '測試版', 'alpha': '測試版'
+  });
+
+  // Contenido de novedades en chino para la variante china
+  try {
+    if (window.KreaChangelog && Array.isArray(window.KreaChangelog.items)) {
+      window.KreaChangelog.items.splice.apply(window.KreaChangelog.items, [0, window.KreaChangelog.items.length].concat([
+        ['主要介面與繪圖工具', 'Krea 是 100% 本機的繪圖與插畫應用程式，支援 Windows、Linux、Android、macOS 與 iOS，無廣告、無遙測、無強制帳號。'],
+        ['筆刷與圖層', '提供多種筆刷、橡皮擦、填色、套索、選取、圖層、混合模式、遮色片、調整圖層與向量圖層。'],
+        ['動畫與像素藝術', '支援影格動畫、洋蔥皮、時間軸、Sprite 動畫、像素藝術、GIF 與 Sprite 表匯出。'],
+        ['文字、變形與濾鏡', '包含可編輯文字、變形、透視、濾鏡、色彩調整、材質與 3D 圖層。'],
+        ['Google Drive 備份', '可選用 Google Drive 備份，透過 drive.file 權限只存取 Krea 建立的備份檔案。'],
+        ['繁體中文版', '本版本提供台灣繁體中文（zh-TW）與香港繁體中文／粵語（zh-HK）介面。']
+      ]));
+    }
+  } catch (e) {}
+
+  // Diccionario de respaldo palabra por palabra (para etiquetas compuestas,
+  // nombres de pinceles, filtros y textos generados dinámicamente).
+  var WORD_PAIRS = (
+    'del=的|px=像素|ms=毫秒|bg=背景|ld=低畫質|sd=標準畫質|de=|la=|el=|los=|las=|un=|una=|al=|lo=|se=|le=|les=|su=|tu=你的|mi=我的|es=是|son=是|en=於|y=與|o=或|a=|para=用於|por=依|con=與|sin=無|no=不|sí=是|si=如果|ni=也不|ya=已|este=此|esta=此|ese=該|esa=該|otro=其他|otra=其他|estab=穩定|clic=點擊|suave=柔和|cambiar=變更|borrador=橡皮擦|animación=動畫|para=用於|galería=畫廊|lápiz=觸控筆|pausar=暫停|temblor=抖動|con=與|inicio=起始|lienzo=畫布|opacidad=不透明度|selector=選擇器|tecla=按鍵|tableta=繪圖板|botón=按鈕|usar=使用|lista=列表|grosor=粗細|final=結束|los=的|acción=動作|fino=細|sin=無|trazo=筆觸|mayús=Shift|primario=主要|sombra=陰影|vectorial=向量|elegir=選擇|código=代碼|una=一個|derecho=右側|secundario=次要|tamaño=尺寸|presión=壓力|tipo=類型|personalizado=自訂|color=顏色|doble=雙重|textura=紋理|selección=選取範圍|referencia=參考|resolución=解析度|paleta=調色盤|atajo=快捷鍵|transformación=變形|luz=光線|las=的|puntos=點|difuminado=柔邊|repetir=重複|agua=水|ajuste=調整|fina=細|cera=蠟|capa=圖層|vista=檢視|sprites=精靈圖|este=此|punto=點|arrastra=拖曳|carpeta=資料夾|desenfoque=模糊|centro=中心|fortaleza=強度|fondo=背景|borde=邊緣|por=依|ajustes=設定|punta=筆尖|velocidad=速度|ancho=寬度|seca=乾|usa=使用|lazo=套索|forma=形狀|curva=曲線|cámara=相機|objeto=物件|que=的|sistema=系統|cursor=游標|botones=按鈕|restablecer=重設|duración=長度|lineal=線性|estilo=風格|rayas=條紋|marco=畫框|licuar=液化|fase=相位|base=基礎|dispositivo=裝置|barra=工具列|teclado=鍵盤|asignar=指派|veces=次|longitud=長度|fin=結束|mezcla=混合|arrastre=拖曳|plano=平頭|transparente=透明|ruido=雜訊|manuscrito=原稿|pixelado=像素化|hasta=至|vídeo=影片|pluma=筆|nombre=名稱|desde=從|columnas=欄|cruz=十字|cada=每個|puedes=可以|interior=內部|previa=預覽|pincel=筆刷|mínimo=最小|máximo=最大|fijo=固定|pastel=粉彩|plana=平筆|tiza=粉筆|grano=顆粒|papel=紙張|estrellas=星星|valor=數值|dedos=手指|estabilizador=穩定器|inteligente=智慧|simetría=對稱|gradación=漸層|píxeles=像素|huecos=空隙|sans=無襯線|new=新|importar=匯入|como=如|desplazamiento=位移|prueba=測試|buscar=搜尋|espaciado=間距|anchura=寬度|desvanecer=淡化|inicial=初始|humedad=濕度|inclinación=傾斜|contorno=輪廓|seleccionado=已選取|rueda=色輪|inferior=下|girar=旋轉|capas=圖層|tiempo=時間|constante=固定|toca=輕觸|exportar=匯出|imagen=圖片|relativo=相對|mover=移動|movimiento=移動|más=更多|dibujo=繪圖|dentro=內部|menú=選單|cielo=天空|nodos=節點|cierra=關閉|absoluto=絕對|ffffff=FFFFFF|vertical=直向|herramientas=工具|todo=全部|atajos=快捷鍵|táctil=觸控|guarda=儲存|comando=指令|audio=音訊|aquí=這裡|proyecto=專案|texto=文字|ocultar=隱藏|antialias=平滑邊緣|duro=硬|obra=作品|ondeado=波浪|onda=波浪|cuadrada=方形|bordes=邊緣|grafito=石墨|blando=軟|vectores=向量|intenso=強烈|granular=顆粒狀|acuarelable=可水彩化|brillante=明亮|cremoso=奶油狀|seco=乾|corazones=愛心|semitono=半色調|letras=字母|ajusta=調整|piel=皮膚|superior=上|manga=漫畫|activa=啟用|real=真實|bézier=貝茲|regla=尺規|animado=動畫|speedpaint=速繪|posición=位置|interpolación=插值|objetivo=目標|división=分割|deshacer=復原|nodo=節點|reconocimiento=辨識|perfil=設定檔|imétrico=等角|negro=黑色|horizontal=水平|ver=檢視|herramienta=工具|interfaz=介面|normal=正常|detectar=偵測|expresskeys=ExpressKeys|configura=設定|físicos=實體|elige=選擇|emite=送出|archivos=檔案|filtros=濾鏡|acciones=動作|último=最後|trazos=筆觸|cebolla=洋蔥皮|pasado=過去|futuro=未來|lote=批次|hoja=圖集|claro=淺色|partícula=粒子|acelerar=加速|lunares=圓點|ángulo=角度|empujar=推擠|pellizcar=捏合|expandir=擴張|remolino=漩渦|intensidad=強度|rectangular=矩形|margen=邊距|entre=之間|altura=高度|teclas=按鍵|cuadrado=方形|historia=歷史|ignorar=忽略|grueso=粗|redondo=圓頭|tinta=墨水|china=中國|intensa=強烈|azul=藍色|tono=色相|hacer=製作|ampliar=放大|área=區域|contraer=收縮|completa=完整|método=方法|tarde=延遲|anterior=上一個|desvanecido=淡化|sobre=在|cuadro=畫框|ventana=視窗|paralela=平行|concéntrica=同心|warp=扭曲|orden=順序|círculo=圓形|suelo=地面|límite=限制|archivo=檔案|georgia=Georgia|times=Times|roman=Roman|courier=Courier|verdana=Verdana|impact=Impact|comic=Comic|contenido=內容|guardan=儲存|historial=歷史|gesto=手勢|segundos=秒|cuentagotas=滴管|muestra=顯示|izquierda=左|marca=標記|emergente=彈出|ibispaint=ibisPaint|después=之後|fila=列|puntero=游標|gráfica=繪圖板|mientras=同時|abrir=開啟|permisos=權限|micrófono=麥克風|imágenes=圖片|personalizados=自訂|navegador=瀏覽器|blanco=白色|carpetas=資料夾|reproducir=播放|mostrar=顯示|derecha=右|bloqueo=鎖定|pestañas=分頁|categorías=分類|editor=編輯器|edición=編輯|reproducción=播放|pieles=材質|primera=第一|última=最後|convertir=轉換|puede=可以|ping=Ping|pong=Pong|conteo=計數|líneas=線條|automática=自動|sangrado=出血|plantilla=範本|indexada=索引|partículas=粒子|dispersión=分散|diamante=菱形|fotogramas=影格|goma=橡皮擦|fotograma=影格|dibujar=繪圖|perfect=完美|coordenadas=座標|píxel=像素|favorito=最愛|flujo=流量|suaves=柔和|impasto=厚塗|carboncillo=炭筆|boceto=草稿|pen=筆|cómic=漫畫|entintador=勾線|escolar=學生|flexible=彈性|difuso=柔焦|ligero=輕盈|degradada=漸層|densa=濃密|ligera=輕盈|húmedo=濕潤|difuminada=柔邊|lavada=水洗|empaste=厚塗|paisaje=風景|espeso=濃稠|cerda=鬃毛|óleo=油畫|retrato=人像|arena=沙紋|madera=木紋|pared=牆面|piedra=石紋|metálica=金屬|orgánica=有機|punteada=點狀|rayada=線狀|damero=棋盤|destellos=閃光|flores=花朵|cruzada=交叉|aura=光環|bruma=薄霧|chispas=火花|fugaces=瞬逝|fuego=火焰|humo=煙霧|lluvia=雨滴|nieve=雪花|arcoíris=彩虹|eléctrico=電光|gruesa=粗|inglesa=英式|grasa=油性|pastosa=膏狀|texturizada=有紋理|marrón=棕色|rojo=紅色|sepia=復古|verde=綠色|rombo=菱形|saturación=飽和度|esmeralda=祖母綠|pizarra=石板|anime=動漫|atardecer=日落|sakura=櫻花|retro=復古|tierra=大地|joyas=寶石|bosque=森林|cyberpunk=賽博龐克|dulce=甜美|recuadro=方框|cromática=色彩|está=是|varita=魔法棒|copia=複製|forzar=強制|atenuación=淡化|cerrar=關閉|crea=建立|recta=直線|repeticiones=重複|reglas=尺規|obras=作品|secuencia=序列|regresar=返回|guardar=儲存|ventanas=視窗|trabajo=工作|captura=擷取|promedio=平均|bilineal=雙線性|vecino=鄰近|cercano=最近|alrededor=周圍|interno=內部|completo=完整|suavidad=平滑|ese=該|lado=側|exterior=外部|paso=步驟|fuente=字型|ambiental=環境|pintar=繪製|dilatación=擴張|hueco=空隙|debajo=下方|específica=特定|intención=意圖|renderizado=渲染|perceptual=感知|compensación=補償|guardará=會儲存|serif=襯線|esta=此|otro=其他|importación=匯入|servidores=伺服器|transparentes=透明|conserva=保留|fuera=外部|rotación=旋轉|gestos=手勢|funcionan=運作|pantallas=螢幕|táctiles=觸控|fija=固定|externo=外部|abajo=下方|columna=欄|flotante=浮動|izquierdo=左|reordenar=重新排序|contenidos=內容|exportación=匯出|aplica=套用|sensibilidad=靈敏度|dedo=手指|celda=儲存格|ratón=滑鼠|según=依|externa=外部|desbloquear=解鎖|probar=測試|asigna=指派|signos=符號|comandos=指令|física=實體|elegirla=選擇它|dejarlo=保留它|asígnale=指派給它|detectándola=偵測它|normalmente=通常|hace=做|falta=缺少|usas=使用|grabar=錄製|usan=使用|acceso=存取|comprobando=檢查中|almacenamiento=儲存空間|profesionales=專業|añade=新增|paletas=調色盤|intercambiar=交換|clip=片段|pantalla=螢幕|importa=匯入|editable=可編輯|ppp=PPP|tiene=有|navegación=導覽|alfa=Alpha|combinación=組合|semitonos=半色調|visualización=視覺化|lotes=批次|vez=次|unidad=單位|monocromo=單色|personalizada=自訂|ayuda=說明|salida=輸出|pinta=繪製|aspecto=外觀|sellos=印章|matriz=矩陣|perspectiva=透視|extremo=端點|sello=印章|categoría=分類|simple=簡單|bosquejo=草稿|efectos=效果|estrella=星星|pentagrama=五角星|hexagrama=六角星|parámetros=參數|rápida=快速|tablero=面板|ondas=波紋|aros=圓環|patrón=圖案|eab=EAB|exacto=精確|selecciona=選取|rango=範圍|bucle=循環|alternar=切換|siguiente=下一個|especial=特殊|cambio=變更|objetos=物件|elemento=元素|mangos=控制點|llenar=填滿|relleno=填色|degradado=漸層|configurar=設定|alto=高度|material=材質|escribe=輸入|deslizar=滑動|filtro=濾鏡|cuenta=帳戶|ffd=FFD|guardados=已儲存|empezar=開始|mantén=按住|cambian=變更|único=唯一|suavizado=平滑|fav=最愛|ondo=圓頭|firme=穩固|digital=數位|carbón=碳筆|graso=油性|maru=丸|saji=匙|media=中|artística=藝術|naranja=橘色|violeta=紫色|hex=十六進位|deslizador=滑桿|usarlo=使用它|añadir=新增|nueva=新增|espacios=空間|pellizca=捏合|dos=兩|tablet=繪圖板|despejar=清除|gama=範圍|crear=建立|selecciones=選取範圍|rect=矩形|redondeado=圓角|varios=多個|intro=Enter|primero=第一|cúbica=立方|trabaja=運作|circular=圓形|radial=放射|espejo=鏡像|cubo=立方體|divisiones=分割|multiplican=倍增|guía=參考線|empaquetar=封裝|atlas=圖集|película=影片|respaldo=備份|original=原始|malla=網格|operación=操作|horizonte=地平線|anclar=固定|manijas=把手|esquinas=角落|medios=中間|rectángulos=矩形|mueven=移動|uniforme=均勻|paralelogramo=平行四邊形|gira=旋轉|candado=鎖|ancla=錨點|cambios=變更|mantienen=保持|pueden=可以|seleccionar=選取|pose=姿勢|zonas=區域|antes=之前|inundar=填滿|rellena=填滿|internos=內部|llenado=填滿|continuo=連續|seleccionadas=已選取|materiales=材質|añaden=新增|escanea=掃描|copiar=複製|pegar=貼上|rotar=旋轉|centrado=置中|reduces=減少|recorta=裁切|quede=留下|transformaciones=變形|ción=動作|indicador=指示器|mantiene=保持|tomar=擷取|lateral=側邊|desplazable=可捲動|teléfono=手機|tema=主題|principal=主要|rápido=快速|rápidos=快速|cancelar=取消|aplicar=套用|confirmar=確認|plegar=收合|vectoriales=向量|segmento=線段|mantener=保持|manejadores=控制點|simétricos=對稱|terminar=完成|mágica=魔法|segundo=第二|ordenar=排序|tocar=輕觸|frente=前方|cruceta=十字|centrar=置中|todas=全部|divide=分割|cuadrícula=格線|número=編號|desactivar=停用|menús=選單|bloquear=鎖定|editas=編輯|origen=來源|secciones=區段|actual=目前|pueden=可以|usarse=使用|quieres=想要|registrar=登錄|estado=狀態|usando=使用中|predeterminado=預設|triángulo=三角形|disco=圓盤|campo=場|ranking=排行榜|dibujos=畫作|subidos=已上傳|múltiple=多重|marcar=標記|activo=啟用|grado=程度|dureza=硬度|brillo=亮度|distancia=距離|renombrar=重新命名|suéltala=放開它|meterla=放入|confirmar=確認|filtro=濾鏡|elemento=元素|material=材質|texturas=紋理|contraste=對比|saturación=飽和度|temperatura=色溫|exposición=曝光|vibración=自然飽和度|claridad=清晰度|sombras=陰影|luces=亮部|medios=中間調|curvas=曲線|niveles=色階|umbral=閾值|posterizar=海報化|invertir=反轉|desenfocar=模糊|enfocar=銳利化|nitidez=銳利度|relieve=浮雕|bajorrelieve=淺浮雕|contorno=輪廓|bruma=薄霧|destello=閃光|resplandor=光暈|halo=光環|viñeta=暗角|grano=顆粒|ruido=雜訊|pixelar=像素化|mosaico=馬賽克|facetas=切面|ondulación=波動|expansión=擴張|separación=分離|gradación=漸層|paralela=平行|concéntrica=同心|enfoque=對焦|desenfoque=模糊|movimiento=移動|radial=放射|giro=旋轉|satinado=緞面|relieves=浮雕|contornos=輪廓|bordes=邊緣|extensión=延伸|erosión=侵蝕|difusión=擴散|textura=紋理|acuarela=水彩|pincelada=筆觸|óleo=油畫|pastel=粉彩|tiza=粉筆|carbón=碳筆|lápiz=鉛筆|rotulador=馬克筆|plumilla=沾水筆|pluma=筆|marcador=馬克筆|pincel=筆刷|brocha=畫筆|espátula=畫刀|aerógrafo=噴槍|caligrafía=書法|neón=霓虹|trama=網點|cómic=漫畫|manga=漫畫|anime=動漫|retrato=人像|paisaje=風景|acuarela=水彩|tinta=墨水|goma=橡皮擦|crema=乳霜|arena=沙紋|madera=木紋|mármol=大理石|papel=紙張|lienzo=畫布|piedra=石紋|metal=金屬|plástico=塑膠|vidrio=玻璃|agua=水|fuego=火焰|humo=煙霧|nube=雲|cielo=天空|lluvia=雨滴|nieve=雪花|flor=花朵|flores=花朵|hoja=葉子|hojas=葉子|bosque=森林|montaña=山|mar=海洋|océano=海洋|río=河流|desierto=沙漠|arena=沙|noche=夜晚|día=白天|atardecer=日落|amanecer=日出|sakura=櫻花|esmeralda=祖母綠|azul=藍色|rojo=紅色|verde=綠色|amarillo=黃色|naranja=橘色|morado=紫色|violeta=紫色|rosa=粉紅色|marrón=棕色|negro=黑色|blanco=白色|gris=灰色|dorado=金色|plateado=銀色|cálido=暖色|frío=冷色|cálida=暖色|fría=冷色|oscuro=深色|claro=淺色|zoom=縮放|sprite=精靈圖|sprites=精靈圖|pixel=像素|art=藝術|expresskeys=繪圖板按鍵|ibispaint=繪圖軟體|línea=線條|lineas=線條|linea=線條|cromo=色度|personalización=個人化|visual=視覺|pequeños=小|sugerir=建議|procesamiento=處理|etiqueta=標籤|mensaje=訊息|sonido=聲音|miniatura=縮圖|afecta=影響|canvas=畫布|elijas=選擇|exportados=已匯出|ayudas=說明|deshabilitar=停用|corrige=修正|donde=其中|aparece=顯示|respecto=關於|suma=總和|demás=其他|situación=情況|conecta=連接|ella=它|rechazo=拒絕|palma=手掌|lápices=觸控筆|compatibles=相容|tacto=觸控|etc=等|necesitas=需要|físico=實體|escáner=掃描器|cuando=當|tú=你|eliges=選擇|acepta=接受|revisa=檢查|concede=授予|requiere=需要|peligrosos=危險|piden=要求|diálogo=對話框|abren=開啟|seguro=安全|libre=自由|agregada=已新增|desactiva=停用|arriba=上方|depende=取決於|redimensionar=調整尺寸|automático=自動|memoria=記憶體|abierto=已開啟|abre=開啟|aclara=提亮|activada=已啟用|adelgaza=變細|admite=支援|afectan=影響|aleatorio=隨機|alineación=對齊|ambos=兩者|aporta=提供|app=應用程式|apunta=對準|arcos=弧線|arrastrando=拖曳中|ase=|automáticamente=自動地|basado=基於|bloqueable=可鎖定|buscador=搜尋器|cabecera=標題列|calidad=品質|cantidad=數量|capturar=擷取|cargado=已載入|cartel=海報|combinar=合併|comparten=分享|compatible=相容|completado=已完成|conexión=連線|configuración=設定|continú=繼續|conversión=轉換|convertirá=會轉換|convierte=轉換|copias=副本|cualquier=任何|cuentas=帳戶|cuerpo=主體|datos=資料|descargan=下載|desea=想要|desinstalar=解除安裝|desviación=偏差|detectada=已偵測|detectarla=偵測它|dibujes=繪製|directamente=直接|discretas=離散|disminuir=減少|dividir=分割|durante=期間|edito=編輯|efecto=效果|elíptica=橢圓|engrosa=加粗|ensancha=加寬|entrada=輸入|escanear=掃描|espacio=空間|estas=這些|exportarlos=匯出它們|foto=照片|fuentes=字型|fuerza=強制|función=功能|fusión=混合|graba=錄製|ha=已|hacia=朝向|has=已|importadas=已匯入|importado=已匯入|importarlos=匯入它們|inch=英吋|incluir=包含|incluye=包含|incrustado=內嵌|independiente=獨立|indexeddb=本機資料庫|información=資訊|insertar=插入|intelectual=智慧|intensifica=增強|largo=長|lee=讀取|levantar=抬起|listo=完成|límites=限制|menos=較少|mide=測量|miniaturas=縮圖|mueve=移動|necesario=必要|numeradas=編號|ofrece=提供|opac=不透明度|opcional=選用|opciones=選項|orienta=定向|papelera=垃圾桶|pega=貼上|pegado=已貼上|pestañ=分頁|plegables=可收合|polígonos=多邊形|porcentaje=百分比|posiciones=位置|predicción=預測|preferida=偏好|preferido=偏好|presets=預設|propiedad=財產|propios=自有|publicidad=廣告|rasterizar=點陣化|realizada=已完成|reconoce=辨識|recorte=裁切|recuperable=可復原|recursos=資源|red=網路|redondez=圓度|referencias=參考|reintentar=重試|reparten=分配|repetición=重複|repintar=重繪|repite=重複|rodea=環繞|ruta=路徑|sale=離開|seguridad=安全|separar=分離|signo=符號|siguiendo=跟隨|sobrepasar=超過|suaviza=平滑|suelta=放開|suman=合計|tasa=速率|tienes=你有|tiñ=染色|todaví=尚|tolerancia=容差|tomando=取用|transición=過渡|transparentar=透明化|tumbar=放倒|tutoriales=教學|usará=會使用|utilizar=使用|vincular=綁定|viñetas=分鏡|volver=返回|óvalos=橢圓|fotograma=影格|fotogramas=影格|keyframe=關鍵影格|keyframes=關鍵影格|exportar=匯出|importar=匯入|ajustar=調整|aplicar=套用|cancelar=取消|confirmar=確認|seleccionar=選取|dibujar=繪圖|guardar=儲存|eliminar=刪除|duplicar=複製|mover=移動|rotar=旋轉|voltear=翻轉|recortar=裁切|redimensionar=調整尺寸|restablecer=重設|deshacer=復原|rehacer=重做|reproducir=播放|pausar=暫停|detener=停止|grabar=錄製|compartir=分享|descargar=下載|exportar=匯出|importar=匯入|imprimir=列印|cerrar=關閉|abrir=開啟'
+  );
+  var WORDS = {};
+  WORD_PAIRS.split('|').forEach(function (p) { var i = p.indexOf('='); if (i > 0) WORDS[p.slice(0, i)] = p.slice(i + 1); });
+
+  // Palabras que se conservan por ser marcas, formatos o términos técnicos universales
+  var KEEP = { krea: 1, google: 1, drive: 1, gmail: 1, png: 1, jpeg: 1, jpg: 1, webp: 1, dpi: 1, fps: 1, rgb: 1, rgba: 1, hsl: 1, hsv: 1, lld: 1, ld: 1, sd: 1, '2k': 1, hd: 1, psd: 1, gif: 1, svg: 1, xml: 1, html: 1, css: 1, js: 1, json: 1, zip: 1, pdf: 1, android: 1, ios: 1, macos: 1, windows: 1, linux: 1, webhid: 1, pointerevent: 1, tiltx: 1, tilty: 1, ctrl: 1, shift: 1, alt: 1, esc: 1, enter: 1, shift: 1, expresskeys: 1, ibispaint: 1, flipaclip: 1, a4: 1, a5: 1, b4: 1, b5: 1, ppp: 1, exr: 1, hdr: 1, icc: 1, srgb: 1, ai: 1, on: 1, off: 1, ok: 1, url: 1, usb: 1, hid: 1, qr: 1, gpu: 1, cpu: 1, fx: 1, dx: 1, msaa: 1, ldl: 1 };
+  function applyWords(str) {
+    str = str.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g, function (w) {
+      var lw = w.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(WORDS, lw)) return WORDS[lw];
+      if (KEEP[lw]) return w;
+      var alt = lw.replace(/es$/, '').replace(/s$/, '').replace(/a$/, 'o');
+      if (Object.prototype.hasOwnProperty.call(WORDS, alt)) return WORDS[alt];
+      return w;
+    });
+    str = str.replace(/\b(y|o|a|e|u)\b/gi, function (m) {
+      var l = m.toLowerCase();
+      if (l === 'y') return '與';
+      if (l === 'o') return '或';
+      return '';
+    });
+    return str;
+  }
+
+  Object.assign(W, {
+    'Aún no hay proyectos guardados. Toca «Nuevo lienzo» para empezar a dibujar.': '尚無儲存的專案。輕觸「新畫布」開始繪圖。',
+    'Pincel: mantén pulsado y arrastra. Las teclas [ y ] cambian el tamaño.': '筆刷：按住並拖曳。按 [ 和 ] 鍵可變更尺寸。',
+    'Pincel Pixel': '像素筆刷', 'Único pincel del modo Pixel Art': '像素藝術模式的唯一筆刷',
+    'Pixel-perfect (sin antialias ni suavizado)': '像素完美（無反鋸齒與平滑）',
+    'Lápiz duro cuadrado · coordenadas a píxel · sin presión, temblor ni patrón': '方形硬鉛筆 · 像素座標 · 無壓力、抖動與圖案',
+    'En línea': '線上', 'Historia': '歷史', 'Favorito': '最愛', 'Quitar fav.': '移除最愛', 'Quitar carpeta': '移除資料夾',
+    'Ajustes del pincel': '筆刷設定', 'Desvanecer': '淡化', 'Temblor': '抖動', 'Tipo': '類型',
+    'Ajuste de presión': '壓力調整', 'Ajuste de velocidad': '速度調整', 'Ajuste de inclinación': '傾斜調整',
+    'Estabilizador y flujo': '穩定器與流量', 'Antialias (bordes suaves)': '反鋸齒（平滑邊緣）',
+    'Grosor fijo (ignorar presión)': '固定粗細（忽略壓力）', 'Importar código QR del pincel': '匯入筆刷 QR 碼',
+    'Exportar código QR del pincel': '匯出筆刷 QR 碼', 'Mezcla de color': '顏色混合', 'Estilo de pincel': '筆刷風格',
+    'Tipo de pincel': '筆刷類型', 'Forma del desenfoque': '模糊形狀', 'Forma de la punta': '筆尖形狀',
+    'Presión del lápiz': '觸控筆壓力', 'Presión - Difuminado': '壓力－柔邊', 'Inclinación del lápiz': '觸控筆傾斜',
+    'Opacidad del patrón': '圖案不透明度', 'Grosor del inicio': '起始粗細', 'Grosor del final': '結束粗細',
+    'Opacidad de inicio': '起始不透明度', 'Opacidad de fin': '結束不透明度', 'Longitud del inicio': '起始長度',
+    'Longitud de inicio': '起始長度', 'Longitud del final': '結束長度', 'Posición del temblor': '抖動位置',
+    'Grosor del temblor': '抖動粗細', 'Opacidad del temblor': '抖動不透明度', 'Espaciado del temblor': '抖動間距',
+    'Ángulo del temblor': '抖動角度', 'Tono del temblor': '抖動色相', 'Brillo del temblor': '抖動亮度',
+    'Tamaño de sombra': '陰影尺寸', 'Ángulo de sombra': '陰影角度', 'Lineal': '線性', 'Ondeado': '波浪',
+    'Redonda': '圓形', 'Cuadrada': '方形', 'Puntos': '點', 'Agua': '水', 'Doble': '雙重', 'Mono': '單色',
+    'Humedad': '濕度', 'Arrastre': '拖曳', 'Grosor mínimo': '最小粗細', 'Grosor máximo': '最大粗細',
+    'Ajuste de sombra': '陰影調整', 'Ajuste de ángulo': '角度調整', 'Ángulo inicial': '初始角度'
+  });
+
+  Object.assign(W, {
+    'Capa de selección': '選取範圍圖層',
+    'Capa de selección activa (toca para quitar la selección)': '使用中的選取範圍圖層（輕觸以取消選取）',
+    'Capa de selección: no seleccionado': '選取範圍圖層：未選取',
+    'Capa de selección: usa Marco, Lazo o Varita para seleccionar': '選取範圍圖層：使用畫框、套索或魔法棒選取',
+    'Quitar selección': '取消選取', 'Selección eliminada': '已清除選取範圍',
+    'Mostrar al hacer zoom': '縮放時顯示',
+    'Pellizca con dos dedos para ampliar hasta el píxel y girar. En PC: rueda para zoom y Mayús + rueda para girar.': '雙指捏合可放大至像素並旋轉。在電腦上：滾輪縮放，Shift + 滾輪旋轉。',
+    'Arrastra para dibujar. En Curva Bézier y Polilínea, toca varios puntos y pulsa Intro o toca el primero para cerrar. Con 4 puntos, Curva Bézier crea una curva cúbica; Pluma vectorial trabaja en una capa vectorial.': '拖曳即可繪圖。在貝茲曲線與折線中，輕觸多個點並按 Enter 或輕觸第一個點以閉合。4 個點時，貝茲曲線會建立三次曲線；向量筆會在使用中的向量圖層上運作。',
+    'Toca un color de la rueda para usarlo. Toca un recuadro vacío para añadir el color actual. La rueda cromática está en RVA y HSB.': '輕觸色輪上的顏色即可使用。輕觸空白方框可新增目前顏色。色輪使用 RVA 與 HSB。',
+    'Usa la varita mágica, el lazo o el marco para crear una selección. Copiar sin selección copia la capa activa completa (Ctrl+C / Ctrl+V / Ctrl+X).': '使用魔法棒、套索或畫框建立選取範圍。未選取時複製會複製整個使用中圖層（Ctrl+C / Ctrl+V / Ctrl+X）。',
+    'La regla de simetría duplica el trazo; la regla recta lo guía en una línea.': '對稱尺規會鏡像筆觸；直尺會讓筆觸沿直線移動。',
+    'Deshabilitar la selección de capa con el cuentagotas': '停用滴管選取圖層',
+    'Capa 1': '圖層 1', 'Capa 2': '圖層 2', 'Capa 3': '圖層 3'
+  });
+
+  Object.assign(W, { 'FX': '濾鏡', 'BG': '背景', 'HD': '高畫質', 'FHD': '全高畫質', 'UHD': '超高畫質' });
+
   var terms = Object.keys(W).sort(function (a, b) { return b.length - a.length; });
   function hasCJK(s) { return /[\u3400-\u9fff]/.test(s); }
   function applyHK(s) {
@@ -427,7 +659,6 @@
   function translate(s) {
     if (!s || typeof s !== 'string') return s;
     if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ¿¡]/.test(s)) return s;
-    if (hasCJK(s)) return s;
     if (/^\s*$/.test(s)) return s;
     var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
     var core = s.trim();
@@ -445,6 +676,8 @@
         if (es.length < 3) continue;
         if (out.indexOf(es) >= 0) out = out.split(es).join(W[es]);
       }
+      // Traducir palabras restantes (etiquetas compuestas, nombres de pinceles, etc.)
+      out = applyWords(out);
       // si no se tradujo nada, dejar original
       if (out === core) return s;
     }
@@ -460,8 +693,10 @@
   function shouldSkip(el) {
     if (!el || el.nodeType !== 1) return false;
     if (SKIP_TAGS[el.tagName]) return true;
-    if (el.isContentEditable || el.closest('[contenteditable="true"], .notranslate, [data-no-translate], .project-name, .layer-name')) return true;
-    if (el.classList && (el.classList.contains('notranslate') || el.classList.contains('project-name') || el.classList.contains('layer-name'))) return true;
+    if (el.isContentEditable && !(el.classList && el.classList.contains('layer-name'))) return true;
+    if (el.closest && el.closest('.notranslate, [data-no-translate]')) return true;
+    var ce = el.closest && el.closest('[contenteditable="true"]');
+    if (ce && !(ce.classList && ce.classList.contains('layer-name'))) return true;
     return false;
   }
   function translateTextNode(node) {
@@ -476,7 +711,7 @@
   }
   function translateAttr(el, attr) {
     try {
-      if (shouldSkip(el)) return;
+      if (el.closest && el.closest('.notranslate, [data-no-translate]')) return;
       var v = el.getAttribute(attr);
       if (!v || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ¿¡]/.test(v)) return;
       var t = translate(v);
@@ -485,7 +720,7 @@
   }
   function translateElement(el) {
     if (!el || el.nodeType !== 1) return;
-    if (shouldSkip(el)) return;
+    if (el.closest && el.closest('.notranslate, [data-no-translate]')) return;
     if (el.hasAttribute('placeholder')) translateAttr(el, 'placeholder');
     if (el.hasAttribute('title')) translateAttr(el, 'title');
     if (el.hasAttribute('aria-label')) translateAttr(el, 'aria-label');
