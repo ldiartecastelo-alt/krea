@@ -748,6 +748,7 @@
     const ar = $('rulerAngleRow'); if (ar) ar.style.opacity = r.mode === 'line' ? '1' : '0.45';
     const sr = $('rulerSegRow'); if (sr) sr.style.opacity = (r.mode === 'kaleidoscope' || r.mode === 'radial') ? '1' : '0.45';
     const cr = $('rulerCountRow'); if (cr) cr.style.opacity = r.mode === 'array' ? '1' : '0.45';
+    try { drawAux(); } catch (e) {}
   }
 
   function bindRuler() {

@@ -779,25 +779,6 @@
       closeFolderPop();
       if (origBefore) return origBefore();
     };
-    // Selector de modo Pixel Art / Animación de Sprites junto al bloque de Patrón de pincel
-    const brushSec = dlg.querySelector('.new-brush-section');
-    if (brushSec && !$('newModeSection')) {
-      const sec = document.createElement('div'); sec.className = 'preset-section new-mode-section'; sec.id = 'newModeSection';
-      sec.innerHTML = `<h3>Modo de creación</h3>
-        <div class="new-mode-cards" role="group" aria-label="Modo de creación">
-          <button type="button" class="new-mode-card" data-new-mode="pixel_static" aria-pressed="false"><span class="nmc-ico" aria-hidden="true">▦</span><span class="nmc-txt"><strong>Pixel Art</strong><small>Sprite fijo · sin línea de tiempo · PNG escalado, GIF y spritesheet</small></span></button>
-          <button type="button" class="new-mode-card" data-new-mode="pixel_anim" aria-pressed="false"><span class="nmc-ico" aria-hidden="true">▤</span><span class="nmc-txt"><strong>Animación de Sprites</strong><small>Frames/cels + onion skinning</small></span></button>
-        </div>`;
-      brushSec.parentNode.insertBefore(sec, brushSec);
-      sec.addEventListener('click', (e) => {
-        const card = e.target.closest('.new-mode-card'); if (!card) return;
-        const m = card.dataset.newMode;
-        const on = card.classList.contains('active');
-        sec.querySelectorAll('.new-mode-card').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
-        if (!on) { card.classList.add('active'); card.setAttribute('aria-pressed', 'true'); window.__kreaNewPixelMode = m; }
-        else window.__kreaNewPixelMode = null;
-      });
-    }
     if (!grid) return;
     // Presets con variantes de resolución: píldora blanca + botón de desplegable
     grid.querySelectorAll('.preset-section').forEach((sec) => {
@@ -931,13 +912,7 @@
       }
       if (pendingAnim) {
         const info = pendingAnim; pendingAnim = null;
-        if (!window.__kreaNewPixelMode) { try { window.KreaIO && window.KreaIO.startAnimationProject && window.KreaIO.startAnimationProject(info.fps); } catch (e) {} }
-      }
-      const pm = window.__kreaNewPixelMode;
-      if (pm && window.KreaPixelArt) {
-        try { window.KreaPixelArt.enter(pm); } catch (e) {}
-        window.__kreaNewPixelMode = null;
-        document.querySelectorAll('#newModeSection .new-mode-card').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+        try { window.KreaIO && window.KreaIO.startAnimationProject && window.KreaIO.startAnimationProject(info.fps); } catch (e) {}
       }
     };
     // Resumen plegable de nombre y carpeta (siempre coherente con los campos)
@@ -1678,14 +1653,12 @@
         return n;
       };
       ensureBm('bmAnimPngZip', 'i-layers', 'Secuencia PNG (.zip)');
-      ensureBm('bmAnimSpritesPack', 'i-download', 'Empaquetar sprites (PNG + XML .zip)');
-      ensureBm('bmAnimSpritesXml', 'i-download', 'Atlas XML de sprites');
       // Opciones exclusivas del modo de creación de patrón de pincel (se ocultan en dibujo normal)
       const bmHow = ensureBm('bmPatternHow', 'i-help', 'Cómo crear un patrón de pincel');
       const bmAbout = ensureBm('bmPatternAbout', 'i-pattern', 'Acerca de las obras de patrón de pincel');
       bmHow.classList.add('bm-pattern-only'); bmAbout.classList.add('bm-pattern-only');
       // Orden y contenido como la captura de ibis: Cómo utilizar, Ajustes, Guardar imagen, empaquetado y Regresar a Mi Galería
-      const idsPrimary = ['bmPatternHow', 'bmPatternAbout', 'bmHelp', 'bmSettings', 'bmExportDialog', 'bmDriveBackup', 'bmAnimPngZip', 'bmAnimSpritesPack', 'bmAnimSpritesXml', 'bmAnimation', 'bmGallery'];
+      const idsPrimary = ['bmPatternHow', 'bmPatternAbout', 'bmHelp', 'bmSettings', 'bmExportDialog', 'bmDriveBackup', 'bmAnimPngZip', 'bmAnimation', 'bmGallery'];
       const idsSave = ['bmSaveProject', 'bmPng', 'bmPngAlpha', 'bmJpg', 'bmPsd', 'bmCmyk', 'bmSpeedpaint', 'bmBackup'];
       const idsTools = ['bmCanvasCfg', 'bmStabilizer', 'bmFilters'];
       const label = (id, txt) => { const n = get(id); if (!n) return; n.innerHTML = txt; };
@@ -7875,28 +7848,8 @@
         armUBands.slice(1).map((_, i) => `<line x1="155" y1="${6 + i * 59}" x2="245" y2="${6 + i * 59}" stroke="#ffffff" stroke-width="6"/>`).join('');
       const armLRects = armLBands.map((c, i) => `<rect x="157" y="${162 + i * 50}" width="90" height="51" fill="${c}"/>`).join('') +
         armLBands.slice(1).map((_, i) => `<line x1="157" y1="${(162 + i * 50).toFixed(2)}" x2="247" y2="${(162 + i * 50).toFixed(2)}" stroke="#ffffff" stroke-width="6"/>`).join('');
-      titleEl.innerHTML = `<svg class="krea-wordmark" viewBox="0 0 1060 392" role="img" aria-label="Krea">
-        <defs>
-          <g id="kwKShape">
-            <rect x="14" y="12" width="90" height="366" rx="18"/>
-            <rect x="157" y="162" width="90" height="200" rx="18" transform="rotate(-42 202 262)"/>
-            <rect x="155" y="6" width="90" height="236" rx="18" transform="rotate(47 200 124)"/>
-          </g>
-          <clipPath id="kwBarClip"><rect x="14" y="12" width="90" height="366" rx="18"/></clipPath>
-          <clipPath id="kwArmUClip"><rect x="155" y="6" width="90" height="236" rx="18"/></clipPath>
-          <clipPath id="kwArmLClip"><rect x="157" y="162" width="90" height="200" rx="18"/></clipPath>
-        </defs>
-        <use href="#kwKShape" fill="#ffffff" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
-        <g clip-path="url(#kwBarClip)">${barRects}</g>
-        <g transform="rotate(-42 202 262)" clip-path="url(#kwArmLClip)">${armLRects}</g>
-        <g transform="rotate(47 200 124)" clip-path="url(#kwArmUClip)">${armURects}</g>
-        <!-- Tipografía: contornos de Poppins ExtraBold (SIL Open Font License) -->
-        <g fill="#ffffff">
-          <path transform="translate(319.36 384) scale(0.44)" d="M433 -566V-357H378Q314 -357 283.0 -332.0Q252 -307 252 -245V0H56V-561H252V-462Q285 -510 332.0 -538.0Q379 -566 433 -566Z"/>
-          <path transform="translate(503.32 384) scale(0.44)" d="M589 -241H218Q221 -195 243.5 -172.5Q266 -150 301 -150Q350 -150 371 -194H580Q567 -136 529.5 -90.5Q492 -45 435.0 -19.0Q378 7 309 7Q226 7 161.5 -28.0Q97 -63 60.5 -128.0Q24 -193 24 -281Q24 -369 60.0 -433.5Q96 -498 160.5 -533.0Q225 -568 309 -568Q392 -568 456.0 -534.0Q520 -500 556.0 -436.5Q592 -373 592 -287Q592 -264 589 -241ZM392 -336Q392 -372 368.0 -392.5Q344 -413 308 -413Q272 -413 249.0 -393.5Q226 -374 219 -336Z"/>
-          <path transform="translate(757.24 384) scale(0.44)" d="M263 -568Q321 -568 363.0 -545.0Q405 -522 428 -483V-561H624V0H428V-78Q405 -39 362.5 -16.0Q320 7 263 7Q196 7 141.5 -28.0Q87 -63 55.5 -128.5Q24 -194 24 -281Q24 -368 55.5 -433.0Q87 -498 141.5 -533.0Q196 -568 263 -568ZM326 -397Q282 -397 253.0 -366.5Q224 -336 224 -281Q224 -227 253.0 -195.5Q282 -164 326 -164Q369 -164 398.5 -195.0Q428 -226 428 -281Q428 -335 398.5 -366.0Q369 -397 326 -397Z"/>
-        </g>
-      </svg>`;
+      /* Logo clásico: K arcoíris normal + «rea» */
+      titleEl.innerHTML = `<span class="hw-part hw-k">K</span><span class="hw-part">rea</span>`;
       titleEl.classList.add('home-wordmark-text');
       titleEl.setAttribute('aria-label', 'Krea');
     }

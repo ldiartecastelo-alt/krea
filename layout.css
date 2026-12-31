@@ -11165,3 +11165,24 @@ dialog#penKeyPickerDialog::backdrop { background: rgba(0,0,0,.48); }
 .drive-gmail-setup .drive-advanced summary { cursor: pointer; font-size: 12px; color: #aeb8c4; }
 .drive-gmail-setup .drive-advanced[open] summary { margin-bottom: 8px; color: #e6ebf1; }
 .drive-gmail-setup .drive-advanced input { margin-bottom: 8px; }
+
+/* =====================================================================
+   CORRECCIONES 0.4.55: reglas visibles + scroll táctil de pinceles
+   ===================================================================== */
+#rulerMenu.popup-panel { z-index: 80 !important; max-height: calc(100dvh - 76px) !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+#rulerMenu .ruler-groups, #rulerMenu .ruler-grid, #rulerMenu .popup-row, #rulerMenu .slider-row { display: grid !important; visibility: visible !important; opacity: 1 !important; }
+#rulerMenu .ruler-grid button { min-height: 40px !important; height: auto !important; visibility: visible !important; opacity: 1 !important; }
+#rulerMenu .slider-row { grid-template-columns: 118px minmax(0, 1fr) 44px; align-items: center; }
+#rulerMenu .slider-row input[type="range"] { display: block !important; visibility: visible !important; opacity: 1 !important; }
+#freeCanvas { z-index: 0 !important; }
+#viewCanvas { z-index: 1 !important; }
+#gridCanvas { z-index: 4 !important; pointer-events: none; }
+#overlayCanvas { z-index: 5 !important; pointer-events: none; }
+.brush-lib-list, .brush-cats, .bip-body, .brush-main, #brushLibList {
+  overflow-y: auto !important; -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important; overscroll-behavior: contain;
+}
+.brush-lib-list, #brushLibList { min-height: 0 !important; }
+.brush-lib.is-custom .brush-main { overflow-y: hidden !important; }
+.brush-lib-list::-webkit-scrollbar { width: 6px; }
+.brush-lib-list::-webkit-scrollbar-thumb { background: rgba(80, 85, 92, .45); border-radius: 999px; }

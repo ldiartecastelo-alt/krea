@@ -204,9 +204,6 @@
                 <option value="webm">Vídeo WebM</option>
                 <option value="gif">GIF animado</option>
                 <option value="png">PNG por lotes (.zip)</option>
-                <option value="sprites-png">Sprites PNG</option>
-                <option value="sprites-xml">Sprites XML</option>
-                <option value="sprites-pack">Sprites PNG+XML</option>
               </select>
             </label>
             <label class="save-row"><span>Resolución</span>
@@ -1612,7 +1609,7 @@
   // objetos de capa vivos (pool) para que un trazo se pueda deshacer aunque
   // se haya cambiado de fotograma o se haya movido de posición.
   // -------------------------------------------------------------------------
-  const ANIM_UNDO_LIMIT = 30;
+  const ANIM_UNDO_LIMIT = 100;
   const frameLivePools = new Map();   // fid -> Map(layerId -> objeto capa vivo)
   const frameHistories = new Map();   // fid -> { undo: [], redo: [] }
   let animFidSeq = 0;
@@ -1823,7 +1820,7 @@
     const h = frameHistory(ensureFrameFid(curF));
     if (h.undo.length) {
       st.undoStack.push(...h.undo); h.undo.length = 0;
-      if (st.undoStack.length > 40) st.undoStack.splice(0, st.undoStack.length - 40);
+      if (st.undoStack.length > 100) st.undoStack.splice(0, st.undoStack.length - 100);
     }
     if (h.redo.length) { st.redoStack.push(...h.redo); h.redo.length = 0; }
   }
@@ -6296,10 +6293,10 @@
     $('bmExportDialog')?.addEventListener('click', () => { U.closePopups(); K.openExportDialog(); });
     // Empaquetado de animación desde la flecha de la esquina inferior derecha
     document.addEventListener('click', (e) => {
-      const b = e.target.closest && e.target.closest('#bmAnimPngZip, #bmAnimSpritesPack, #bmAnimSpritesXml');
+      const b = e.target.closest && e.target.closest('#bmAnimPngZip');
       if (!b) return;
       U.closePopups();
-      const fmt = b.id === 'bmAnimPngZip' ? 'png' : (b.id === 'bmAnimSpritesPack' ? 'sprites-pack' : 'sprites-xml');
+      const fmt = 'png';
       openAnimExportDialog(fmt);
     });
     $('bmStabilizer')?.addEventListener('click', () => { U.closePopups(); U.showPopup('stabilizerPanel'); });

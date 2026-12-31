@@ -6,7 +6,7 @@
   // ---------------------------------------------------------------------------
 
   const MAX_DIM = 4096;
-  const UNDO_LIMIT = 24;
+  const UNDO_LIMIT = 120;
   const DB_NAME = 'krea-local';
   const STORE = 'projects';
   const PALETTE = ['#111827', '#ffffff', '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
@@ -36,7 +36,7 @@
   const perf = (() => {
     const info = {
       renderer: '', vendor: '', powervr: false, android: false, app: false, low: false,
-      previewMax: 768, undoMB: 192
+      previewMax: 768, undoMB: 384
     };
     try {
       info.app = !!window.KreaAndroid;
@@ -62,7 +62,7 @@
       const lowRam = (nativeRamMB > 0 && nativeRamMB <= 3200) || (mem > 0 && mem <= 3) || (heapMB > 0 && heapMB <= 512);
       info.low = info.powervr || lowRam || (info.android && (mem > 0 && mem <= 2)) || (cores > 0 && cores <= 2) || (mem > 0 && mem <= 1);
       info.previewMax = info.low ? 320 : (info.android ? 512 : 768);
-      info.undoMB = info.low ? 28 : (info.android ? 72 : 160);
+      info.undoMB = info.low ? 96 : (info.android ? 224 : 384);
       const cl = document.documentElement.classList;
       if (info.low) cl.add('perf-low');
       if (info.powervr) cl.add('gpu-powervr');
@@ -1781,7 +1781,7 @@
     } catch (err) { routed = false; }
     if (!routed) {
       state.undoStack.push(entry);
-      if (state.undoStack.length > (perf.low ? 12 : UNDO_LIMIT)) state.undoStack.shift();
+      if (state.undoStack.length > (perf.low ? 48 : UNDO_LIMIT)) state.undoStack.shift();
       state.redoStack.length = 0;
       pruneHistoryMemory();
     }

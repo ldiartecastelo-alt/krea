@@ -594,7 +594,7 @@
     if (cur && transformSnapEquals(cur, snap)) { syncTransformHistoryUI(); return; }
     st.history = st.history.slice(0, st.histIdx + 1);
     st.history.push(snap);
-    if (st.history.length > 40) st.history.shift();
+    if (st.history.length > 100) st.history.shift();
     st.histIdx = st.history.length - 1;
     syncTransformHistoryUI();
   }
