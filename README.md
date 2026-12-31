@@ -69,6 +69,25 @@ Los scripts de empaquetado están incluidos en el repositorio. Algunos generan a
 - **macOS:** el `.app` no está firmado ni notarizado por Apple; Gatekeeper puede bloquearlo hasta que se firme con una cuenta de Apple Developer.
 - **iOS:** el repositorio incluye el proyecto SwiftUI/WKWebView y el servidor local, pero no un IPA firmado. Hace falta una Mac con Xcode y una cuenta de Apple Developer para instalarlo o distribuirlo.
 
+## Versiones en chino (繁體中文)
+
+Krea incluye una capa de traducción (`lang-zh.js`) para generar distribuciones independientes en:
+
+- **`zh-TW`**: chino tradicional / mandarín de Taiwán.
+- **`zh-HK`**: chino tradicional / cantonés de Hong Kong (con terminología propia).
+
+La versión en español no se modifica. Para construir una variante en chino, define `KREA_LANG` al ejecutar cualquier script de empaquetado:
+
+```bash
+KREA_LANG=zh-TW bash android-apk/construir-apk.sh
+KREA_LANG=zh-HK bash linux-app/construir-distros.sh
+KREA_LANG=zh-TW bash windows-app/construir-windows.sh
+KREA_LANG=zh-HK bash macos-app/construir-macos.sh
+KREA_LANG=zh-TW bash ios-app/construir-ios.sh
+```
+
+Los archivos generados llevan el sufijo `-zh-TW` o `-zh-HK` (por ejemplo `Krea-zh-TW-v0.4.54-alpha.apk`) y se guardan en carpetas `windows-zh-TW/` o `windows-zh-HK/` junto a `SHA256SUMS.txt`. La traducción se activa según `<html lang="zh-TW">` o `<html lang="zh-HK">` en `index.html`.
+
 ## Google Drive
 
 - En **Android**, el acceso usa la cuenta de Google del sistema y el selector de carpeta de Drive (SAF). No requiere Client ID dentro de la app.

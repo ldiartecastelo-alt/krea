@@ -18,6 +18,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_ROOT="$(cd "$HERE/.." && pwd)"
 BUILD="$HERE/build"
 DIST="$HERE/dist"
+source "$APP_ROOT/lang-build.inc.sh"
+LANG_SUFFIX="$(krea_lang_suffix)"
 
 VERSION_NAME="0.4.54-alpha"
 VERSION_CODE="59"
@@ -105,7 +107,9 @@ copy native-engine.js
 copy react.production.min.js
 copy react-dom.production.min.js
 copy adaptive-engine.js
+copy lang-zh.js
 copy assets
+krea_lang_patch_dir "$BUILD/assets/www"
 
 # --- Manifest (debug opcional) ----------------------------------------------
 cp "$HERE/AndroidManifest.xml" "$BUILD/AndroidManifest.xml"
@@ -155,9 +159,9 @@ if [ ! -f "$KS" ]; then
     -dname "CN=Krea Alpha, OU=Local, O=Krea, L=Local, ST=Local, C=ES" >/dev/null 2>&1
 fi
 if [ "$DEBUG" = "1" ]; then
-  OUT="$DIST/Krea-v$VERSION_NAME-debug.apk"
+  OUT="$DIST/Krea${LANG_SUFFIX}-v$VERSION_NAME-debug.apk"
 else
-  OUT="$DIST/Krea-v$VERSION_NAME.apk"
+  OUT="$DIST/Krea${LANG_SUFFIX}-v$VERSION_NAME.apk"
 fi
 "$BT/apksigner" sign \
   --ks "$KS" --ks-key-alias krea \

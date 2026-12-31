@@ -5,10 +5,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_ROOT="$(cd "$HERE/.." && pwd)"
 BUILD="$HERE/build"
 DIST="$HERE/dist"
+source "$APP_ROOT/lang-build.inc.sh"
+LANG_SUFFIX="$(krea_lang_suffix)"
 VERSION_NAME="0.4.54-alpha"
-PKG_NAME="Krea-v${VERSION_NAME}-linux-x64"
+PKG_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-linux-x64"
 OUT_DIR="$DIST/$PKG_NAME"
-OUT_ROOT="$(cd "$APP_ROOT/.." && pwd)/linux"
+OUT_ROOT="$(cd "$APP_ROOT/.." && pwd)/linux${LANG_SUFFIX}"
 WWW="$OUT_DIR/www"
 rm -rf "$BUILD" "$OUT_DIR" "$OUT_ROOT/$PKG_NAME.tar.gz"
 mkdir -p "$OUT_DIR" "$WWW" "$OUT_ROOT"
@@ -53,7 +55,9 @@ copy native-engine.js
 copy react.production.min.js
 copy react-dom.production.min.js
 copy adaptive-engine.js
+copy lang-zh.js
 cp -a "$APP_ROOT/assets" "$WWW/assets"
+krea_lang_patch_dir "$WWW"
 cp -a "$HERE/krea-launcher.sh" "$OUT_DIR/Krea"
 chmod +x "$OUT_DIR/Krea"
 cat > "$OUT_DIR/LEEME.txt" <<'EOF'
@@ -86,7 +90,8 @@ rm -f "$TAR"
 [ -f "$DIST/$PKG_NAME.tar.gz" ] && mv "$DIST/$PKG_NAME.tar.gz" "$OUT_ROOT/$PKG_NAME.tar.gz"
 cp -a "$OUT_ROOT/$PKG_NAME.tar.gz" "$HOME/Descargas/$PKG_NAME.tar.gz"
 # Copia también al servidor de descargas local (8089) junto al EXE de Windows
-cp -a "$OUT_ROOT/$PKG_NAME.tar.gz" "$APP_ROOT/../windows/$PKG_NAME.tar.gz"
+mkdir -p "$APP_ROOT/../windows${LANG_SUFFIX}"
+cp -a "$OUT_ROOT/$PKG_NAME.tar.gz" "$APP_ROOT/../windows${LANG_SUFFIX}/$PKG_NAME.tar.gz"
 HASH="$(sha256sum "$OUT_ROOT/$PKG_NAME.tar.gz" | cut -d' ' -f1)"
 {
   grep -v "  $PKG_NAME.tar.gz\$" "$OUT_ROOT/SHA256SUMS.txt" 2>/dev/null || true

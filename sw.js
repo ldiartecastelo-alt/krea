@@ -7,7 +7,7 @@ const CORE = [
   './android-bridge.js?v=355', './qrcode.min.js?v=355', './app.js?v=355', './features.js?v=355', './features-io.js?v=355', './drive-config.js?v=355', './drive-backup.js?v=355',
   './features-special.js?v=355', './features-transform.js?v=355', './features-3d.js?v=355',
   './reskin.js?v=355', './parity-layers.js?v=355', './parity-tools.js?v=355', './parity-text.js?v=355',
-  './parity-canvas.js?v=355', './jsQR.min.js?v=355', './parity-brush-qr.js?v=355', './pixel-art.js?v=355', './tablet-detect.js?v=355', './changelog.js?v=355', './parity-welcome.js?v=355', './native-engine.js?v=355', './react.production.min.js?v=355', './react-dom.production.min.js?v=355', './adaptive-engine.js?v=355',
+  './parity-canvas.js?v=355', './jsQR.min.js?v=355', './parity-brush-qr.js?v=355', './pixel-art.js?v=355', './tablet-detect.js?v=355', './changelog.js?v=355', './parity-welcome.js?v=355', './native-engine.js?v=355', './react.production.min.js?v=355', './react-dom.production.min.js?v=355', './adaptive-engine.js?v=355', './lang-zh.js?v=355',
   './manifest.webmanifest', './assets/logo.png', './assets/logo-32.png', './assets/logo-48.png',
   './assets/logo-192.png', './assets/favicon.ico', './assets/sRGB.icc',
   './assets/ranking/rank-1.jpg', './assets/ranking/rank-2.jpg', './assets/ranking/rank-3.jpg', './assets/ranking/rank-4.jpg',

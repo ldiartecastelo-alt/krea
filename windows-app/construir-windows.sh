@@ -19,12 +19,14 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_ROOT="$(cd "$HERE/.." && pwd)"
 BUILD="$HERE/build"
 DIST="$HERE/dist"
+source "$APP_ROOT/lang-build.inc.sh"
+LANG_SUFFIX="$(krea_lang_suffix)"
 
 VERSION_NAME="0.4.54-alpha"
-PKG_NAME="Krea-v${VERSION_NAME}-windows-x64"
+PKG_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-windows-x64"
 OUT_DIR="$DIST/$PKG_NAME"
 WEB_DIR="$BUILD/www"
-OUT_ROOT="$(cd "$APP_ROOT/.." && pwd)/windows"
+OUT_ROOT="$(cd "$APP_ROOT/.." && pwd)/windows${LANG_SUFFIX}"
 
 # --- Localizar compilador mingw-w64 -----------------------------------------
 # 1) Toolchain del sistema (paquete mingw64-gcc).
@@ -100,7 +102,9 @@ copy native-engine.js
 copy react.production.min.js
 copy react-dom.production.min.js
 copy adaptive-engine.js
+copy lang-zh.js
 cp -a "$APP_ROOT/assets" "$WEB_DIR/assets"
+krea_lang_patch_dir "$WEB_DIR"
 
 # --- Paquete web embebido (un solo Krea.exe autónomo) -------------------------
 python3 - "$WEB_DIR" "$BUILD/www.pack" <<'PYEOF_PACK'
@@ -186,16 +190,17 @@ HASH="$(sha256sum "$OUT_ROOT/$PKG_NAME.zip" | cut -d' ' -f1)"
 } > "$OUT_ROOT/SHA256SUMS.new" && mv "$OUT_ROOT/SHA256SUMS.new" "$OUT_ROOT/SHA256SUMS.txt"
 mkdir -p "$HOME/Descargas"
 cp -a "$OUT_ROOT/$PKG_NAME.zip" "$HOME/Descargas/$PKG_NAME.zip"
-cp -a "$OUT_DIR/Krea.exe" "$OUT_ROOT/Krea.exe"
-cp -a "$OUT_DIR/Krea.exe" "$HOME/Descargas/Krea.exe"
-EXE_HASH="$(sha256sum "$OUT_ROOT/Krea.exe" | cut -d' ' -f1)"
+EXE_OUT="Krea${LANG_SUFFIX}.exe"
+cp -a "$OUT_DIR/Krea.exe" "$OUT_ROOT/$EXE_OUT"
+cp -a "$OUT_DIR/Krea.exe" "$HOME/Descargas/$EXE_OUT"
+EXE_HASH="$(sha256sum "$OUT_ROOT/$EXE_OUT" | cut -d' ' -f1)"
 {
-  grep -v "  Krea.exe\$" "$OUT_ROOT/SHA256SUMS.txt" || true
-  echo "$EXE_HASH  Krea.exe"
+  grep -v "  $EXE_OUT\$" "$OUT_ROOT/SHA256SUMS.txt" || true
+  echo "$EXE_HASH  $EXE_OUT"
 } > "$OUT_ROOT/SHA256SUMS.new" && mv "$OUT_ROOT/SHA256SUMS.new" "$OUT_ROOT/SHA256SUMS.txt"
 
 echo ""
-echo "EXE autónomo: $OUT_ROOT/Krea.exe ($(du -h "$OUT_ROOT/Krea.exe" | cut -f1)) SHA-256 $EXE_HASH"
+echo "EXE autónomo: $OUT_ROOT/$EXE_OUT ($(du -h "$OUT_ROOT/$EXE_OUT" | cut -f1)) SHA-256 $EXE_HASH"
 echo "Windows generado: $OUT_ROOT/$PKG_NAME.zip"
 echo "Tamaño: $(du -h "$OUT_ROOT/$PKG_NAME.zip" | cut -f1)"
 echo "SHA-256: $HASH"

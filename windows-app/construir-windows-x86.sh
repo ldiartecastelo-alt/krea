@@ -5,10 +5,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_ROOT="$(cd "$HERE/.." && pwd)"
 BUILD="$HERE/build"
 DIST="$HERE/dist"
+source "$APP_ROOT/lang-build.inc.sh"
+LANG_SUFFIX="$(krea_lang_suffix)"
 VERSION_NAME="0.4.54-alpha"
-PKG_NAME="Krea-v${VERSION_NAME}-windows-x86"
+PKG_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-windows-x86"
 OUT_DIR="$DIST/$PKG_NAME"
-OUT_ROOT="$(cd "$APP_ROOT/.." && pwd)/windows"
+OUT_ROOT="$(cd "$APP_ROOT/.." && pwd)/windows${LANG_SUFFIX}"
 
 # Necesita el www.pack y recursos ya generados por la build x64
 if [ ! -f "$BUILD/www.pack" ]; then bash "$HERE/construir-windows.sh"; fi
@@ -60,9 +62,10 @@ ZIP="$DIST/$PKG_NAME.zip"
 rm -f "$ZIP"
 ( cd "$DIST" && zip -9 -r -q "$ZIP" "$PKG_NAME" )
 cp -a "$ZIP" "$OUT_ROOT/$PKG_NAME.zip"
-cp -a "$BUILD/Krea-x86.exe" "$OUT_ROOT/Krea-x86.exe"
+X86_OUT="Krea${LANG_SUFFIX}-x86.exe"
+cp -a "$BUILD/Krea-x86.exe" "$OUT_ROOT/$X86_OUT"
 cp -a "$ZIP" "$HOME/Descargas/$PKG_NAME.zip" 2>/dev/null || true
 cp -a "$BUILD/Krea-x86.exe" "$HOME/Descargas/Krea-x86.exe" 2>/dev/null || true
-echo "EXE 32 bits: $OUT_ROOT/Krea-x86.exe ($(du -h "$OUT_ROOT/Krea-x86.exe" | cut -f1))"
+echo "EXE 32 bits: $OUT_ROOT/$X86_OUT ($(du -h "$OUT_ROOT/$X86_OUT" | cut -f1))"
 echo "ZIP 32 bits: $OUT_ROOT/$PKG_NAME.zip ($(du -h "$OUT_ROOT/$PKG_NAME.zip" | cut -f1))"
 file "$BUILD/Krea-x86.exe"

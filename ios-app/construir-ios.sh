@@ -6,10 +6,12 @@ APP_ROOT="$(cd "$HERE/.." && pwd)"
 ROOT_PROJECT="$(cd "$APP_ROOT/.." && pwd)"
 BUILD="$HERE/build"
 DIST="$HERE/dist"
-OUT="$ROOT_PROJECT/ios"
-HUB="$ROOT_PROJECT/windows"
+source "$APP_ROOT/lang-build.inc.sh"
+LANG_SUFFIX="$(krea_lang_suffix)"
+OUT="$ROOT_PROJECT/ios${LANG_SUFFIX}"
+HUB="$ROOT_PROJECT/windows${LANG_SUFFIX}"
 VERSION_NAME="0.4.54-alpha"
-PKG="Krea-v${VERSION_NAME}-ios-xcode"
+PKG="Krea${LANG_SUFFIX}-v${VERSION_NAME}-ios-xcode"
 SRC="$BUILD/$PKG"
 ZIP="$OUT/${PKG}.zip"
 
@@ -64,7 +66,9 @@ copy native-engine.js
 copy react.production.min.js
 copy react-dom.production.min.js
 copy adaptive-engine.js
+copy lang-zh.js
 cp -a "$APP_ROOT/assets" "$WEB/assets"
+krea_lang_patch_dir "$WEB"
 
 # Icono AppIcon 1024x1024
 python3 - "$APP_ROOT/assets/logo.png" "$SRC/Krea/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png" <<'PYEOF'
@@ -93,6 +97,7 @@ PYEOF
 
 rm -f "$ZIP"
 ( cd "$BUILD" && zip -9 -r -q "$ZIP" "$PKG" )
+mkdir -p "$HUB"
 cp -a "$ZIP" "$HUB/${PKG}.zip"
 cp -a "$ZIP" "$HOME/Descargas/${PKG}.zip" 2>/dev/null || true
 HASH="$(sha256sum "$ZIP" | cut -d' ' -f1)"

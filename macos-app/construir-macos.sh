@@ -6,11 +6,13 @@ APP_ROOT="$(cd "$HERE/.." && pwd)"
 ROOT_PROJECT="$(cd "$APP_ROOT/.." && pwd)"
 BUILD="$HERE/build"
 DIST="$HERE/dist"
-OUT="$ROOT_PROJECT/macos"
-HUB="$ROOT_PROJECT/windows"
+source "$APP_ROOT/lang-build.inc.sh"
+LANG_SUFFIX="$(krea_lang_suffix)"
+OUT="$ROOT_PROJECT/macos${LANG_SUFFIX}"
+HUB="$ROOT_PROJECT/windows${LANG_SUFFIX}"
 VERSION_NAME="0.4.54-alpha"
 APP="$DIST/Krea.app"
-PKG_NAME="Krea-v${VERSION_NAME}-macos"
+PKG_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-macos"
 ZIP="$OUT/${PKG_NAME}.zip"
 
 rm -rf "$BUILD" "$APP"
@@ -58,7 +60,9 @@ copy native-engine.js
 copy react.production.min.js
 copy react-dom.production.min.js
 copy adaptive-engine.js
+copy lang-zh.js
 cp -a "$APP_ROOT/assets" "$WEB/assets"
+krea_lang_patch_dir "$WEB"
 
 cp -a "$HERE/Info.plist" "$APP/Contents/Info.plist"
 cp -a "$HERE/Krea" "$APP/Contents/MacOS/Krea"
@@ -89,6 +93,7 @@ cp -a "$HERE/LEEME-macOS.txt" "$APP/Contents/Resources/LEEME.txt" 2>/dev/null ||
 # ZIP preservando permisos de ejecución
 rm -f "$ZIP"
 ( cd "$DIST" && zip -9 -r -q -y "$ZIP" "Krea.app" )
+mkdir -p "$HUB"
 cp -a "$ZIP" "$HUB/${PKG_NAME}.zip"
 cp -a "$ZIP" "$HOME/Descargas/${PKG_NAME}.zip" 2>/dev/null || true
 HASH="$(sha256sum "$ZIP" | cut -d' ' -f1)"

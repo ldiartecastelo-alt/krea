@@ -9,11 +9,14 @@ APP_ROOT="$(cd "$HERE/.." && pwd)"
 ROOT_PROJECT="$(cd "$APP_ROOT/.." && pwd)"
 BUILD="$HERE/build"
 DIST="$HERE/dist"
-OUT="$ROOT_PROJECT/linux"
-HUB="$ROOT_PROJECT/windows"
+source "$APP_ROOT/lang-build.inc.sh"
+LANG_SUFFIX="$(krea_lang_suffix)"
+OUT="$ROOT_PROJECT/linux${LANG_SUFFIX}"
+HUB="$ROOT_PROJECT/windows${LANG_SUFFIX}"
 VERSION_NAME="0.4.54-alpha"
-PKG_NAME="Krea-v${VERSION_NAME}-linux-x64"
+PKG_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-linux-x64"
 APP_ID="krea"
+mkdir -p "$OUT" "$HUB"
 
 # 1) Paquete base Linux (launcher + www) si no existe
 if [ ! -d "$DIST/$PKG_NAME/www" ]; then bash "$HERE/construir-linux.sh"; fi
@@ -209,7 +212,7 @@ fi
 # =============================================================================
 # Código fuente de la Alpha (sin binarios ni cachés)
 # =============================================================================
-SRC_NAME="Krea-v${VERSION_NAME}-source"
+SRC_NAME="Krea${LANG_SUFFIX}-v${VERSION_NAME}-source"
 SRC_TAR="$OUT/${SRC_NAME}-code.tar.gz"
 SRC_STAGE="$BUILD/$SRC_NAME"
 rm -rf "$SRC_STAGE" && mkdir -p "$SRC_STAGE/krea"
@@ -220,7 +223,7 @@ for f in README.md index.html manifest.webmanifest sw.js styles.css reskin.css l
          features-transform.js features-3d.js reskin.js parity-layers.js parity-tools.js \
          parity-text.js parity-canvas.js jsQR.min.js jsQR.LICENSE.txt parity-brush-qr.js \
          pixel-art.js tablet-detect.js changelog.js parity-welcome.js native-engine.js \
-         react.production.min.js react-dom.production.min.js adaptive-engine.js; do copy_src "$f"; done
+         react.production.min.js react-dom.production.min.js adaptive-engine.js lang-zh.js; do copy_src "$f"; done
 cp -a "$APP_ROOT/assets" "$SRC_STAGE/krea/assets"
 cp -a "$APP_ROOT/tests" "$SRC_STAGE/krea/tests"
 # Empaquetadores (sin build/dist/keystore)
@@ -277,8 +280,8 @@ for f in "$DEB" "$OUT/${PKG_NAME}.rpm" "$OUT/${PKG_NAME}.AppImage"; do
 done
 # Hub unificado de descargas
 if [ -d "$HUB" ]; then
-  ( cd "$HUB" && sha256sum Krea.exe Krea-v${VERSION_NAME}-windows-x64.zip Krea-v${VERSION_NAME}-linux-x64.tar.gz Krea-v${VERSION_NAME}-android.apk 2>/dev/null; \
-    for f in Krea-v${VERSION_NAME}-linux-x64.deb Krea-v${VERSION_NAME}-linux-x64.rpm Krea-v${VERSION_NAME}-linux-x64.AppImage Krea-v${VERSION_NAME}-source-code.tar.gz Krea-v${VERSION_NAME}-macos.zip Krea-v${VERSION_NAME}-ios-xcode.zip; do [ -f "$f" ] && sha256sum "$f"; done ) | sort -k2 > "$HUB/SHA256SUMS.new" && mv "$HUB/SHA256SUMS.new" "$HUB/SHA256SUMS.txt"
+  ( cd "$HUB" && sha256sum Krea${LANG_SUFFIX}.exe Krea${LANG_SUFFIX}-x86.exe Krea${LANG_SUFFIX}-v${VERSION_NAME}-windows-x64.zip Krea${LANG_SUFFIX}-v${VERSION_NAME}-windows-x86.zip Krea${LANG_SUFFIX}-v${VERSION_NAME}-linux-x64.tar.gz Krea${LANG_SUFFIX}-v${VERSION_NAME}-android.apk 2>/dev/null; \
+    for f in Krea${LANG_SUFFIX}-v${VERSION_NAME}-linux-x64.deb Krea${LANG_SUFFIX}-v${VERSION_NAME}-linux-x64.rpm Krea${LANG_SUFFIX}-v${VERSION_NAME}-linux-x64.AppImage Krea${LANG_SUFFIX}-v${VERSION_NAME}-source-code.tar.gz Krea${LANG_SUFFIX}-v${VERSION_NAME}-macos.zip Krea${LANG_SUFFIX}-v${VERSION_NAME}-ios-xcode.zip; do [ -f "$f" ] && sha256sum "$f"; done ) | sort -k2 > "$HUB/SHA256SUMS.new" && mv "$HUB/SHA256SUMS.new" "$HUB/SHA256SUMS.txt"
 fi
 
 echo ""
