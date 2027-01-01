@@ -236,3 +236,54 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeRotate90(
         j.write(&out)
     }
 }
+
+fn blend_channel(d: f32, s: f32, mode: i32) -> f32 {
+    let dn = d / 255.0; let sn = s / 255.0;
+    let v = match mode {
+        1 => dn * sn,
+        2 => 1.0 - (1.0 - dn) * (1.0 - sn),
+        3 => if dn < 0.5 { 2.0 * dn * sn } else { 1.0 - 2.0 * (1.0 - dn) * (1.0 - sn) },
+        4 => dn + sn,
+        5 => if dn < sn { dn } else { sn },
+        6 => if dn > sn { dn } else { sn },
+        7 => if dn > sn { dn - sn } else { sn - dn },
+        8 => (1.0 - 2.0 * sn) * dn * dn + 2.0 * sn * dn,
+        _ => sn,
+    };
+    let c = if v < 0.0 { 0.0 } else if v > 1.0 { 1.0 } else { v };
+    c * 255.0
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeBlendBuffer(
+    env: *mut c_void, _class: *mut c_void, dst_arr: *mut c_void, src_arr: *mut c_void,
+    w: i32, h: i32, mode: i32, opacity: f32,
+) -> *mut c_void {
+    unsafe {
+        if w <= 0 || h <= 0 { return std::ptr::null_mut(); }
+        let j = JniBuf::new(env);
+        let dst = match j.read(dst_arr) { Some(v) => v, None => return std::ptr::null_mut() };
+        let src = match j.read(src_arr) { Some(v) => v, None => return std::ptr::null_mut() };
+        let n = (w as usize) * (h as usize) * 4;
+        if dst.len() < n || src.len() < n { return std::ptr::null_mut(); }
+        let op = if opacity < 0.0 { 0.0 } else if opacity > 1.0 { 1.0 } else { opacity };
+        let mut out = dst.clone();
+        for i in 0..(n / 4) {
+            let o = i * 4;
+            let sa = (src[o + 3] as f32 / 255.0) * op;
+            if sa <= 0.0 { continue; }
+            let da = dst[o + 3] as f32 / 255.0;
+            let oa = sa + da * (1.0 - sa);
+            if oa <= 0.0 { continue; }
+            for c in 0..3 {
+                let d = dst[o + c] as f32; let s = src[o + c] as f32;
+                let blended = blend_channel(d, s, mode);
+                let mixed = d * (1.0 - sa) + blended * sa;
+                let a = if oa > 0.0 { (mixed / oa) } else { 0.0 };
+                out[o + c] = if a < 0.0 { 0 } else if a > 255.0 { 255 } else { a as u8 };
+            }
+            out[o + 3] = if oa * 255.0 > 255.0 { 255 } else { (oa * 255.0) as u8 };
+        }
+        j.write(&out)
+    }
+}

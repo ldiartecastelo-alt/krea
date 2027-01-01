@@ -599,4 +599,14 @@ public class KreaBridge {
             return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
         } catch (Throwable t) { return ""; }
     }
+
+    @JavascriptInterface
+    public String rustBlendBufferBase64(String dstB64, String srcB64, int w, int h, int mode, float opacity) {
+        try {
+            byte[] dst = android.util.Base64.decode(dstB64 == null ? "" : dstB64, android.util.Base64.NO_WRAP);
+            byte[] src = android.util.Base64.decode(srcB64 == null ? "" : srcB64, android.util.Base64.NO_WRAP);
+            byte[] out = KreaRust.blendBuffer(dst, src, w, h, mode, opacity);
+            return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
 }

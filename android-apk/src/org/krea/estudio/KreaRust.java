@@ -19,6 +19,7 @@ public final class KreaRust {
     private static native byte[] nativeScaleBilinear(byte[] rgba, int sw, int sh, int dw, int dh);
     private static native byte[] nativeCrop(byte[] rgba, int w, int h, int x, int y, int cw, int ch);
     private static native byte[] nativeRotate90(byte[] rgba, int w, int h, int clockwise);
+    private static native byte[] nativeBlendBuffer(byte[] dst, byte[] src, int w, int h, int mode, float opacity);
     public static int luma(int pixel) { if (!loaded) return pixel; try { return nativeLuma(pixel); } catch (Throwable t) { return pixel; } }
     public static int invertRgb(int pixel) { if (!loaded) return pixel; try { return nativeInvertRgb(pixel); } catch (Throwable t) { return pixel; } }
     public static int lerpRgb(int a, int b, float t) { if (!loaded) return a; try { return nativeLerpRgb(a, b, t); } catch (Throwable th) { return a; } }
@@ -29,7 +30,8 @@ public final class KreaRust {
     public static byte[] scaleBilinear(byte[] rgba, int sw, int sh, int dw, int dh) { if (!loaded) return null; try { return nativeScaleBilinear(rgba, sw, sh, dw, dh); } catch (Throwable t) { return null; } }
     public static byte[] crop(byte[] rgba, int w, int h, int x, int y, int cw, int ch) { if (!loaded) return null; try { return nativeCrop(rgba, w, h, x, y, cw, ch); } catch (Throwable t) { return null; } }
     public static byte[] rotate90(byte[] rgba, int w, int h, int clockwise) { if (!loaded) return null; try { return nativeRotate90(rgba, w, h, clockwise); } catch (Throwable t) { return null; } }
-    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.5.0" : "Rust no disponible"; }
+    public static byte[] blendBuffer(byte[] dst, byte[] src, int w, int h, int mode, float opacity) { if (!loaded) return null; try { return nativeBlendBuffer(dst, src, w, h, mode, opacity); } catch (Throwable t) { return null; } }
+    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.6.0" : "Rust no disponible"; }
     public static float pressureCurve(float pressure, float curve) {
         if (!loaded) return pressure;
         try { return nativePressureCurve(pressure, curve); } catch (Throwable t) { return pressure; }
