@@ -20,7 +20,10 @@
         luma: function (p) { try { return Number(A.rustLuma(Number(p) | 0)); } catch (e) { return p; } },
         invertRgb: function (p) { try { return Number(A.rustInvertRgb(Number(p) | 0)); } catch (e) { return p; } },
         lerpRgb: function (a, b, t) { try { return Number(A.rustLerpRgb(Number(a) | 0, Number(b) | 0, Number(t) || 0)); } catch (e) { return a; } },
-        scaleNearestBase64: function (b64, sw, sh, dw, dh) { try { return String(A.rustScaleNearestBase64(String(b64 || ''), sw | 0, sh | 0, dw | 0, dh | 0) || ''); } catch (e) { return ''; } }
+        scaleNearestBase64: function (b64, sw, sh, dw, dh) { try { return String(A.rustScaleNearestBase64(String(b64 || ''), sw | 0, sh | 0, dw | 0, dh | 0) || ''); } catch (e) { return ''; } },
+        scaleBilinearBase64: function (b64, sw, sh, dw, dh) { try { return String(A.rustScaleBilinearBase64(String(b64 || ''), sw | 0, sh | 0, dw | 0, dh | 0) || ''); } catch (e) { return ''; } },
+        cropBase64: function (b64, w, h, x, y, cw, ch) { try { return String(A.rustCropBase64(String(b64 || ''), w | 0, h | 0, x | 0, y | 0, cw | 0, ch | 0) || ''); } catch (e) { return ''; } },
+        rotate90Base64: function (b64, w, h, clockwise) { try { return String(A.rustRotate90Base64(String(b64 || ''), w | 0, h | 0, clockwise ? 1 : 0) || ''); } catch (e) { return ''; } }
       };
       document.documentElement.classList.add('has-rust-layer');
     }

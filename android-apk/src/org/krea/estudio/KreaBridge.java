@@ -572,4 +572,31 @@ public class KreaBridge {
             return android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
         } catch (Throwable t) { return ""; }
     }
+
+    @JavascriptInterface
+    public String rustScaleBilinearBase64(String b64, int sw, int sh, int dw, int dh) {
+        try {
+            byte[] src = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.NO_WRAP);
+            byte[] out = KreaRust.scaleBilinear(src, sw, sh, dw, dh);
+            return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
+
+    @JavascriptInterface
+    public String rustCropBase64(String b64, int w, int h, int x, int y, int cw, int ch) {
+        try {
+            byte[] src = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.NO_WRAP);
+            byte[] out = KreaRust.crop(src, w, h, x, y, cw, ch);
+            return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
+
+    @JavascriptInterface
+    public String rustRotate90Base64(String b64, int w, int h, int clockwise) {
+        try {
+            byte[] src = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.NO_WRAP);
+            byte[] out = KreaRust.rotate90(src, w, h, clockwise);
+            return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
 }

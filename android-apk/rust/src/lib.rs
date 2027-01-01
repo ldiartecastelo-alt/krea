@@ -120,3 +120,119 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeScaleNearest(
         arr
     }
 }
+
+struct JniBuf {
+    env: *mut c_void,
+    get_len: extern "system" fn(*mut c_void, *mut c_void) -> i32,
+    get_elems: extern "system" fn(*mut c_void, *mut c_void, *mut i8) -> *mut i8,
+    release: extern "system" fn(*mut c_void, *mut c_void, *mut i8, i32),
+    new_arr: extern "system" fn(*mut c_void, i32) -> *mut c_void,
+    set_region: extern "system" fn(*mut c_void, *mut c_void, i32, i32, *const i8),
+}
+impl JniBuf {
+    unsafe fn new(env: *mut c_void) -> Self {
+        Self {
+            env,
+            get_len: jni_fn(env, 171),
+            get_elems: jni_fn(env, 184),
+            release: jni_fn(env, 192),
+            new_arr: jni_fn(env, 176),
+            set_region: jni_fn(env, 208),
+        }
+    }
+    unsafe fn read(&self, arr: *mut c_void) -> Option<Vec<u8>> {
+        let len = (self.get_len)(self.env, arr) as usize;
+        if len == 0 { return Some(Vec::new()); }
+        let ptr = (self.get_elems)(self.env, arr, std::ptr::null_mut());
+        if ptr.is_null() { return None; }
+        let out = std::slice::from_raw_parts(ptr as *const u8, len).to_vec();
+        (self.release)(self.env, arr, ptr, 2);
+        Some(out)
+    }
+    unsafe fn write(&self, data: &[u8]) -> *mut c_void {
+        let arr = (self.new_arr)(self.env, data.len() as i32);
+        if arr.is_null() { return std::ptr::null_mut(); }
+        (self.set_region)(self.env, arr, 0, data.len() as i32, data.as_ptr() as *const i8);
+        arr
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeScaleBilinear(
+    env: *mut c_void, _class: *mut c_void, src: *mut c_void, sw: i32, sh: i32, dw: i32, dh: i32,
+) -> *mut c_void {
+    unsafe {
+        if sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0 { return std::ptr::null_mut(); }
+        let j = JniBuf::new(env);
+        let input = match j.read(src) { Some(v) => v, None => return std::ptr::null_mut() };
+        let swu = sw as usize; let shu = sh as usize; let dwu = dw as usize; let dhu = dh as usize;
+        if input.len() < swu * shu * 4 { return std::ptr::null_mut(); }
+        let mut out = vec![0u8; dwu * dhu * 4];
+        for y in 0..dhu {
+            let fy = ((y as f32 + 0.5) * shu as f32 / dhu as f32) - 0.5;
+            let y0 = if fy < 0.0 { 0 } else { fy as usize };
+            let y1 = (y0 + 1).min(shu - 1);
+            let wy = if fy < 0.0 { 0.0 } else { fy - y0 as f32 };
+            for x in 0..dwu {
+                let fx = ((x as f32 + 0.5) * swu as f32 / dwu as f32) - 0.5;
+                let x0 = if fx < 0.0 { 0 } else { fx as usize };
+                let x1 = (x0 + 1).min(swu - 1);
+                let wx = if fx < 0.0 { 0.0 } else { fx - x0 as f32 };
+                let di = (y * dwu + x) * 4;
+                for c in 0..4 {
+                    let p00 = input[(y0 * swu + x0) * 4 + c] as f32;
+                    let p10 = input[(y0 * swu + x1) * 4 + c] as f32;
+                    let p01 = input[(y1 * swu + x0) * 4 + c] as f32;
+                    let p11 = input[(y1 * swu + x1) * 4 + c] as f32;
+                    let top = p00 + (p10 - p00) * wx;
+                    let bot = p01 + (p11 - p01) * wx;
+                    out[di + c] = (top + (bot - top) * wy) as u8;
+                }
+            }
+        }
+        j.write(&out)
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeCrop(
+    env: *mut c_void, _class: *mut c_void, src: *mut c_void, w: i32, h: i32, x: i32, y: i32, cw: i32, ch: i32,
+) -> *mut c_void {
+    unsafe {
+        if w <= 0 || h <= 0 || cw <= 0 || ch <= 0 || x < 0 || y < 0 || x + cw > w || y + ch > h { return std::ptr::null_mut(); }
+        let j = JniBuf::new(env);
+        let input = match j.read(src) { Some(v) => v, None => return std::ptr::null_mut() };
+        let wu = w as usize; let hu = h as usize; let cwu = cw as usize; let chu = ch as usize;
+        if input.len() < wu * hu * 4 { return std::ptr::null_mut(); }
+        let mut out = vec![0u8; cwu * chu * 4];
+        for row in 0..chu {
+            let src_i = ((y as usize + row) * wu + x as usize) * 4;
+            let dst_i = row * cwu * 4;
+            out[dst_i..dst_i + cwu * 4].copy_from_slice(&input[src_i..src_i + cwu * 4]);
+        }
+        j.write(&out)
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeRotate90(
+    env: *mut c_void, _class: *mut c_void, src: *mut c_void, w: i32, h: i32, clockwise: i32,
+) -> *mut c_void {
+    unsafe {
+        if w <= 0 || h <= 0 { return std::ptr::null_mut(); }
+        let j = JniBuf::new(env);
+        let input = match j.read(src) { Some(v) => v, None => return std::ptr::null_mut() };
+        let wu = w as usize; let hu = h as usize;
+        if input.len() < wu * hu * 4 { return std::ptr::null_mut(); }
+        let mut out = vec![0u8; wu * hu * 4];
+        for y in 0..hu {
+            for x in 0..wu {
+                let (nx, ny) = if clockwise != 0 { (hu - 1 - y, x) } else { (y, wu - 1 - x) };
+                let si = (y * wu + x) * 4;
+                let di = (ny * hu + nx) * 4;
+                out[di..di + 4].copy_from_slice(&input[si..si + 4]);
+            }
+        }
+        j.write(&out)
+    }
+}
