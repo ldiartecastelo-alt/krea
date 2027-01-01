@@ -223,7 +223,20 @@
       } catch (e) { return false; }
     },
     free: function (surface) { try { if (surface && surface.handle >= 0) A.rustFreeBuffer(surface.handle); } catch (e) {} },
-    rgba: rgbaPacked
+    rgba: rgbaPacked,
+    selfTest: function () {
+      try {
+        const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
+        const surface = this.createFromCanvas(cv);
+        if (!surface) return false;
+        this.stampSegment(surface, 4, 16, 28, 16, 3, 255, 0, 0, 1, 1, 2, 1, 1);
+        const ok = this.blitToCanvas(surface, cv);
+        this.free(surface);
+        if (!ok) return false;
+        const d = cv.getContext('2d').getImageData(16, 16, 1, 1).data;
+        return d[3] > 0 && d[0] > 200;
+      } catch (e) { return false; }
+    }
   };
   document.documentElement.classList.add('has-rust-stroke');
 })();
