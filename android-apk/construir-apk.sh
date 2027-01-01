@@ -111,6 +111,26 @@ copy lang-zh.js
 copy assets
 krea_lang_patch_dir "$BUILD/assets/www"
 
+# --- Capa nativa Rust (JNI) ------------------------------------------------
+RUST_DIR="$HERE/rust"
+if [ -f "$RUST_DIR/Cargo.toml" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then
+  NDK_DIR="$(find "$HOME/.local/share/android-sdk/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)"
+  NDK_BIN="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin"
+  export PATH="$HOME/.cargo/bin:$PATH"
+  build_rust_abi() {
+    local target="$1" abi="$2" cc="$3" envname="$4"
+    local linker="$NDK_BIN/${cc}"
+    if [ ! -x "$linker" ]; then echo "AVISO: sin clang NDK para $target"; return 0; fi
+    env "CARGO_TARGET_${envname}_LINKER=$linker" "CC_${target//-/_}=$linker" cargo build --manifest-path "$RUST_DIR/Cargo.toml" --target "$target" --release -q
+    mkdir -p "$BUILD/lib/$abi"
+    cp -a "$RUST_DIR/target/$target/release/libkrea_rust.so" "$BUILD/lib/$abi/libkrea_rust.so"
+  }
+  build_rust_abi aarch64-linux-android arm64-v8a aarch64-linux-android24-clang AARCH64_LINUX_ANDROID
+  build_rust_abi x86_64-linux-android x86_64 x86_64-linux-android24-clang X86_64_LINUX_ANDROID
+  build_rust_abi armv7-linux-androideabi armeabi-v7a armv7a-linux-androideabi24-clang ARMV7_LINUX_ANDROIDEABI
+  echo "Rust libs:"; find "$BUILD/lib" -type f -name '*.so' -printf '  %p %s bytes\n' 2>/dev/null || true
+fi
+
 # --- Manifest (debug opcional) ----------------------------------------------
 cp "$HERE/AndroidManifest.xml" "$BUILD/AndroidManifest.xml"
 if [ "$DEBUG" = "1" ]; then
@@ -144,6 +164,9 @@ javac --release 11 -Xlint:-options -classpath "$ANDROID_JAR" -d "$BUILD/classes"
 jar cf "$BUILD/classes.jar" -C "$BUILD/classes" .
 "$BT/d8" --release --min-api "$MIN_SDK" --lib "$ANDROID_JAR" --output "$BUILD/dex" "$BUILD/classes.jar"
 ( cd "$BUILD/dex" && zip -q -u "$BUILD/base.apk" classes.dex )
+if [ -d "$BUILD/lib" ]; then
+  ( cd "$BUILD" && zip -q -u -r base.apk lib )
+fi
 
 # --- Alinear y firmar --------------------------------------------------------
 "$BT/zipalign" -f -p 4 "$BUILD/base.apk" "$BUILD/aligned.apk"

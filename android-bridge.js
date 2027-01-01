@@ -10,6 +10,15 @@
   if (!A || window.__kreaAndroidBridge) return;
   window.__kreaAndroidBridge = true;
   try {
+    if (typeof A.rustVersion === 'function') {
+      window.KreaRust = {
+        version: String(A.rustVersion() || ''),
+        pressure: function (p, c) { try { return Number(A.rustPressure(Number(p) || 0, Number(c) || 1)); } catch (e) { return Number(p) || 0; } }
+      };
+      document.documentElement.classList.add('has-rust-layer');
+    }
+  } catch (e) {}
+  try {
     document.documentElement.classList.add('platform-android-app', 'platform-android');
   } catch (e) {}
 

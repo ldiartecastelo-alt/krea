@@ -50,3 +50,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.code-workspace
+
+# Rust build artifacts
+android-apk/rust/target/

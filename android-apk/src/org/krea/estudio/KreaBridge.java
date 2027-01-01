@@ -534,4 +534,14 @@ public class KreaBridge {
         pendingFile = null;
         pendingName = null;
     }
+
+    @JavascriptInterface
+    public String rustVersion() {
+        return KreaRust.version();
+    }
+
+    @JavascriptInterface
+    public float rustPressure(float pressure, float curve) {
+        return KreaRust.pressureCurve(pressure, curve);
+    }
 }
