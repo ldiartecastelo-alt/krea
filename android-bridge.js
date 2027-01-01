@@ -267,6 +267,19 @@
         return { ok: ratio < 0.25, painted, diff, ratio: +ratio.toFixed(3) };
       } catch (e) { return { ok: false, error: String(e) }; }
     },
+    ready: function () {
+      try {
+        if (this._ready != null) return this._ready;
+        const t = this.selfTest();
+        const p = this.parityCheck();
+        this._ready = !!(t && p && p.ok);
+        this._parity = p || null;
+        return this._ready;
+      } catch (e) { this._ready = false; return false; }
+    },
+    status: function () {
+      return { available: this.available, ready: this.ready(), parity: this._parity || null };
+    },
     selfTest: function () {
       try {
         const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
