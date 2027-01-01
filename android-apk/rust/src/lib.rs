@@ -391,3 +391,67 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeStampBuffer(
         j.write(&out)
     }
 }
+
+fn stamp_one(buf: &mut [u8], wu: usize, hu: usize, cx: f32, cy: f32, radius: f32, sr: f32, sg: f32, sb: f32, a_global: f32, hard: f32) {
+    if radius <= 0.0 { return; }
+    let x0 = ((cx - radius).floor() as i32).max(0) as usize;
+    let y0 = ((cy - radius).floor() as i32).max(0) as usize;
+    let x1 = ((cx + radius).ceil() as i32).min(wu as i32 - 1).max(0) as usize;
+    let y1 = ((cy + radius).ceil() as i32).min(hu as i32 - 1).max(0) as usize;
+    if x1 < x0 || y1 < y0 { return; }
+    let soft = (1.0 - hard).max(0.0001) * radius;
+    for y in y0..=y1 {
+        for x in x0..=x1 {
+            let dx = x as f32 + 0.5 - cx; let dy = y as f32 + 0.5 - cy;
+            let dist = (dx * dx + dy * dy).sqrt();
+            if dist > radius { continue; }
+            let cover = if hard >= 0.999 { 1.0 } else { ((radius - dist) / soft).clamp(0.0, 1.0) };
+            let sa = a_global * cover;
+            if sa <= 0.0 { continue; }
+            let o = (y * wu + x) * 4;
+            let da = buf[o + 3] as f32 / 255.0;
+            let oa = sa + da * (1.0 - sa);
+            if oa <= 0.0 { continue; }
+            buf[o] = ((buf[o] as f32 * (1.0 - sa) + sr * sa) / oa).clamp(0.0, 255.0) as u8;
+            buf[o + 1] = ((buf[o + 1] as f32 * (1.0 - sa) + sg * sa) / oa).clamp(0.0, 255.0) as u8;
+            buf[o + 2] = ((buf[o + 2] as f32 * (1.0 - sa) + sb * sa) / oa).clamp(0.0, 255.0) as u8;
+            buf[o + 3] = (oa * 255.0).clamp(0.0, 255.0) as u8;
+        }
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeStampLine(
+    env: *mut c_void, _class: *mut c_void, src_arr: *mut c_void,
+    w: i32, h: i32, x0: f32, y0: f32, x1: f32, y1: f32,
+    radius: f32, color: i32, alpha: f32, hardness: f32, spacing: f32, pressure0: f32, pressure1: f32,
+) -> *mut c_void {
+    unsafe {
+        if w <= 0 || h <= 0 || radius <= 0.0 { return std::ptr::null_mut(); }
+        let j = JniBuf::new(env);
+        let mut src = match j.read(src_arr) { Some(v) => v, None => return std::ptr::null_mut() };
+        let wu = w as usize; let hu = h as usize;
+        if src.len() < wu * hu * 4 { return std::ptr::null_mut(); }
+        let c = color as u32;
+        let sr = ((c >> 24) & 255) as f32;
+        let sg = ((c >> 16) & 255) as f32;
+        let sb = ((c >> 8) & 255) as f32;
+        let a_global = alpha.clamp(0.0, 1.0);
+        let hard = hardness.clamp(0.0, 1.0);
+        let dx = x1 - x0; let dy = y1 - y0;
+        let dist = (dx * dx + dy * dy).sqrt();
+        let step = (spacing * 2.0).max(0.5);
+        let count = if dist < 0.001 { 0 } else { (dist / step).ceil() as i32 };
+        let p0 = pressure0.clamp(0.02, 1.0); let p1 = pressure1.clamp(0.02, 1.0);
+        if count <= 0 {
+            stamp_one(&mut src, wu, hu, x0, y0, radius * p0, sr, sg, sb, a_global, hard);
+        } else {
+            for i in 0..=count {
+                let t = i as f32 / count as f32;
+                let pr = p0 + (p1 - p0) * t;
+                stamp_one(&mut src, wu, hu, x0 + dx * t, y0 + dy * t, radius * pr, sr, sg, sb, a_global, hard);
+            }
+        }
+        j.write(&src)
+    }
+}

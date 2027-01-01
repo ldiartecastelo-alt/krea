@@ -627,4 +627,13 @@ public class KreaBridge {
             return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
         } catch (Throwable t) { return ""; }
     }
+
+    @JavascriptInterface
+    public String rustStampLineBase64(String b64, int w, int h, float x0, float y0, float x1, float y1, float radius, int color, float alpha, float hardness, float spacing, float p0, float p1) {
+        try {
+            byte[] src = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.NO_WRAP);
+            byte[] out = KreaRust.stampLine(src, w, h, x0, y0, x1, y1, radius, color, alpha, hardness, spacing, p0, p1);
+            return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
 }
