@@ -6556,7 +6556,7 @@
                 </label>
                 <div class="pressure-adjust-label">Ajuste de presión</div>
                 <p class="pen-lock-note" id="s2PressureLockNote">Conecta una tableta gráfica (lápiz) para editar la curva de presión.</p>
-                <div id="s2PressureControls" class="pressure-lock-group pen-locked">
+                <div id="s2PressureControls" class="pressure-lock-group">
                   <div class="pressure-editor">
                     <canvas id="pressureCanvas" width="460" height="390" aria-label="Curva de salida frente a presión del lápiz"></canvas>
                   </div>
@@ -6734,7 +6734,6 @@
       return [clamp((x - plot.x) / plot.w, 0, 1), clamp(1 - (y - plot.y) / plot.h, 0, 1)];
     };
     pcv.addEventListener('pointerdown', (e) => {
-      if (!penIsConnected()) { e.preventDefault(); return; }
       const [ux, uy] = pFromEvent(e); const pts = curvePts.slice().sort((a, b) => a[0] - b[0]);
       let best = -1, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot((p[0] - ux) * plot.w, (p[1] - uy) * plot.h); if (d < bd) { bd = d; best = i; } });
       if (bd > 24) {
@@ -6764,9 +6763,8 @@
     });
     const endCurve = () => { dragIdx = -1; };
     pcv.addEventListener('pointerup', endCurve); pcv.addEventListener('pointercancel', endCurve);
-    pcv.addEventListener('dblclick', () => { if (!penIsConnected()) return; curvePts = SETTINGS_DEFAULTS.pressurePoints.map((p) => p.slice()); settings.pressurePoints = curvePts.map((p) => p.slice()); drawPressure(); applySettingsToState(); toast('Curva de presión restablecida'); });
+    pcv.addEventListener('dblclick', () => { curvePts = SETTINGS_DEFAULTS.pressurePoints.map((p) => p.slice()); settings.pressurePoints = curvePts.map((p) => p.slice()); drawPressure(); applySettingsToState(); toast('Curva de presión restablecida'); });
     $('s2PressureWeakBtn')?.addEventListener('click', () => {
-      if (!penIsConnected()) { toast('Conecta una tableta gráfica para editar la curva de presión'); return; }
       curvePts = PRESSURE_WEAK_CURVE.map((p) => p.slice());
       settings.pressurePoints = curvePts.map((p) => p.slice());
       drawPressure(); applySettingsToState();
@@ -6847,15 +6845,14 @@
       note.textContent = ok ? 'Tableta gráfica / lápiz detectado: puede ajustar presión, rechazo de palma y botones del lápiz.'
         : 'Bloqueado: conecta una tableta gráfica externa (lápiz) y toca el lienzo con ella para desbloquear la presión, el rechazo de palma y los botones del lápiz.';
     }
-    // Curva de presión: atenuada y bloqueada sin tableta; editable cuando hay tableta/lápiz conectado
+    // Curva de presión: siempre editable; se aplica cuando dibujes con un lápiz/tableta
     const pc = $('s2PressureControls'), pnote = $('s2PressureLockNote'), pcv2 = $('pressureCanvas'), prst = $('s2PressureResetBtn');
-    if (pc) pc.classList.toggle('pen-locked', !ok);
-    if (pcv2) { pcv2.setAttribute('aria-disabled', ok ? 'false' : 'true'); pcv2.style.pointerEvents = ok ? '' : 'none'; }
-    if (prst) prst.disabled = !ok;
+    if (pc) pc.classList.remove('pen-locked');
+    if (pcv2) { pcv2.setAttribute('aria-disabled', 'false'); pcv2.style.pointerEvents = ''; }
+    if (prst) prst.disabled = false;
     if (pnote) {
-      pnote.classList.toggle('unlocked', ok);
-      pnote.textContent = ok ? 'Tableta gráfica conectada: arrastra los puntos para editar la curva de presión.'
-        : 'Conecta una tableta gráfica (lápiz) para editar la curva de presión. Sin tableta se muestra atenuada y bloqueada.';
+      pnote.classList.add('unlocked');
+      pnote.textContent = 'Arrastra los puntos para editar la curva de presión. Se aplicará al dibujar con un lápiz o tableta compatible.';
     }
     try { if (window.__kreaRedrawPressure) window.__kreaRedrawPressure(); } catch (e) {}
   }
@@ -7089,7 +7086,7 @@
     $('s2ShowKeymapBtn')?.addEventListener('click', openShortcutsDialog);
     $('settingsDialog')?.addEventListener('click', (e) => { if (e.target === $('settingsDialog')) { const r = $('settingsDialog').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('settingsDialog').close(); } });
     $('s2BgResetBtn')?.addEventListener('click', () => { settings.bgColor = '#9a9da0'; if ($('s2BgColor')) $('s2BgColor').value = '#9a9da0'; applySettingsToState(); LS.set('krea:settings2', settings); toast('Color externo del lienzo restablecido'); });
-    $('s2PressureResetBtn')?.addEventListener('click', () => { if (!penIsConnected()) { toast('Conecta una tableta gráfica para editar la curva de presión'); return; } settings.pressurePoints = SETTINGS_DEFAULTS.pressurePoints.map((p) => p.slice()); window.__kreaSetCurve && window.__kreaSetCurve(settings.pressurePoints); applySettingsToState(); toast('Curva de presión restablecida'); });
+    $('s2PressureResetBtn')?.addEventListener('click', () => { settings.pressurePoints = SETTINGS_DEFAULTS.pressurePoints.map((p) => p.slice()); window.__kreaSetCurve && window.__kreaSetCurve(settings.pressurePoints); applySettingsToState(); toast('Curva de presión restablecida'); });
     $('s2PressureOn')?.addEventListener('change', (e) => { settings.pressureOn = e.target.checked; applySettingsToState(); });
     $('s2BgColor')?.addEventListener('input', (e) => { settings.bgColor = e.target.value; applySettingsToState(); });
     $('s2TexStrength')?.addEventListener('input', (e) => {
