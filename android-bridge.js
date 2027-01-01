@@ -171,3 +171,59 @@
     }
   }, true);
 })();
+
+/* KreaRustStroke: superficie de trazo en Rust (respaldo JS permanece activo).
+   Permite crear un buffer desde un lienzo, estampar segmentos nativos y volcar
+   el resultado de vuelta; se usará progresivamente en el bucle de trazo. */
+(function () {
+  if (!window.KreaAndroid || typeof window.KreaAndroid.rustCreateBufferBase64 !== 'function') return;
+  const A = window.KreaAndroid;
+  function bytesToB64(u8) {
+    let s = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < u8.length; i += chunk) s += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    return btoa(s);
+  }
+  function b64ToBytes(b64) {
+    const bin = atob(b64 || '');
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function rgbaPacked(r, g, b, a) { return (((r & 255) << 24) | ((g & 255) << 16) | ((b & 255) << 8) | (a & 255)) | 0; }
+  window.KreaRustStroke = {
+    available: true,
+    createFromCanvas: function (canvas) {
+      try {
+        const ctx = canvas.getContext('2d');
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const b64 = bytesToB64(new Uint8Array(img.data.buffer));
+        const h = Number(A.rustCreateBufferBase64(b64));
+        return h >= 0 ? { handle: h, width: canvas.width, height: canvas.height } : null;
+      } catch (e) { return null; }
+    },
+    stampSegment: function (surface, x0, y0, x1, y1, radius, r, g, b, alpha, hardness, spacing, p0, p1) {
+      try {
+        if (!surface || surface.handle < 0) return 0;
+        return Number(A.rustStampLineHandle(surface.handle, surface.width, surface.height,
+          +x0 || 0, +y0 || 0, +x1 || 0, +y1 || 0, +radius || 1,
+          rgbaPacked(r, g, b, 255), +alpha, +hardness, +spacing || 1, +p0 || 1, +p1 || 1));
+      } catch (e) { return 0; }
+    },
+    blitToCanvas: function (surface, canvas) {
+      try {
+        if (!surface || surface.handle < 0) return false;
+        const b64 = String(A.rustReadBufferBase64(surface.handle) || '');
+        if (!b64) return false;
+        const bytes = b64ToBytes(b64);
+        const ctx = canvas.getContext('2d');
+        const img = new ImageData(new Uint8ClampedArray(bytes.buffer, bytes.byteOffset, bytes.byteLength), surface.width, surface.height);
+        ctx.putImageData(img, 0, 0);
+        return true;
+      } catch (e) { return false; }
+    },
+    free: function (surface) { try { if (surface && surface.handle >= 0) A.rustFreeBuffer(surface.handle); } catch (e) {} },
+    rgba: rgbaPacked
+  };
+  document.documentElement.classList.add('has-rust-stroke');
+})();
