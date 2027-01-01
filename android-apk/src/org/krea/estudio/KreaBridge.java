@@ -562,4 +562,14 @@ public class KreaBridge {
 
     @JavascriptInterface
     public int rustLerpRgb(int a, int b, float t) { return KreaRust.lerpRgb(a, b, t); }
+
+    @JavascriptInterface
+    public String rustScaleNearestBase64(String b64, int sw, int sh, int dw, int dh) {
+        try {
+            byte[] src = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.NO_WRAP);
+            byte[] out = KreaRust.scaleNearest(src, sw, sh, dw, dh);
+            if (out == null) return "";
+            return android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
 }

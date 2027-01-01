@@ -1,8 +1,4 @@
-#![no_std]
 use core::ffi::c_void;
-
-#[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! { loop {} }
 
 #[no_mangle]
 pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeVersion(_env: *mut c_void, _class: *mut c_void) -> i32 { 1 }
@@ -76,4 +72,51 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeLerpRgb(_env: *mut c
     let bl = ((((pa >> 8) & 255) as f32 * inv) + (((pb >> 8) & 255) as f32 * tt)) as u32;
     let al = (((pa & 255) as f32 * inv) + ((pb & 255) as f32 * tt)) as u32;
     ((r << 24) | (g << 16) | (bl << 8) | al) as i32
+}
+
+use core::ffi::c_void as jni_void;
+
+unsafe fn jni_fn<T: Copy>(env: *mut c_void, idx: usize) -> T {
+    let table = *(env as *const *const *const c_void);
+    let f = *table.add(idx);
+    std::mem::transmute_copy(&f)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeScaleNearest(
+    env: *mut c_void,
+    _class: *mut c_void,
+    src: *mut c_void,
+    sw: i32, sh: i32, dw: i32, dh: i32,
+) -> *mut c_void {
+    unsafe {
+        if sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0 { return std::ptr::null_mut(); }
+        let get_len: extern "system" fn(*mut c_void, *mut c_void) -> i32 = jni_fn(env, 171);
+        let get_elems: extern "system" fn(*mut c_void, *mut c_void, *mut i8) -> *mut i8 = jni_fn(env, 184);
+        let release: extern "system" fn(*mut c_void, *mut c_void, *mut i8, i32) = jni_fn(env, 192);
+        let new_arr: extern "system" fn(*mut c_void, i32) -> *mut c_void = jni_fn(env, 176);
+        let set_region: extern "system" fn(*mut c_void, *mut c_void, i32, i32, *const i8) = jni_fn(env, 208);
+        let len = get_len(env, src) as usize;
+        let need_in = (sw as usize) * (sh as usize) * 4;
+        if len < need_in { return std::ptr::null_mut(); }
+        let ptr = get_elems(env, src, std::ptr::null_mut());
+        if ptr.is_null() { return std::ptr::null_mut(); }
+        let input = std::slice::from_raw_parts(ptr as *const u8, need_in);
+        let swu = sw as usize; let shu = sh as usize; let dwu = dw as usize; let dhu = dh as usize;
+        let mut out = vec![0u8; dwu * dhu * 4];
+        for y in 0..dhu {
+            let sy = ((y * shu) / dhu).min(shu - 1);
+            for x in 0..dwu {
+                let sx = ((x * swu) / dwu).min(swu - 1);
+                let si = (sy * swu + sx) * 4;
+                let di = (y * dwu + x) * 4;
+                out[di..di + 4].copy_from_slice(&input[si..si + 4]);
+            }
+        }
+        release(env, src, ptr, 2);
+        let arr = new_arr(env, out.len() as i32);
+        if arr.is_null() { return std::ptr::null_mut(); }
+        set_region(env, arr, 0, out.len() as i32, out.as_ptr() as *const i8);
+        arr
+    }
 }

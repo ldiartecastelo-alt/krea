@@ -19,7 +19,8 @@
         blendAlpha: function (d, s, a) { try { return Number(A.rustBlendAlpha(Number(d) | 0, Number(s) | 0, Number(a) || 0)); } catch (e) { return s; } },
         luma: function (p) { try { return Number(A.rustLuma(Number(p) | 0)); } catch (e) { return p; } },
         invertRgb: function (p) { try { return Number(A.rustInvertRgb(Number(p) | 0)); } catch (e) { return p; } },
-        lerpRgb: function (a, b, t) { try { return Number(A.rustLerpRgb(Number(a) | 0, Number(b) | 0, Number(t) || 0)); } catch (e) { return a; } }
+        lerpRgb: function (a, b, t) { try { return Number(A.rustLerpRgb(Number(a) | 0, Number(b) | 0, Number(t) || 0)); } catch (e) { return a; } },
+        scaleNearestBase64: function (b64, sw, sh, dw, dh) { try { return String(A.rustScaleNearestBase64(String(b64 || ''), sw | 0, sh | 0, dw | 0, dh | 0) || ''); } catch (e) { return ''; } }
       };
       document.documentElement.classList.add('has-rust-layer');
     }
