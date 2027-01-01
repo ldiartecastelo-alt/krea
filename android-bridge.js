@@ -244,6 +244,29 @@
         return { ok: true, createMs: +(t1 - t0).toFixed(2), stampMs: +(t2 - t1).toFixed(2), totalMs: +(performance.now() - t0).toFixed(2), segments };
       } catch (e) { return { ok: false, error: String(e) }; }
     },
+    parityCheck: function () {
+      try {
+        const make = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; return c; };
+        const a = make(), b = make();
+        const sa = this.createFromCanvas(a);
+        if (!sa) return { ok: false };
+        this.stampSegment(sa, 8, 32, 56, 32, 4, 255, 0, 0, 1, 1, 1, 1, 1);
+        this.blitToCanvas(sa, a); this.free(sa);
+        const ctx = b.getContext('2d'); ctx.strokeStyle = '#ff0000'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(8, 32); ctx.lineTo(56, 32); ctx.stroke();
+        const da = a.getContext('2d').getImageData(0, 0, 64, 64).data;
+        const db = b.getContext('2d').getImageData(0, 0, 64, 64).data;
+        let diff = 0, painted = 0;
+        for (let i = 0; i < da.length; i += 4) {
+          if (da[i + 3] > 16 || db[i + 3] > 16) {
+            painted++;
+            if (Math.abs(da[i + 3] - db[i + 3]) > 48 || Math.abs(da[i] - db[i]) > 48) diff++;
+          }
+        }
+        const ratio = painted ? diff / painted : 0;
+        return { ok: ratio < 0.25, painted, diff, ratio: +ratio.toFixed(3) };
+      } catch (e) { return { ok: false, error: String(e) }; }
+    },
     selfTest: function () {
       try {
         const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
