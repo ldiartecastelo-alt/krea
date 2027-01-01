@@ -11202,3 +11202,9 @@ dialog#penKeyPickerDialog::backdrop { background: rgba(0,0,0,.48); }
   filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .12));
 }
 #rulerMenu #rulerOffsetXRow, #rulerMenu #rulerOffsetYRow { display: grid !important; visibility: visible !important; opacity: 1 !important; }
+
+/* Rendimiento de gestos/zoom: composición GPU estable sin transiciones */
+#canvasStage.stage { will-change: transform; backface-visibility: hidden; contain: layout style; }
+#canvasStage.stage.gesturing { transition: none !important; }
+#canvasStage.stage canvas { will-change: transform; }
+@media (prefers-reduced-motion: reduce) { #canvasStage.stage { will-change: auto; } }

@@ -557,7 +557,7 @@
   // En Android nativo, durante gestos se oculta el overlay web y se deja que la vista
   // nativa (hardware) dibuje el zoom/rotación; el CSS se aplica una sola vez al soltar.
   let viewApplyRaf = 0, nativeGestureTimer = 0, nativeGestureActive = false;
-  let gestureInProgress = false, cachedStageCssW = 0;
+  let gestureInProgress = false, cachedStageCssW = 0, cachedStageCssH = 0;
   let lastStageTransform = null, lastStageZoomCls = null, lastStagePixelCls = null;
   const VIEW_MIN_ZOOM = 0.2;
   const VIEW_MAX_PIXEL = 64; // px CSS que ocupa un píxel del documento al máximo
@@ -568,13 +568,25 @@
     const sc = stageScale() || 1;
     return Math.max(64, Math.min(4096, VIEW_MAX_PIXEL / Math.max(0.005, sc)));
   }
-  // Centro base (sin transformar) del área de lienzo; no depende de zoom/rotación/pan.
-  function stageBaseCenter() {
+  // Centro base (sin transformar) del área de lienzo; cacheado para no forzar
+  // getBoundingClientRect/getComputedStyle en cada pointermove/wheel (jank en Android).
+  let viewGeomCache = null, viewGeomAt = 0, viewGeomDirty = true;
+  function invalidateViewGeometry() { viewGeomDirty = true; viewGeomCache = null; }
+  function getViewGeom() {
+    const now = performance.now();
+    if (!viewGeomDirty && viewGeomCache && now - viewGeomAt < 400) return viewGeomCache;
     const wrap = el.stageWrap, r = wrap.getBoundingClientRect(), cs = getComputedStyle(wrap);
     const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
     const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
-    return { x: r.left + pl + Math.max(1, r.width - pl - pr) / 2, y: r.top + pt + Math.max(1, r.height - pt - pb) / 2 };
+    viewGeomCache = {
+      wrap: { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height },
+      base: { x: r.left + pl + Math.max(1, r.width - pl - pr) / 2, y: r.top + pt + Math.max(1, r.height - pt - pb) / 2 }
+    };
+    viewGeomAt = now; viewGeomDirty = false;
+    return viewGeomCache;
   }
+  function stageBaseCenter() { return getViewGeom().base; }
+  window.addEventListener('resize', invalidateViewGeometry, { passive: true });
   function hideCanvasChromeDuringGesture() {
     try {
       if (el.overlay && el.overlay.style.visibility !== 'hidden') el.overlay.style.visibility = 'hidden';
@@ -615,7 +627,7 @@
       // Web/Android por CSS GPU: transform directo en el mismo evento para que el
       // lienzo siga al dedo sin el retardo extra de un requestAnimationFrame.
       if (viewApplyRaf) { cancelAnimationFrame(viewApplyRaf); viewApplyRaf = 0; }
-      applyViewTransform();
+      applyViewTransform(true);
     }
   }
   function finishGestureView() {
@@ -639,11 +651,11 @@
   function clampViewPan() {
     try {
       if (!el.stage || !el.stageWrap) return;
-      const wrap = el.stageWrap.getBoundingClientRect();
+      const geom = getViewGeom(), wrap = geom.wrap;
       if (wrap.width < 10 || wrap.height < 10) return;
-      const base = stageBaseCenter();
-      const sw = (el.stage.offsetWidth || 1) * viewZoom;
-      const sh = (el.stage.offsetHeight || 1) * viewZoom;
+      const base = geom.base;
+      const sw = (cachedStageCssW || el.stage.offsetWidth || 1) * viewZoom;
+      const sh = (cachedStageCssH || el.stage.offsetHeight || 1) * viewZoom;
       const keepX = sw <= wrap.width ? sw / 2 : Math.min(84, sw * 0.25);
       const keepY = sh <= wrap.height ? sh / 2 : Math.min(84, sh * 0.25);
       const minCx = sw <= wrap.width ? wrap.left + sw / 2 : wrap.left + keepX - sw / 2;
@@ -654,10 +666,10 @@
       viewPanY = clamp(viewPanY, minCy - base.y, Math.max(minCy - base.y, maxCy - base.y));
     } catch (e) {}
   }
-  function applyViewTransform() {
+  function applyViewTransform(skipClamp) {
     if (!el.stage) return;
-    clampViewPan();
-    el.stage.style.transformOrigin = 'center center';
+    if (!skipClamp) clampViewPan();
+    if (el.stage.style.transformOrigin !== 'center center') el.stage.style.transformOrigin = 'center center';
     const rot = ((viewRot % 360) + 360) % 360;
     const parts = [`translate3d(${viewPanX.toFixed(2)}px, ${viewPanY.toFixed(2)}px, 0)`];
     if (Math.abs(rot) > 0.01 && Math.abs(rot - 360) > 0.01) parts.push(`rotate(${rot.toFixed(2)}deg)`);
@@ -774,6 +786,8 @@
     el.stage.style.width = Math.max(80, Math.round(state.doc.width * scale)) + 'px';
     el.stage.style.height = Math.max(80, Math.round(state.doc.height * scale)) + 'px';
     cachedStageCssW = Math.max(80, Math.round(state.doc.width * scale));
+    cachedStageCssH = Math.max(80, Math.round(state.doc.height * scale));
+    invalidateViewGeometry();
     applyViewTransform();
     try { syncZoomQuickUI(); } catch (e) {}
   }
