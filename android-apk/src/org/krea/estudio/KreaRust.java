@@ -23,6 +23,10 @@ public final class KreaRust {
     private static native byte[] nativeAdjustBuffer(byte[] src, int w, int h, int op, float p1, float p2);
     private static native byte[] nativeStampBuffer(byte[] src, int w, int h, float cx, float cy, float radius, int color, float alpha, float hardness);
     private static native byte[] nativeStampLine(byte[] src, int w, int h, float x0, float y0, float x1, float y1, float radius, int color, float alpha, float hardness, float spacing, float pressure0, float pressure1);
+    private static native long nativeCreateBuffer(byte[] src);
+    private static native void nativeFreeBuffer(long handle);
+    private static native byte[] nativeReadBuffer(long handle);
+    private static native int nativeStampLineHandle(long handle, int w, int h, float x0, float y0, float x1, float y1, float radius, int color, float alpha, float hardness, float spacing, float p0, float p1);
     public static int luma(int pixel) { if (!loaded) return pixel; try { return nativeLuma(pixel); } catch (Throwable t) { return pixel; } }
     public static int invertRgb(int pixel) { if (!loaded) return pixel; try { return nativeInvertRgb(pixel); } catch (Throwable t) { return pixel; } }
     public static int lerpRgb(int a, int b, float t) { if (!loaded) return a; try { return nativeLerpRgb(a, b, t); } catch (Throwable th) { return a; } }
@@ -37,7 +41,11 @@ public final class KreaRust {
     public static byte[] adjustBuffer(byte[] src, int w, int h, int op, float p1, float p2) { if (!loaded) return null; try { return nativeAdjustBuffer(src, w, h, op, p1, p2); } catch (Throwable t) { return null; } }
     public static byte[] stampBuffer(byte[] src, int w, int h, float cx, float cy, float radius, int color, float alpha, float hardness) { if (!loaded) return null; try { return nativeStampBuffer(src, w, h, cx, cy, radius, color, alpha, hardness); } catch (Throwable t) { return null; } }
     public static byte[] stampLine(byte[] src, int w, int h, float x0, float y0, float x1, float y1, float radius, int color, float alpha, float hardness, float spacing, float p0, float p1) { if (!loaded) return null; try { return nativeStampLine(src, w, h, x0, y0, x1, y1, radius, color, alpha, hardness, spacing, p0, p1); } catch (Throwable t) { return null; } }
-    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.9.0" : "Rust no disponible"; }
+    public static long createBuffer(byte[] src) { if (!loaded) return -1; try { return nativeCreateBuffer(src); } catch (Throwable t) { return -1; } }
+    public static void freeBuffer(long h) { if (!loaded) return; try { nativeFreeBuffer(h); } catch (Throwable t) {} }
+    public static byte[] readBuffer(long h) { if (!loaded) return null; try { return nativeReadBuffer(h); } catch (Throwable t) { return null; } }
+    public static int stampLineHandle(long h, int w, int ht, float x0, float y0, float x1, float y1, float radius, int color, float alpha, float hardness, float spacing, float p0, float p1) { if (!loaded) return 0; try { return nativeStampLineHandle(h, w, ht, x0, y0, x1, y1, radius, color, alpha, hardness, spacing, p0, p1); } catch (Throwable t) { return 0; } }
+    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 1.0.0" : "Rust no disponible"; }
     public static float pressureCurve(float pressure, float curve) {
         if (!loaded) return pressure;
         try { return nativePressureCurve(pressure, curve); } catch (Throwable t) { return pressure; }

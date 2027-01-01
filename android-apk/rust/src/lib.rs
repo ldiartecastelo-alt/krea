@@ -1,3 +1,4 @@
+type jlong = i64;
 use core::ffi::c_void;
 
 #[no_mangle]
@@ -454,4 +455,78 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeStampLine(
         }
         j.write(&src)
     }
+}
+
+use std::sync::{OnceLock, Mutex};
+fn buffer_table() -> &'static Mutex<Vec<usize>> {
+    static TABLE: OnceLock<Mutex<Vec<usize>>> = OnceLock::new();
+    TABLE.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeCreateBuffer(
+    env: *mut c_void, _class: *mut c_void, src_arr: *mut c_void,
+) -> jlong {
+    unsafe {
+        let j = JniBuf::new(env);
+        let src = match j.read(src_arr) { Some(v) => v, None => return -1 };
+        let ptr = Box::into_raw(Box::new(src)) as usize;
+        let mut t = buffer_table().lock().unwrap();
+        t.push(ptr);
+        (t.len() - 1) as jlong
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeFreeBuffer(_env: *mut c_void, _class: *mut c_void, handle: jlong) {
+    let mut t = buffer_table().lock().unwrap();
+    if handle >= 0 && (handle as usize) < t.len() {
+        let ptr = t[handle as usize];
+        if ptr != 0 { unsafe { drop(Box::from_raw(ptr as *mut Vec<u8>)); } t[handle as usize] = 0; }
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeReadBuffer(
+    env: *mut c_void, _class: *mut c_void, handle: jlong,
+) -> *mut c_void {
+    unsafe {
+        let ptr = { let t = buffer_table().lock().unwrap(); if handle < 0 || (handle as usize) >= t.len() { return std::ptr::null_mut(); } t[handle as usize] };
+        if ptr == 0 { return std::ptr::null_mut(); }
+        let data = (&*(ptr as *const Vec<u8>)).clone();
+        let j = JniBuf::new(env);
+        j.write(&data)
+    }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeStampLineHandle(
+    _env: *mut c_void, _class: *mut c_void, handle: jlong,
+    w: i32, h: i32, x0: f32, y0: f32, x1: f32, y1: f32,
+    radius: f32, color: i32, alpha: f32, hardness: f32, spacing: f32, pressure0: f32, pressure1: f32,
+) -> i32 {
+    let ptr = { let t = buffer_table().lock().unwrap(); if handle < 0 || (handle as usize) >= t.len() { return 0; } t[handle as usize] };
+    if ptr == 0 || w <= 0 || h <= 0 || radius <= 0.0 { return 0; }
+    unsafe {
+        let buf = &mut *(ptr as *mut Vec<u8>);
+        let wu = w as usize; let hu = h as usize;
+        if buf.len() < wu * hu * 4 { return 0; }
+        let c = color as u32;
+        let sr = ((c >> 24) & 255) as f32; let sg = ((c >> 16) & 255) as f32; let sb = ((c >> 8) & 255) as f32;
+        let ag = alpha.clamp(0.0, 1.0); let hard = hardness.clamp(0.0, 1.0);
+        let dx = x1 - x0; let dy = y1 - y0; let dist = (dx * dx + dy * dy).sqrt();
+        let step = (spacing * 2.0).max(0.5);
+        let count = if dist < 0.001 { 0 } else { (dist / step).ceil() as i32 };
+        let p0 = pressure0.clamp(0.02, 1.0); let p1 = pressure1.clamp(0.02, 1.0);
+        if count <= 0 {
+            stamp_one(buf, wu, hu, x0, y0, radius * p0, sr, sg, sb, ag, hard);
+        } else {
+            for i in 0..=count {
+                let t = i as f32 / count as f32;
+                let pr = p0 + (p1 - p0) * t;
+                stamp_one(buf, wu, hu, x0 + dx * t, y0 + dy * t, radius * pr, sr, sg, sb, ag, hard);
+            }
+        }
+    }
+    1
 }
