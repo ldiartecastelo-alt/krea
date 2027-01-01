@@ -21,6 +21,7 @@ public final class KreaRust {
     private static native byte[] nativeRotate90(byte[] rgba, int w, int h, int clockwise);
     private static native byte[] nativeBlendBuffer(byte[] dst, byte[] src, int w, int h, int mode, float opacity);
     private static native byte[] nativeAdjustBuffer(byte[] src, int w, int h, int op, float p1, float p2);
+    private static native byte[] nativeStampBuffer(byte[] src, int w, int h, float cx, float cy, float radius, int color, float alpha, float hardness);
     public static int luma(int pixel) { if (!loaded) return pixel; try { return nativeLuma(pixel); } catch (Throwable t) { return pixel; } }
     public static int invertRgb(int pixel) { if (!loaded) return pixel; try { return nativeInvertRgb(pixel); } catch (Throwable t) { return pixel; } }
     public static int lerpRgb(int a, int b, float t) { if (!loaded) return a; try { return nativeLerpRgb(a, b, t); } catch (Throwable th) { return a; } }
@@ -33,7 +34,8 @@ public final class KreaRust {
     public static byte[] rotate90(byte[] rgba, int w, int h, int clockwise) { if (!loaded) return null; try { return nativeRotate90(rgba, w, h, clockwise); } catch (Throwable t) { return null; } }
     public static byte[] blendBuffer(byte[] dst, byte[] src, int w, int h, int mode, float opacity) { if (!loaded) return null; try { return nativeBlendBuffer(dst, src, w, h, mode, opacity); } catch (Throwable t) { return null; } }
     public static byte[] adjustBuffer(byte[] src, int w, int h, int op, float p1, float p2) { if (!loaded) return null; try { return nativeAdjustBuffer(src, w, h, op, p1, p2); } catch (Throwable t) { return null; } }
-    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.7.0" : "Rust no disponible"; }
+    public static byte[] stampBuffer(byte[] src, int w, int h, float cx, float cy, float radius, int color, float alpha, float hardness) { if (!loaded) return null; try { return nativeStampBuffer(src, w, h, cx, cy, radius, color, alpha, hardness); } catch (Throwable t) { return null; } }
+    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.8.0" : "Rust no disponible"; }
     public static float pressureCurve(float pressure, float curve) {
         if (!loaded) return pressure;
         try { return nativePressureCurve(pressure, curve); } catch (Throwable t) { return pressure; }
