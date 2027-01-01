@@ -609,4 +609,13 @@ public class KreaBridge {
             return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
         } catch (Throwable t) { return ""; }
     }
+
+    @JavascriptInterface
+    public String rustAdjustBufferBase64(String b64, int w, int h, int op, float p1, float p2) {
+        try {
+            byte[] src = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.NO_WRAP);
+            byte[] out = KreaRust.adjustBuffer(src, w, h, op, p1, p2);
+            return out == null ? "" : android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
 }

@@ -287,3 +287,60 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeBlendBuffer(
         j.write(&out)
     }
 }
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeAdjustBuffer(
+    env: *mut c_void, _class: *mut c_void, src_arr: *mut c_void,
+    w: i32, h: i32, op: i32, p1: f32, p2: f32,
+) -> *mut c_void {
+    unsafe {
+        if w <= 0 || h <= 0 { return std::ptr::null_mut(); }
+        let j = JniBuf::new(env);
+        let src = match j.read(src_arr) { Some(v) => v, None => return std::ptr::null_mut() };
+        let n = (w as usize) * (h as usize) * 4;
+        if src.len() < n { return std::ptr::null_mut(); }
+        let mut out = src.clone();
+        let v1 = p1; let v2 = p2;
+        for i in 0..(n / 4) {
+            let o = i * 4;
+            let r = src[o] as f32; let g = src[o + 1] as f32; let b = src[o + 2] as f32;
+            let a = src[o + 3];
+            let (mut nr, mut ng, mut nb) = (r, g, b);
+            match op {
+                0 => { // brillo: p1 = delta (-255..255)
+                    nr = r + v1; ng = g + v1; nb = b + v1;
+                }
+                1 => { // contraste: p1 = factor (0..2)
+                    let f = if v1 < 0.0 { 0.0 } else if v1 > 4.0 { 4.0 } else { v1 };
+                    nr = (r - 128.0) * f + 128.0; ng = (g - 128.0) * f + 128.0; nb = (b - 128.0) * f + 128.0;
+                }
+                2 => { // saturacion: p1 = 0..2
+                    let s = if v1 < 0.0 { 0.0 } else if v1 > 3.0 { 3.0 } else { v1 };
+                    let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    nr = lum + (r - lum) * s; ng = lum + (g - lum) * s; nb = lum + (b - lum) * s;
+                }
+                3 => { // escala de grises
+                    let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    nr = lum; ng = lum; nb = lum;
+                }
+                4 => { nr = 255.0 - r; ng = 255.0 - g; nb = 255.0 - b; }
+                5 => { // umbral: p1 = umbral (0..255)
+                    let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    let val = if lum >= v1 { 255.0 } else { 0.0 };
+                    nr = val; ng = val; nb = val;
+                }
+                6 => { // sepia
+                    nr = r * 0.393 + g * 0.769 + b * 0.189;
+                    ng = r * 0.349 + g * 0.686 + b * 0.168;
+                    nb = r * 0.272 + g * 0.534 + b * 0.131;
+                }
+                _ => { let k = if v1 == 0.0 { 1.0 } else { v1 }; nr = r * k; ng = g * k; nb = b * k; }
+            }
+            out[o] = nr.clamp(0.0, 255.0) as u8;
+            out[o + 1] = ng.clamp(0.0, 255.0) as u8;
+            out[o + 2] = nb.clamp(0.0, 255.0) as u8;
+            out[o + 3] = a;
+        }
+        j.write(&out)
+    }
+}

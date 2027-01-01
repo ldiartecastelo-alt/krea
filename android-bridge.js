@@ -24,7 +24,8 @@
         scaleBilinearBase64: function (b64, sw, sh, dw, dh) { try { return String(A.rustScaleBilinearBase64(String(b64 || ''), sw | 0, sh | 0, dw | 0, dh | 0) || ''); } catch (e) { return ''; } },
         cropBase64: function (b64, w, h, x, y, cw, ch) { try { return String(A.rustCropBase64(String(b64 || ''), w | 0, h | 0, x | 0, y | 0, cw | 0, ch | 0) || ''); } catch (e) { return ''; } },
         rotate90Base64: function (b64, w, h, clockwise) { try { return String(A.rustRotate90Base64(String(b64 || ''), w | 0, h | 0, clockwise ? 1 : 0) || ''); } catch (e) { return ''; } },
-        blendBufferBase64: function (dst, src, w, h, mode, opacity) { try { return String(A.rustBlendBufferBase64(String(dst || ''), String(src || ''), w | 0, h | 0, mode | 0, Number(opacity == null ? 1 : opacity) || 0) || ''); } catch (e) { return ''; } }
+        blendBufferBase64: function (dst, src, w, h, mode, opacity) { try { return String(A.rustBlendBufferBase64(String(dst || ''), String(src || ''), w | 0, h | 0, mode | 0, Number(opacity == null ? 1 : opacity) || 0) || ''); } catch (e) { return ''; } },
+        adjustBufferBase64: function (b64, w, h, op, p1, p2) { try { return String(A.rustAdjustBufferBase64(String(b64 || ''), w | 0, h | 0, op | 0, Number(p1) || 0, Number(p2) || 0) || ''); } catch (e) { return ''; } }
       };
       document.documentElement.classList.add('has-rust-layer');
     }
