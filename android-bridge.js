@@ -13,7 +13,10 @@
     if (typeof A.rustVersion === 'function') {
       window.KreaRust = {
         version: String(A.rustVersion() || ''),
-        pressure: function (p, c) { try { return Number(A.rustPressure(Number(p) || 0, Number(c) || 1)); } catch (e) { return Number(p) || 0; } }
+        pressure: function (p, c) { try { return Number(A.rustPressure(Number(p) || 0, Number(c) || 1)); } catch (e) { return Number(p) || 0; } },
+        clamp: function (v, a, b) { try { return Number(A.rustClamp(Number(v) || 0, Number(a) || 0, Number(b) || 0)); } catch (e) { return Math.max(a, Math.min(b, v)); } },
+        lerp: function (a, b, t) { try { return Number(A.rustLerp(Number(a) || 0, Number(b) || 0, Number(t) || 0)); } catch (e) { return a + (b - a) * t; } },
+        blendAlpha: function (d, s, a) { try { return Number(A.rustBlendAlpha(Number(d) | 0, Number(s) | 0, Number(a) || 0)); } catch (e) { return s; } }
       };
       document.documentElement.classList.add('has-rust-layer');
     }

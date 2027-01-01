@@ -1,6 +1,6 @@
 package org.krea.estudio;
 
-/** Capa nativa Rust (JNI) de Krea: optimizaciones de bajo nivel sin cambiar las funciones de la app. */
+/** Capa nativa Rust (JNI) de Krea: mismas funciones de la app, cálculo de bajo nivel optimizado. */
 public final class KreaRust {
     private static boolean loaded = false;
     static {
@@ -9,9 +9,24 @@ public final class KreaRust {
     private KreaRust() {}
     private static native int nativeVersion();
     private static native float nativePressureCurve(float pressure, float curve);
-    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.1.0" : "Rust no disponible"; }
+    private static native float nativeClamp(float value, float minv, float maxv);
+    private static native float nativeLerp(float a, float b, float t);
+    private static native int nativeBlendAlpha(int dst, int src, float alpha);
+    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.2.0" : "Rust no disponible"; }
     public static float pressureCurve(float pressure, float curve) {
         if (!loaded) return pressure;
         try { return nativePressureCurve(pressure, curve); } catch (Throwable t) { return pressure; }
+    }
+    public static float clamp(float value, float minv, float maxv) {
+        if (!loaded) return Math.max(minv, Math.min(maxv, value));
+        try { return nativeClamp(value, minv, maxv); } catch (Throwable t) { return Math.max(minv, Math.min(maxv, value)); }
+    }
+    public static float lerp(float a, float b, float t) {
+        if (!loaded) return a + (b - a) * Math.max(0f, Math.min(1f, t));
+        try { return nativeLerp(a, b, t); } catch (Throwable t2) { return a + (b - a) * t; }
+    }
+    public static int blendAlpha(int dst, int src, float alpha) {
+        if (!loaded) return src;
+        try { return nativeBlendAlpha(dst, src, alpha); } catch (Throwable t) { return src; }
     }
 }

@@ -544,4 +544,13 @@ public class KreaBridge {
     public float rustPressure(float pressure, float curve) {
         return KreaRust.pressureCurve(pressure, curve);
     }
+
+    @JavascriptInterface
+    public float rustClamp(float value, float minv, float maxv) { return KreaRust.clamp(value, minv, maxv); }
+
+    @JavascriptInterface
+    public float rustLerp(float a, float b, float t) { return KreaRust.lerp(a, b, t); }
+
+    @JavascriptInterface
+    public int rustBlendAlpha(int dst, int src, float alpha) { return KreaRust.blendAlpha(dst, src, alpha); }
 }

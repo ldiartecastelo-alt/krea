@@ -21,3 +21,27 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativePressureCurve(_env: 
     let v = a + (b - a) * frac;
     if v < 0.02 { 0.02 } else if v > 1.0 { 1.0 } else { v }
 }
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeClamp(_env: *mut c_void, _class: *mut c_void, value: f32, minv: f32, maxv: f32) -> f32 {
+    if value < minv { minv } else if value > maxv { maxv } else { value }
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeLerp(_env: *mut c_void, _class: *mut c_void, a: f32, b: f32, t: f32) -> f32 {
+    let tt = if t < 0.0 { 0.0 } else if t > 1.0 { 1.0 } else { t };
+    a + (b - a) * tt
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeBlendAlpha(_env: *mut c_void, _class: *mut c_void, dst: i32, src: i32, alpha: f32) -> i32 {
+    let a = if alpha < 0.0 { 0.0 } else if alpha > 1.0 { 1.0 } else { alpha };
+    let d = dst as u32;
+    let s = src as u32;
+    let inv = 1.0 - a;
+    let r = (((d >> 24) & 255) as f32 * inv + ((s >> 24) & 255) as f32 * a) as u32;
+    let g = (((d >> 16) & 255) as f32 * inv + ((s >> 16) & 255) as f32 * a) as u32;
+    let b = (((d >> 8) & 255) as f32 * inv + ((s >> 8) & 255) as f32 * a) as u32;
+    let al = ((d & 255) as f32 * inv + (s & 255) as f32 * a) as u32;
+    ((r << 24) | (g << 16) | (b << 8) | al) as i32
+}
