@@ -553,4 +553,13 @@ public class KreaBridge {
 
     @JavascriptInterface
     public int rustBlendAlpha(int dst, int src, float alpha) { return KreaRust.blendAlpha(dst, src, alpha); }
+
+    @JavascriptInterface
+    public int rustLuma(int pixel) { return KreaRust.luma(pixel); }
+
+    @JavascriptInterface
+    public int rustInvertRgb(int pixel) { return KreaRust.invertRgb(pixel); }
+
+    @JavascriptInterface
+    public int rustLerpRgb(int a, int b, float t) { return KreaRust.lerpRgb(a, b, t); }
 }

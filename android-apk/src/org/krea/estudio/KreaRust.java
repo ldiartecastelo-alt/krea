@@ -12,7 +12,13 @@ public final class KreaRust {
     private static native float nativeClamp(float value, float minv, float maxv);
     private static native float nativeLerp(float a, float b, float t);
     private static native int nativeBlendAlpha(int dst, int src, float alpha);
-    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.2.0" : "Rust no disponible"; }
+    private static native int nativeLuma(int pixel);
+    private static native int nativeInvertRgb(int pixel);
+    private static native int nativeLerpRgb(int a, int b, float t);
+    public static int luma(int pixel) { if (!loaded) return pixel; try { return nativeLuma(pixel); } catch (Throwable t) { return pixel; } }
+    public static int invertRgb(int pixel) { if (!loaded) return pixel; try { return nativeInvertRgb(pixel); } catch (Throwable t) { return pixel; } }
+    public static int lerpRgb(int a, int b, float t) { if (!loaded) return a; try { return nativeLerpRgb(a, b, t); } catch (Throwable th) { return a; } }
+    public static String version() { return (loaded && nativeVersion() == 1) ? "KreaRust 0.3.0" : "Rust no disponible"; }
     public static float pressureCurve(float pressure, float curve) {
         if (!loaded) return pressure;
         try { return nativePressureCurve(pressure, curve); } catch (Throwable t) { return pressure; }

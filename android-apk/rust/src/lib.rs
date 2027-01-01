@@ -45,3 +45,35 @@ pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeBlendAlpha(_env: *mu
     let al = ((d & 255) as f32 * inv + (s & 255) as f32 * a) as u32;
     ((r << 24) | (g << 16) | (b << 8) | al) as i32
 }
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeLuma(_env: *mut c_void, _class: *mut c_void, pixel: i32) -> i32 {
+    let p = pixel as u32;
+    let r = ((p >> 24) & 255) as i32;
+    let g = ((p >> 16) & 255) as i32;
+    let b = ((p >> 8) & 255) as i32;
+    let y = (r * 77 + g * 150 + b * 29) >> 8;
+    let v = if y < 0 { 0 } else if y > 255 { 255 } else { y };
+    ((v << 24) | (v << 16) | (v << 8) | (p & 255) as i32) as i32
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeInvertRgb(_env: *mut c_void, _class: *mut c_void, pixel: i32) -> i32 {
+    let p = pixel as u32;
+    let r = 255 - ((p >> 24) & 255);
+    let g = 255 - ((p >> 16) & 255);
+    let b = 255 - ((p >> 8) & 255);
+    ((r << 24) | (g << 16) | (b << 8) | (p & 255)) as i32
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_krea_estudio_KreaRust_nativeLerpRgb(_env: *mut c_void, _class: *mut c_void, a: i32, b: i32, t: f32) -> i32 {
+    let tt = if t < 0.0 { 0.0 } else if t > 1.0 { 1.0 } else { t };
+    let pa = a as u32; let pb = b as u32;
+    let inv = 1.0 - tt;
+    let r = ((((pa >> 24) & 255) as f32 * inv) + (((pb >> 24) & 255) as f32 * tt)) as u32;
+    let g = ((((pa >> 16) & 255) as f32 * inv) + (((pb >> 16) & 255) as f32 * tt)) as u32;
+    let bl = ((((pa >> 8) & 255) as f32 * inv) + (((pb >> 8) & 255) as f32 * tt)) as u32;
+    let al = (((pa & 255) as f32 * inv) + ((pb & 255) as f32 * tt)) as u32;
+    ((r << 24) | (g << 16) | (bl << 8) | al) as i32
+}
