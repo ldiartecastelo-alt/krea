@@ -224,6 +224,26 @@
     },
     free: function (surface) { try { if (surface && surface.handle >= 0) A.rustFreeBuffer(surface.handle); } catch (e) {} },
     rgba: rgbaPacked,
+    benchmark: function (w, h, segments) {
+      try {
+        w = Math.max(16, w | 0) || 256; h = Math.max(16, h | 0) || 256;
+        segments = Math.max(1, segments | 0) || 200;
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const t0 = performance.now();
+        const surface = this.createFromCanvas(cv);
+        if (!surface) return { ok: false };
+        const t1 = performance.now();
+        for (let i = 0; i < segments; i++) {
+          const x0 = (i * 37) % w, y0 = (i * 53) % h;
+          const x1 = (x0 + 60) % w, y1 = (y0 + 40) % h;
+          this.stampSegment(surface, x0, y0, x1, y1, 4, 32, 128, 255, 0.8, 0.7, 2, 0.5, 1);
+        }
+        const t2 = performance.now();
+        this.blitToCanvas(surface, cv);
+        this.free(surface);
+        return { ok: true, createMs: +(t1 - t0).toFixed(2), stampMs: +(t2 - t1).toFixed(2), totalMs: +(performance.now() - t0).toFixed(2), segments };
+      } catch (e) { return { ok: false, error: String(e) }; }
+    },
     selfTest: function () {
       try {
         const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
