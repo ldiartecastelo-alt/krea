@@ -1455,19 +1455,7 @@
       overlayCtx.restore();
       drawVectorDraftOverlay(overlayCtx, shapeDraft, scale);
     }
-    if (hoverPoint && !stroke && (state.tool === 'brush' || state.tool === 'eraser')) {
-      const opts = state.tool === 'eraser' ? state.eraser : state.brush;
-      const scale = stageScale() || 1;
-      const r = Math.max(1, opts.size / 2);
-      overlayCtx.save();
-      overlayCtx.beginPath();
-      overlayCtx.arc(hoverPoint.x, hoverPoint.y, r, 0, Math.PI * 2);
-      overlayCtx.lineWidth = Math.max(1, 1.2 / scale);
-      overlayCtx.strokeStyle = 'rgba(255,255,255,0.85)';
-      overlayCtx.setLineDash([4 / scale, 3 / scale]);
-      overlayCtx.stroke();
-      overlayCtx.restore();
-    }
+    /* El cursor ficticio (cruz + círculo fino) se dibuja en #kreaFakeCursor */
     if (typeof hooks.afterRender === 'function') {
       try { hooks.afterRender(); } catch (e) { console.warn(e); }
     }
@@ -4473,7 +4461,40 @@
     hapticTick(14);
   }
 
+  let fakeCursorEl = null, fakeCursorRaf = 0, fakeCursorPending = null;
+  function ensureFakeCursor() {
+    if (fakeCursorEl) return fakeCursorEl;
+    fakeCursorEl = document.createElement('div');
+    fakeCursorEl.id = 'kreaFakeCursor';
+    fakeCursorEl.innerHTML = '<span class="kfc-ring"></span><span class="kfc-dot"></span>';
+    document.body.appendChild(fakeCursorEl);
+    return fakeCursorEl;
+  }
+  function fakeCursorUpdate(e, pressed) {
+    if (!e || typeof e.clientX !== 'number') return;
+    const type = e.pointerType || 'mouse';
+    if (!(state.tool === 'brush' || state.tool === 'eraser')) { fakeCursorHide(); return; }
+    if (type === 'touch' && !pressed && !(touchGesture && touchGesture.active)) return;
+    const elc = ensureFakeCursor();
+    const opts = state.tool === 'eraser' ? (state.eraser || {}) : (state.brush || {});
+    const sc = (stageScale() || 1) * (viewZoom || 1);
+    const px = Math.max(8, Math.min(320, Math.max(1, (+opts.size || 10) * sc)));
+    const ring = elc.querySelector('.kfc-ring');
+    if (ring) { ring.style.width = px + 'px'; ring.style.height = px + 'px'; }
+    elc.classList.toggle('show-cross', type === 'pen' || (type === 'mouse' && !!pressed));
+    elc.classList.add('visible');
+    fakeCursorPending = { x: e.clientX, y: e.clientY };
+    if (!fakeCursorRaf) {
+      fakeCursorRaf = requestAnimationFrame(() => {
+        fakeCursorRaf = 0;
+        if (!fakeCursorPending || !fakeCursorEl) return;
+        fakeCursorEl.style.transform = `translate3d(${fakeCursorPending.x.toFixed(1)}px, ${fakeCursorPending.y.toFixed(1)}px, 0)`;
+      });
+    }
+  }
+  function fakeCursorHide() { try { if (fakeCursorEl) fakeCursorEl.classList.remove('visible'); } catch (err) {} }
   function beginPointerAction(e) {
+    fakeCursorUpdate(e, true);
     if (!state.doc) return;
     if (e.pointerType === 'pen') {
       lastPenAt = performance.now();
@@ -4613,6 +4634,7 @@
   }
 
   function onPointerMove(e) {
+    try { fakeCursorUpdate(e, activePointerId !== null); } catch (err) {}
     if (!state.doc) return;
     if (e.pointerType === 'pen') {
       lastPenAt = performance.now();
@@ -4777,6 +4799,7 @@
     return true;
   }
   function onPointerUp(e) {
+    try { if ((e.pointerType || "mouse") === "touch") fakeCursorHide(); else fakeCursorUpdate(e, false); } catch (err) {}
     if (e.pointerType === 'pen') { lastPenAt = performance.now(); penBtnLatch = false; }
     if (vectorEdit.dragging && e.pointerId === activePointerId) {
       vectorEdit.dragging = false; activePointerId = null; try { el.view.releasePointerCapture(e.pointerId); } catch (err) {}
@@ -4861,6 +4884,7 @@
   }
 
   function onPointerCancel(e) {
+    try { fakeCursorHide(); } catch (err) {}
     if (endSpacePan(e)) return;
     if (window.Krea3D && Krea3D.onCancel && Krea3D.onCancel(e)) { /* manejado */ }
     if (window.KreaTransform && KreaTransform.onCancel && KreaTransform.onCancel(e)) { /* manejado */ }
@@ -6609,7 +6633,7 @@
     el.view.addEventListener('pointermove', onPointerMove);
     el.view.addEventListener('pointerup', onPointerUp);
     el.view.addEventListener('pointercancel', onPointerCancel);
-    el.view.addEventListener('pointerleave', () => { if (!stroke) { hoverPoint = null; renderOverlay(); } });
+    el.view.addEventListener('pointerleave', (e) => { if (!stroke) { hoverPoint = null; renderOverlay(); } fakeCursorHide(); });
     el.view.addEventListener('contextmenu', (e) => e.preventDefault());
     // Evitar que el navegador haga zoom de la interfaz al pellizcar sobre el editor
     document.addEventListener('gesturestart', (e) => { if (!el.editorScreen.classList.contains('hidden')) e.preventDefault(); }, { passive: false });

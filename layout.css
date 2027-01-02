@@ -11244,3 +11244,13 @@ dialog, .dialog, .dialog *, .dialog-body, .dialog-foot,
   animation: none !important;
   transition: none !important;
 }
+
+/* Puntero ficticio táctil/lápiz: cruz + círculo fino del grosor del pincel */
+#kreaFakeCursor { position:fixed; left:0; top:0; width:0; height:0; z-index:2147482990; pointer-events:none; opacity:0; will-change:transform; transition:none !important; }
+#kreaFakeCursor.visible { opacity:1; }
+#kreaFakeCursor .kfc-ring { position:absolute; left:0; top:0; width:20px; height:20px; border:1.25px solid rgba(255,255,255,.95); border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 1px rgba(0,0,0,.55), inset 0 0 0 .5px rgba(0,0,0,.35); box-sizing:border-box; }
+#kreaFakeCursor .kfc-dot { position:absolute; left:-1.5px; top:-1.5px; width:3px; height:3px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.65); opacity:.95; }
+#kreaFakeCursor::before, #kreaFakeCursor::after { content:''; position:absolute; background:rgba(255,255,255,.92); box-shadow:0 0 1px rgba(0,0,0,.75); display:none; }
+#kreaFakeCursor::before { left:-9px; top:-0.5px; width:18px; height:1px; }
+#kreaFakeCursor::after { left:-0.5px; top:-9px; width:1px; height:18px; }
+#kreaFakeCursor.show-cross::before, #kreaFakeCursor.show-cross::after { display:block; }
