@@ -134,3 +134,30 @@
   api.status = function () { return { ready: !!wasm, parity: wasm ? api.parityCheck() : null }; };
   window.KreaWasm = api;
 })();
+
+/* Contador de FPS temporal para esta etapa de pruebas (solo visible, no afecta la app). */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') return;
+  function mount() {
+    if (document.getElementById('kreaFpsMeter')) return;
+    const el = document.createElement('div');
+    el.id = 'kreaFpsMeter';
+    el.style.cssText = 'position:fixed;left:8px;bottom:10px;z-index:2147483000;pointer-events:none;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.62);color:#9ff7b0;font:600 12px/1.35 ui-monospace,monospace;letter-spacing:.02em;text-shadow:0 1px 1px rgba(0,0,0,.5)';
+    el.textContent = '-- FPS';
+    document.body.appendChild(el);
+    let frames = 0, last = performance.now();
+    function loop(now) {
+      frames++;
+      if (now - last >= 500) {
+        const fps = Math.round((frames * 1000) / (now - last));
+        el.textContent = fps + ' FPS';
+        frames = 0; last = now;
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+  else mount();
+})();
