@@ -92,5 +92,45 @@
       return b64;
     } catch (e) { return ''; }
   };
+  api.parityCheck = function () {
+    try {
+      const mk = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; return c; };
+      const a = mk(), b = mk();
+      const buf = api.createBufferFromCanvas(a); if (!buf) return { ok: false };
+      api.stampSegment(buf, 8, 32, 56, 32, 4, api.rgba(255, 0, 0, 255), 1, 1, 1, 1, 1);
+      api.blitAll(buf); api.free(buf);
+      const ctx = b.getContext('2d'); ctx.strokeStyle = '#ff0000'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(8, 32); ctx.lineTo(56, 32); ctx.stroke();
+      const da = a.getContext('2d').getImageData(0, 0, 64, 64).data;
+      const db = b.getContext('2d').getImageData(0, 0, 64, 64).data;
+      let diff = 0, painted = 0;
+      for (let i = 0; i < da.length; i += 4) {
+        if (da[i + 3] > 16 || db[i + 3] > 16) {
+          painted++;
+          if (Math.abs(da[i + 3] - db[i + 3]) > 48 || Math.abs(da[i] - db[i]) > 48) diff++;
+        }
+      }
+      const ratio = painted ? diff / painted : 0;
+      return { ok: ratio < 0.25, painted, diff, ratio: +ratio.toFixed(3) };
+    } catch (e) { return { ok: false, error: String(e) }; }
+  };
+  api.benchmark = function (w, h, segments) {
+    try {
+      w = Math.max(16, w | 0) || 256; h = Math.max(16, h | 0) || 256; segments = Math.max(1, segments | 0) || 200;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const t0 = performance.now();
+      const buf = api.createBufferFromCanvas(cv); if (!buf) return { ok: false };
+      const t1 = performance.now();
+      for (let i = 0; i < segments; i++) {
+        const x0 = (i * 37) % w, y0 = (i * 53) % h;
+        api.stampSegment(buf, x0, y0, (x0 + 60) % w, (y0 + 40) % h, 4, api.rgba(32, 128, 255, 255), 0.8, 0.7, 2, 0.5, 1);
+      }
+      const t2 = performance.now();
+      api.blitAll(buf); api.free(buf);
+      return { ok: true, createMs: +(t1 - t0).toFixed(2), stampMs: +(t2 - t1).toFixed(2), totalMs: +(performance.now() - t0).toFixed(2), segments };
+    } catch (e) { return { ok: false, error: String(e) }; }
+  };
+  api.ready = async function () { if (!wasm) await api.init(); return !!wasm && api.selfTest() && !!(api.parityCheck().ok); };
+  api.status = function () { return { ready: !!wasm, parity: wasm ? api.parityCheck() : null }; };
   window.KreaWasm = api;
 })();
