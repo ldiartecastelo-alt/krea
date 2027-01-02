@@ -1204,44 +1204,71 @@
     return Math.round(v) + filterParamUnit(pr);
   }
 
-  // Miniaturas reales: compone el documento una vez y aplica cada filtro a una copia pequeña
-  function buildFilterThumbs() {
-    filterThumbCache = new Map();
-    const doc = K.state.doc; if (!doc) return;
+  // Miniaturas reales: se componen una vez y se generan por lotes en tiempo
+  // libre para que abrir Filtro sea inmediato (sin bloquear 100+ ms la UI).
+  let filterThumbToken = 0;
+  function buildFilterBaseThumb() {
+    const doc = K.state.doc; if (!doc) return null;
     const S = 96;
-    let base;
     try {
-      // Componer directamente a ~96 px evitando crear un lienzo auxiliar del
-      // tamaño completo del documento (4096x4096) solo para las miniaturas.
       const side = Math.max(1, Math.max(doc.width, doc.height));
       const tw = Math.max(1, Math.round(S * doc.width / side));
       const th = Math.max(1, Math.round(S * doc.height / side));
       const mini = K.createCanvas(tw, th);
       K.paintDocument(mini.getContext('2d'), tw, th, { includeBackground: true });
-      base = K.createCanvas(S, S); const bctx = base.getContext('2d');
+      const base = K.createCanvas(S, S); const bctx = base.getContext('2d');
       bctx.fillStyle = '#dfe3e8'; bctx.fillRect(0, 0, S, S);
       bctx.imageSmoothingEnabled = true;
       bctx.drawImage(mini, Math.round((S - tw) / 2), Math.round((S - th) / 2));
+      return base;
     } catch (e) {
-      base = K.createCanvas(S, S); const bctx = base.getContext('2d');
+      const base = K.createCanvas(S, S); const bctx = base.getContext('2d');
       bctx.fillStyle = '#dfe3e8'; bctx.fillRect(0, 0, S, S);
+      return base;
     }
-    FILTER_DEFS.forEach((def, i) => {
-      try {
-        const c = K.createCanvas(S, S); const cx = c.getContext('2d');
-        cx.drawImage(base, 0, 0);
-        def.apply({ canvas: c, ctx: cx }, filterDefaultParams(def));
-        filterThumbCache.set(def.id, c);
-      } catch (e) {
-        const c = K.createCanvas(S, S); const cx = c.getContext('2d');
-        cx.drawImage(base, 0, 0);
-        cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, 0, S, S);
-        cx.fillStyle = '#fff'; cx.font = '700 28px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.fillText('FX', S / 2, S / 2);
-        filterThumbCache.set(def.id, c);
+  }
+  function paintFilterThumbIntoDom(id, thumb) {
+    try {
+      const card = document.querySelector(`#filterList .filter-btn[data-filter="${id}"]`);
+      const cv = card && card.querySelector('canvas'); if (!cv || !thumb) return;
+      const cctx = cv.getContext('2d'); cctx.clearRect(0, 0, 96, 96); cctx.drawImage(thumb, 0, 0);
+    } catch (e) {}
+  }
+  function ensureFilterThumbs(docKey) {
+    if (filterThumbCache && filterThumbKey === docKey) return;
+    filterThumbKey = docKey;
+    filterThumbCache = new Map();
+    const token = ++filterThumbToken;
+    const base = buildFilterBaseThumb();
+    if (!base) return;
+    const S = 96;
+    let i = 0;
+    const yieldNext = window.requestIdleCallback
+      ? (cb) => { try { window.requestIdleCallback(cb, { timeout: 120 }); } catch (e) { setTimeout(cb, 0); } }
+      : (cb) => setTimeout(cb, 0);
+    const chunk = () => {
+      if (token !== filterThumbToken) return;
+      const end = Math.min(FILTER_DEFS.length, i + 4);
+      for (; i < end; i++) {
+        const def = FILTER_DEFS[i];
+        try {
+          const c = K.createCanvas(S, S); const cx = c.getContext('2d');
+          cx.drawImage(base, 0, 0);
+          def.apply({ canvas: c, ctx: cx }, filterDefaultParams(def));
+          filterThumbCache.set(def.id, c);
+        } catch (e) {
+          const c = K.createCanvas(S, S); const cx = c.getContext('2d');
+          cx.drawImage(base, 0, 0);
+          cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, 0, S, S);
+          cx.fillStyle = '#fff'; cx.font = '700 28px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+          cx.fillText('FX', S / 2, S / 2);
+          filterThumbCache.set(def.id, c);
+        }
+        paintFilterThumbIntoDom(def.id, filterThumbCache.get(def.id));
       }
-      void i;
-    });
+      if (i < FILTER_DEFS.length) yieldNext(chunk);
+    };
+    yieldNext(chunk);
   }
 
   function buildFilterTabs() {
@@ -1356,6 +1383,11 @@
     renderFilterPreview();
   }
 
+  let filterThumbKey = '';
+  function filterDocKey() {
+    const doc = K.state.doc; if (!doc) return '';
+    return doc.id + '|' + doc.width + 'x' + doc.height + '|' + (doc.layers ? doc.layers.map((l) => l.id || '').join(',') : '');
+  }
   function openFilters() {
     U.closePopups(); clearFilterPreview();
     activeFilter = null; filterParamValues = {}; filterTab = 'all'; filterParamsCollapsed = false;
@@ -1363,12 +1395,23 @@
     const panel = $('filterParamsPanel'); if (panel) panel.classList.add('hidden');
     const apply = $('filterApplyBtn'); if (apply) apply.disabled = true;
     const fin = dlg.querySelector('.fsheet-inner'); if (fin) { fin.classList.remove('minimized'); fin.style.transform = ''; }
-    buildFilterTabs(); buildFilterThumbs(); buildFilterCards();
-    const list = $('filterList'); if (list) list.scrollLeft = 0;
+    // 1) Abrir la ventana al instante; 2) construir pestañas/miniaturas/tarjetas
+    // después del primer frame y reutilizar la caché de miniaturas mientras el
+    // documento no cambie de estructura.
     $('editorScreen')?.classList.add('filters-open');
     if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
-    // Como ibisPaint, al abrir Filtro no debe quedar un anillo de foco en la X
     try { const ae = document.activeElement; if (ae && dlg.contains(ae) && typeof ae.blur === 'function') ae.blur(); } catch (e) {}
+    const populate = () => {
+      try {
+        buildFilterTabs();
+        const key = filterDocKey();
+        ensureFilterThumbs(key);
+        buildFilterCards();
+        const list = $('filterList'); if (list) list.scrollLeft = 0;
+      } catch (e) {}
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(populate, 0));
+    else populate();
   }
 
   function applyActiveFilter() {

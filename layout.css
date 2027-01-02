@@ -11254,3 +11254,30 @@ dialog, .dialog, .dialog *, .dialog-body, .dialog-foot,
 #kreaFakeCursor::before { left:-9px; top:-0.5px; width:18px; height:1px; }
 #kreaFakeCursor::after { left:-0.5px; top:-9px; width:1px; height:18px; }
 #kreaFakeCursor.show-cross::before, #kreaFakeCursor.show-cross::after { display:block; }
+
+/* =====================================================================
+   APERTURA INMEDIATA DE VENTANAS (sin animaciones ni retardo de pintado)
+   ===================================================================== */
+html body dialog[open],
+html body #filtersDialog[open], html body #animExportDialog[open], html body #animationDialog[open],
+html body .ibis-select-menu.sheet,
+html body .sidebar, html body .sidebar.open,
+html body .popup-panel, html body .popup-panel.open,
+html body .sheet, html body .sheet.open,
+html body .tool-palette, html body .tool-palette.open,
+html body .ref-window, html body .ref-window.open,
+html body .l3d-sheet, html body #transformSheet, html body #transformSheet.tf-sheet,
+html body .fill-bar, html body .anim-bar, html body .special-sheet,
+html body .lp-pop, html body .brush-more-menu, html body .gallery-more-menu,
+html body .layer-more-menu, html body .color-style-menu, html body .new-folder-pop,
+html body .back-menu, html body .menu, html body .dropdown,
+html body .brush-inline-panel, html body .selection-bar {
+  animation: none !important;
+  transition: none !important;
+}
+html body dialog::backdrop, html body dialog[open]::backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+}

@@ -2063,6 +2063,28 @@
   let brushLibRenderToken = 0, brushLibScrollCleanup = null;
   let brushPanelPreviewRaf = 0, brushInlinePatchRaf = 0;
   let brushLibNeedsRender = true;
+  // Cola de miniaturas de pinceles: se dibujan por frame (presupuesto ~6 ms)
+  // para que abrir el panel sea inmediato aunque haya decenas de pinceles.
+  let brushRowPreviewQueue = [], brushRowPreviewRaf = 0;
+  function pumpBrushRowPreviews() {
+    brushRowPreviewRaf = 0;
+    const q = brushRowPreviewQueue;
+    const t0 = performance.now();
+    while (q.length && performance.now() - t0 < 6) {
+      const item = q.shift();
+      if (!item || !item.cv || !item.cv.isConnected) continue;
+      try { brushPreview(item.cv, item.snap, '#f4f2ed'); } catch (e) {}
+    }
+    if (q.length) brushRowPreviewRaf = requestAnimationFrame(pumpBrushRowPreviews);
+  }
+  function scheduleBrushRowPreview(cv, snap) {
+    brushRowPreviewQueue.push({ cv, snap });
+    if (!brushRowPreviewRaf) brushRowPreviewRaf = requestAnimationFrame(pumpBrushRowPreviews);
+  }
+  function clearBrushRowPreviews() {
+    brushRowPreviewQueue.length = 0;
+    if (brushRowPreviewRaf) { try { cancelAnimationFrame(brushRowPreviewRaf); } catch (e) {} brushRowPreviewRaf = 0; }
+  }
   const DYN_DEFAULTS = { size: 24, opacity: 1, hardness: 0.8, stabilizer: 30, pressure: true, sizeStart: 100, sizeEnd: 100, opacityStart: 100, opacityEnd: 100, startDuration: 0, jitterPosition: 0, jitterSize: 0, jitterOpacity: 0, scatter: 0, pressureMin: 20, opacityToSpeed: 0, thicknessToSpeed: 0, spacing: 10, angle: 0, roundness: 70, flow: 100, pressureOpacityMin: 100, shape: 'round', texture: 'none', type: 'pluma', brushType: 'mono', colorMix: 30, wetness: 30, dragging: 0, shadowSize: 40, shadowAngle: 45, shadowDistance: 20, blurShape: 'off', blurDegree: 0, blurStart: 0, blurMiddle: 0, blurEnd: 0, jitterBlur: 0, patternOpacity: 100, patternData: '', patternMode: 'mono', patternBase: '#ffffff', patternSize: 256, patternTemplate: 'dip-hard', patternScale: 100, patternAngle: 0, patternRotate: false, followRotation: false, antialias: true, jitterSpacing: 0, jitterAngle: 0, particleSize: 0, particleDensity: 100, particleDeviation: 0, speedBlur: 0, pressureBlur: 0, tilt: true, tiltStrength: 60, minSize: 0.3, maxSize: 220, blend: 'source-over', opacitySaturation: true, decreaseOpacity: false, dot: 0, addOpacity: false, constantOpacity: false, spacingLess3: false, msaa: true, bindCenterElliptical: false, billboardArray: false, fixedThickness: false, arrayPerspective: false, maxSpacing30: false, jitterHue: 0, jitterBrightness: 0, jitterColorMode: 'pattern', jitterColorPerParticle: false, angleCenter: false, particleAbs: false, separateStroke: false, selectShadowColor: false, bodyColor: '#1f2937', shadowColor: '#0b0b0b', absoluteShadowSize: false, applyTextureShadow: false, textureOpacity: 100, textureLowerLimit: 0, absoluteTextureSize: false, textureScale: 100, textureAngle: 0, textureMoving: 0, textureAA: true, textureInvert: false, pressureSizeCurve: null, pressureOpacityCurve: null, speedThicknessCurve: null, speedOpacityCurve: null, tiltCurve: null };
   const BRUSH_CATS = ['Todos', 'Simple', 'Bosquejo', 'Cómic', 'Tinta', 'Vector', 'Aerógrafo', 'Acuarela (plana)', 'Acuarela', 'Óleo', 'Pastel', 'Pincel seco', 'Textura', 'Patrón', 'Efectos', 'Caligrafía', 'Cera', 'Lápiz de color'];
   function persistCustomBrushes() { LS.set('krea:customBrushes', customBrushes); }
@@ -2915,6 +2937,7 @@
     renderBrushFolderBar();
 
     brushLibRenderToken++;
+    clearBrushRowPreviews();
     const renderToken = brushLibRenderToken;
     const makeRow = (it) => {
       const key = it.key || itemBrushKey(it); it.key = key;
@@ -2924,7 +2947,7 @@
       row.dataset.brushKey = key;
       const main = document.createElement('button'); main.type = 'button'; main.className = 'brush-row-main';
       const cv = document.createElement('canvas'); cv.width = 300; cv.height = 46; cv.className = 'brush-row-prev';
-      brushPreview(cv, it.snap, '#f4f2ed');
+      scheduleBrushRowPreview(cv, it.snap);
       const name = document.createElement('span'); name.className = 'bp-name'; name.textContent = it.name;
       main.append(cv, name);
       const size = document.createElement('span'); size.className = 'bp-size'; size.textContent = it.snap.size == null ? '' : (Math.round(it.snap.size * 10) / 10).toString();
@@ -3171,6 +3194,7 @@
     if (brushPanelPreviewRaf) return;
     brushPanelPreviewRaf = requestAnimationFrame(() => { brushPanelPreviewRaf = 0; try { drawBrushPanelPreviewNow(); } catch (e) {} });
   }
+  let inlineChromeRaf = 0, inlineChromeTimer = 0;
   function updateBrushPanelChrome(opts) {
     const lib = $('brushLib'); if (!lib) return;
     const previewOnly = !!(opts && opts.previewOnly);
@@ -3189,7 +3213,19 @@
     if (tools) tools.style.removeProperty('display');
     const editToolBtn = $('brushEditBtn');
     if (editToolBtn) editToolBtn.textContent = brushUI.selectMode ? 'Hecho' : 'Editar';
-    if (!previewOnly) { renderBrushInlineSettings(); try { updateBrushBulkBar(); } catch (e) {} }
+    if (!previewOnly) {
+      // Los ajustes inline (muchos controles + curvas) se construyen después de
+      // pintar el panel para que abrirlo sea inmediato.
+      if (inlineChromeRaf) { try { cancelAnimationFrame(inlineChromeRaf); } catch (e) {} }
+      inlineChromeRaf = requestAnimationFrame(() => {
+        inlineChromeRaf = 0;
+        inlineChromeTimer = setTimeout(() => {
+          inlineChromeTimer = 0;
+          try { renderBrushInlineSettings(); } catch (e) {}
+          try { updateBrushBulkBar(); } catch (e) {}
+        }, 0);
+      });
+    }
   }
 
   function populateBrushCats() {
@@ -3219,7 +3255,7 @@
     const opts = K.currentBrushOptions();
     if (field === 'size') opts.size = K.clampBrushSize ? K.clampBrushSize(opts, opts.size + delta) : clamp(opts.size + delta, 0.3, 220);
     else opts.opacity = clamp(opts.opacity + delta / 100, 0.01, 1);
-    K.syncToolSliders(); syncBrushBar(); K.renderOverlay(); persistBrushStateSoon();
+    K.syncToolSliders(); syncBrushBar(); persistBrushStateSoon();
   }
 
   function injectBrushLibrary() {
@@ -3330,7 +3366,7 @@
         if (roRaf) return;
         roRaf = requestAnimationFrame(() => {
           roRaf = 0;
-          try { if (previewCardEl.getBoundingClientRect().width > 8) updateBrushPanelChrome(); } catch (e) {}
+          try { if (previewCardEl.getBoundingClientRect().width > 8) updateBrushPanelChrome({ previewOnly: true }); } catch (e) {}
         });
       };
       const ro = new ResizeObserver(refreshPreviewChrome);
@@ -3490,7 +3526,7 @@
     $('brushLib').addEventListener('click', (e) => {
       const b = e.target.closest('[data-bar]'); if (b) changeBrushBar(b.dataset.bar, +b.dataset.delta);
     });
-    $('brushBarSize').addEventListener('input', (e) => { if (K.state.tool === 'brush' || K.state.tool === 'eraser') { const o = K.currentBrushOptions(); o.size = K.clampBrushSize ? K.clampBrushSize(o, +e.target.value) : +e.target.value; K.syncToolSliders(); syncBrushBar(); K.renderOverlay(); } });
+    $('brushBarSize').addEventListener('input', (e) => { if (K.state.tool === 'brush' || K.state.tool === 'eraser') { const o = K.currentBrushOptions(); o.size = K.clampBrushSize ? K.clampBrushSize(o, +e.target.value) : +e.target.value; K.syncToolSliders(); syncBrushBar(); } });
     $('brushBarOpacity').addEventListener('input', (e) => { if (K.state.tool === 'brush' || K.state.tool === 'eraser') { K.currentBrushOptions().opacity = +e.target.value / 100; K.syncToolSliders(); syncBrushBar(); } });
     ['optSize', 'optOpacity', 'qSize', 'qOpacity'].forEach((id) => $(id)?.addEventListener('input', () => syncBrushBar()));
     // Mientras se dibuja solo se refrescan los números (no se reconstruye nada)
@@ -3838,7 +3874,7 @@
     try { K.syncToolSliders(); } catch (e) {}
     try { syncBrushBar({ light: true }); } catch (e) {}
     persistBrushStateSoon();
-    updateBrushPanelChrome({ previewOnly: true });
+    scheduleBrushPanelPreview();
   }
 
   function createCustomBrushFromCurrent() {

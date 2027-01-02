@@ -138,6 +138,7 @@
   let activePointerId = null;
   let stroke = null;
   let wasmStroke = null;
+  let wasmBufCache = null;
   let fastStroke = null, fastOverlay = null, fastOverlayCtx = null, fastOverlayRaf = 0;
   let lasso = null;
   let hoverPoint = null;
@@ -563,7 +564,7 @@
   const VIEW_MIN_ZOOM = 0.2;
   const VIEW_MAX_PIXEL = 64; // px CSS que ocupa un píxel del documento al máximo
   function nativeEngineActive() { try { return !!(window.KreaNativeEngine && KreaNativeEngine.isActive && KreaNativeEngine.isActive()); } catch (e) { return false; } }
-  function stageScale() { const w = el.stage ? (el.stage.offsetWidth || el.view.getBoundingClientRect().width) : 0; return w && state.doc ? w / state.doc.width : 1; }
+  function stageScale() { const w = cachedStageCssW || (el.stage ? (el.stage.offsetWidth || el.view.getBoundingClientRect().width) : 0); return w && state.doc ? w / state.doc.width : 1; }
   // Zoom máximo dinámico: al llegar al tope cada píxel del documento mide VIEW_MAX_PIXEL px CSS.
   function viewMaxZoom() {
     const sc = stageScale() || 1;
@@ -572,7 +573,8 @@
   // Centro base (sin transformar) del área de lienzo; cacheado para no forzar
   // getBoundingClientRect/getComputedStyle en cada pointermove/wheel (jank en Android).
   let viewGeomCache = null, viewGeomAt = 0, viewGeomDirty = true;
-  function invalidateViewGeometry() { viewGeomDirty = true; viewGeomCache = null; }
+  let pointGeomCache = null, pointGeomKey = '';
+  function invalidateViewGeometry() { viewGeomDirty = true; viewGeomCache = null; pointGeomCache = null; pointGeomKey = ''; }
   function getViewGeom() {
     const now = performance.now();
     if (!viewGeomDirty && viewGeomCache && now - viewGeomAt < 400) return viewGeomCache;
@@ -879,7 +881,11 @@
     setTimeout(fitCanvas, 240);
     // Al abrir el panel de capas, actualizar sus miniaturas (se omiten mientras está cerrado)
     if (tab === 'layers') { setTimeout(() => { try { updateLayerThumbnails(); } catch (e) {} }, 40); }
-    try { document.dispatchEvent(new CustomEvent('krea:panelopen', { detail: { tab } })); } catch (e) {}
+    // El panel ya está visible: el contenido pesado (lista de pinceles, etc.) se
+    // rellena después del primer pintado para que la apertura responda al instante.
+    const firePanelOpen = () => { try { document.dispatchEvent(new CustomEvent('krea:panelopen', { detail: { tab } })); } catch (e) {} };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(firePanelOpen, 0));
+    else firePanelOpen();
   }
 
   // Ventana de Color estática: mientras esté abierta no se cierra sola al dibujar,
@@ -1754,17 +1760,21 @@
     const paintOpts = { includeBackground: true, live: true };
     if (adaptiveRect) paintOpts.dirtyRect = adaptiveRect;
     paintDocument(viewCtx, doc.width, doc.height, paintOpts);
-    // Motor adaptativo: durante un trazo solo se suben las teselas/zona tocada;
-    // al acabar el trazo se usa el rectángulo final (evita reconstruir todo el lienzo).
-    try {
-      if (window.KreaAdaptive && typeof window.KreaAdaptive.notifyDocumentChanged === 'function') {
-        if (!stroke) window.KreaAdaptive.notifyDocumentChanged(adaptiveRect);
-        else if (adaptiveRect) window.KreaAdaptive.notifyDocumentChanged(adaptiveRect);
-      }
-    } catch (e) {}
+    const liveDrawing = !!(stroke || wasmStroke || fastStroke);
+    // Motor adaptativo (solo fuera de Android, donde la vista usa CSS/Canvas GPU).
+    // Durante un trazo solo se suben las teselas/zona tocada.
+    if (!window.KreaAndroid) {
+      try {
+        if (window.KreaAdaptive && typeof window.KreaAdaptive.notifyDocumentChanged === 'function') {
+          if (!liveDrawing) window.KreaAdaptive.notifyDocumentChanged(adaptiveRect);
+          else if (adaptiveRect) window.KreaAdaptive.notifyDocumentChanged(adaptiveRect);
+        }
+      } catch (e) {}
+    }
     // Durante un trazo el overlay no cambia (no hace falta limpiarlo/redibujarlo cada frame)
-    if (!stroke) renderOverlay();
-    document.dispatchEvent(new CustomEvent('krea:render'));
+    if (!liveDrawing) renderOverlay();
+    // No despachar eventos de UI (sincronizaciones DOM) en cada frame mientras se dibuja
+    if (!liveDrawing) document.dispatchEvent(new CustomEvent('krea:render'));
   }
   // Render diferido a un frame: agrupa varios pointermove rápidos en un solo repintado.
   function scheduleRenderComposite() {
@@ -1871,12 +1881,12 @@
     });
   }
 
-  function pushPixelHistory(layer, beforeFull, x, y, w, h, beforeRegion) {
+  function pushPixelHistory(layer, beforeFull, x, y, w, h, beforeRegion, afterRegion) {
     x = Math.max(0, Math.floor(x)); y = Math.max(0, Math.floor(y));
     w = Math.min(state.doc.width - x, Math.ceil(w)); h = Math.min(state.doc.height - y, Math.ceil(h));
     if (w <= 0 || h <= 0) return;
     const before = beforeRegion || beforeFull.getContext('2d').getImageData(x, y, w, h);
-    const after = layer.ctx.getImageData(x, y, w, h);
+    const after = afterRegion || layer.ctx.getImageData(x, y, w, h);
     pushHistory({
       bytes: Math.max(0, w * h * 8),
       undo: () => { layer.ctx.putImageData(before, x, y); afterHistoryChange(layer.id); },
@@ -1945,7 +1955,7 @@
     // ejecuta en tiempo libre para que no provoque tirones al navegar por la interfaz.
     const effective = isAndroidApp ? Math.max(delay, 2200) : delay;
     const run = () => {
-      if (!state.doc || !state.dirty || stroke || fastStroke) return;
+      if (!state.doc || !state.dirty || stroke || fastStroke || wasmStroke) return;
       if (window.KreaDrive && KreaDrive.isOpen && KreaDrive.isOpen()) { scheduleAutosave(1500); return; }
       if (isAndroidApp) {
         let uiBusy = false;
@@ -1988,7 +1998,7 @@
     if (!state.doc) return;
     // Los documentos temporales (p. ej. lienzo de prueba de patrón) nunca se guardan en la galería
     if (state.doc._transient) { markClean(); return; }
-    if (stroke) { if (silent) scheduleAutosave(); return; }
+    if (stroke || wasmStroke) { if (silent) scheduleAutosave(); return; }
     const previous = saveChain;
     saveChain = (async () => {
       await previous.catch(() => {});
@@ -2314,7 +2324,6 @@
     opts.size = clampBrushSize(opts, opts.size + delta);
     clearActivePreset();
     syncToolSliders();
-    renderOverlay();
   }
 
   function updateBrushOutputs() {
@@ -2548,19 +2557,27 @@
   }
   function pointFromEvent(e) {
     const doc = state.doc;
-    const rect = el.stage.getBoundingClientRect();
-    const lw = el.stage.offsetWidth || rect.width || doc.width;
-    const lh = el.stage.offsetHeight || rect.height || doc.height;
-    // Centro real del lienzo (el centro del rectángulo transformado no cambia al rotar)
-    const cx = (rect.left + rect.right) / 2, cy = (rect.top + rect.bottom) / 2;
-    const dx = e.clientX - cx, dy = e.clientY - cy;
-    const rot = (viewRot * Math.PI) / 180, cos = Math.cos(rot), sin = Math.sin(rot);
-    // Inversa de translate → rotate → scale (origen en el centro)
-    const rx = dx * cos + dy * sin, ry = -dx * sin + dy * cos;
+    // Geometría cacheada: evita getBoundingClientRect/offsetWidth (layout forzado)
+    // en cada pointermove, que es la causa principal de tirones al dibujar.
+    const key = doc.id + '|' + doc.width + 'x' + doc.height + '|' + viewZoom + '|' + viewPanX + '|' + viewPanY + '|' + viewRot + '|' + cachedStageCssW + 'x' + cachedStageCssH + '|' + window.innerWidth + 'x' + window.innerHeight;
+    if (!pointGeomCache || pointGeomKey !== key) {
+      const rect = el.stage.getBoundingClientRect();
+      const lw = el.stage.offsetWidth || rect.width || doc.width;
+      const lh = el.stage.offsetHeight || rect.height || doc.height;
+      const rot = (viewRot * Math.PI) / 180;
+      pointGeomCache = {
+        cx: (rect.left + rect.right) / 2, cy: (rect.top + rect.bottom) / 2,
+        lw, lh, cos: Math.cos(rot), sin: Math.sin(rot), zoom: viewZoom || 1
+      };
+      pointGeomKey = key;
+    }
+    const g = pointGeomCache;
+    const dx = e.clientX - g.cx, dy = e.clientY - g.cy;
+    const rx = dx * g.cos + dy * g.sin, ry = -dx * g.sin + dy * g.cos;
     const off = state.touchOffset || { x: 0, y: 0 };
-    const lx = rx / (viewZoom || 1) + lw / 2 + (off.x || 0) / (viewZoom || 1);
-    const ly = ry / (viewZoom || 1) + lh / 2 + (off.y || 0) / (viewZoom || 1);
-    const x = (lx / lw) * doc.width, y = (ly / lh) * doc.height;
+    const lx = rx / g.zoom + g.lw / 2 + (off.x || 0) / g.zoom;
+    const ly = ry / g.zoom + g.lh / 2 + (off.y || 0) / g.zoom;
+    const x = (lx / g.lw) * doc.width, y = (ly / g.lh) * doc.height;
     const tilt = eventTilt(e);
     const free = !!state.freeCanvasOn && (state.tool === 'brush' || state.tool === 'eraser');
     let px = free ? x : clamp(x, 0, doc.width), py = free ? y : clamp(y, 0, doc.height);
@@ -3021,7 +3038,7 @@
     if (state.ruler && state.ruler.mode && state.ruler.mode !== 'none') return false;
     const layer = activeLayer && activeLayer();
     if (!layer || (layer.type && layer.type !== 'raster') || layer.visible === false || layer.locked || layer.alphaLock || layer.clipped || layer.folder) return false;
-    if (state.doc.width * state.doc.height > 1200000) return false;
+    if (state.doc.width * state.doc.height > 9000000) return false;
     const o = state.brush || {};
     if (o.texture && o.texture !== 'none') return false;
     if (o.patternData) return false;
@@ -3041,7 +3058,18 @@
       } else pendingAdaptiveRect = r;
     } catch (err) {}
   }
-  function wasmRememberBefore(s, x0, y0, x1, y1) {
+  function wasmMergeDirty(s, x0, y0, x1, y1) {
+    if (!s.dirty) s.dirty = { minX: x0, minY: y0, maxX: x1, maxY: y1 };
+    else {
+      if (x0 < s.dirty.minX) s.dirty.minX = x0;
+      if (y0 < s.dirty.minY) s.dirty.minY = y0;
+      if (x1 > s.dirty.maxX) s.dirty.maxX = x1;
+      if (y1 > s.dirty.maxY) s.dirty.maxY = y1;
+    }
+  }
+  // Guarda los tiles previos al trazo copiándolos de la memoria WASM (CPU, sin
+  // readback GPU de la capa). Solo se copia cada tile 64×64 una vez por trazo.
+  function wasmRememberBeforeBuf(s, x0, y0, x1, y1) {
     try {
       const W = state.doc.width, H = state.doc.height;
       const ax = Math.max(0, Math.floor(x0)), ay = Math.max(0, Math.floor(y0));
@@ -3056,14 +3084,73 @@
           if (tw <= 0 || th <= 0) continue;
           const key = tx + ',' + ty;
           if (s.beforeTiles.has(key)) continue;
-          try { s.beforeTiles.set(key, { tx, ty, tw, th, data: s.layer.ctx.getImageData(tx, ty, tw, th) }); } catch (err) {}
+          const img = window.KreaWasm.copyRectToImageData(s.buf, tx, ty, tw, th);
+          if (img) s.beforeTiles.set(key, { tx, ty, tw, th, data: img });
         }
       }
     } catch (err) {}
   }
+  function wasmStrokeSchedule(s) {
+    if (s.raf) return;
+    s.raf = requestAnimationFrame(() => {
+      s.raf = 0;
+      if (wasmStroke !== s) return;
+      flushWasmStrokeFrame(s, true);
+    });
+  }
+  // Procesa por frame todos los puntos pendientes: sella en Rust, copia los tiles
+  // previos desde WASM, sube a la capa solo la unión sucia y repinta esa zona.
+  function flushWasmStrokeFrame(s, render) {
+    if (!s) return;
+    const q = s.queue;
+    if (q && q.length) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const pad = s.radius + 3;
+      let px = s.lastX, py = s.lastY;
+      for (let i = 0; i < q.length; i++) {
+        const pt = q[i];
+        const x0 = Math.min(px, pt.x) - pad, y0 = Math.min(py, pt.y) - pad;
+        const x1 = Math.max(px, pt.x) + pad, y1 = Math.max(py, pt.y) + pad;
+        if (x0 < minX) minX = x0; if (y0 < minY) minY = y0;
+        if (x1 > maxX) maxX = x1; if (y1 > maxY) maxY = y1;
+        px = pt.x; py = pt.y;
+      }
+      wasmRememberBeforeBuf(s, minX, minY, maxX, maxY);
+      for (let i = 0; i < q.length; i++) {
+        const pt = q[i];
+        window.KreaWasm.stampSegment(s.buf, s.lastX, s.lastY, pt.x, pt.y, s.radius, s.color, s.alpha, s.hardness, s.spacing, s.lastP, pt.p);
+        s.lastX = pt.x; s.lastY = pt.y; s.lastP = pt.p;
+      }
+      s.queue.length = 0;
+      wasmMergeDirty(s, minX, minY, maxX, maxY);
+    }
+    if (s.dirty) {
+      const d = s.dirty; s.dirty = null;
+      const W = state.doc.width, H = state.doc.height;
+      const x = Math.max(0, Math.floor(d.minX)), y = Math.max(0, Math.floor(d.minY));
+      const bx = Math.min(W, Math.ceil(d.maxX)), by = Math.min(H, Math.ceil(d.maxY));
+      if (bx > x && by > y) {
+        window.KreaWasm.blitRect(s.buf, x, y, bx - x, by - y);
+        wasmDirtyBox(x, y, bx, by);
+      }
+    }
+    if (render) renderComposite();
+  }
   function startWasmStroke(e) {
     const layer = activeLayer(), doc = state.doc, o = state.brush || {};
-    const buf = window.KreaWasm.createBufferFromCanvas(layer.canvas);
+    // Reutiliza el búfer WASM de la misma capa si nada la modificó desde el último
+    // trazo (evita getImageData de todo el lienzo y el tirón al empezar a dibujar).
+    let buf = null;
+    const cc = wasmBufCache;
+    if (cc && cc.docId === doc.id && cc.layer === layer && cc.rev === state.rev &&
+        cc.buf && cc.buf.ptr && cc.buf.canvas === layer.canvas &&
+        cc.buf.width === doc.width && cc.buf.height === doc.height) {
+      buf = cc.buf;
+    } else {
+      if (cc && cc.buf) { try { window.KreaWasm.free(cc.buf); } catch (err) {} }
+      wasmBufCache = null;
+      buf = window.KreaWasm.createBufferFromCanvas(layer.canvas);
+    }
     if (!buf) { startStroke(e); return; }
     const pt = pointFromEvent(e);
     const rgb = hexToRgb(state.color || '#000000');
@@ -3073,32 +3160,42 @@
     const spacing = Math.max(0.25, (+o.size || 10) * clamp((o.spacing == null ? 10 : +o.spacing) / 100, 0.01, 1) / 2);
     const p = eventPressure(e, o);
     const color = window.KreaWasm.rgba(rgb[0], rgb[1], rgb[2], 255);
-    wasmStroke = { id: e.pointerId, layer, buf, beforeTiles: new Map(), bbox: { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }, lastX: pt.x, lastY: pt.y, lastP: p, radius, color, alpha, hardness, spacing, opts: o };
+    const s = {
+      id: e.pointerId, layer, buf, beforeTiles: new Map(),
+      bbox: { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
+      lastX: pt.x, lastY: pt.y, lastP: p, radius, color, alpha, hardness, spacing, opts: o,
+      queue: [], dirty: null, raf: 0
+    };
+    wasmStroke = s;
     activePointerId = e.pointerId;
     el.overlay.style.pointerEvents = 'none';
-    window.KreaWasm.stampSegment(buf, pt.x, pt.y, pt.x, pt.y, radius, color, alpha, hardness, spacing, p, p);
     const pad = radius + 3;
-    wasmRememberBefore(wasmStroke, pt.x - pad, pt.y - pad, pt.x + pad, pt.y + pad);
-    window.KreaWasm.blitRect(buf, Math.floor(pt.x - pad), Math.floor(pt.y - pad), Math.ceil(pad * 2), Math.ceil(pad * 2));
-    wasmDirtyBox(pt.x - pad, pt.y - pad, pt.x + pad, pt.y + pad);
-    hapticTick(8); scheduleRenderComposite(); markDirty();
+    wasmRememberBeforeBuf(s, pt.x - pad, pt.y - pad, pt.x + pad, pt.y + pad);
+    window.KreaWasm.stampSegment(buf, pt.x, pt.y, pt.x, pt.y, radius, color, alpha, hardness, spacing, p, p);
+    wasmMergeDirty(s, pt.x - pad, pt.y - pad, pt.x + pad, pt.y + pad);
+    hapticTick(8);
+    wasmStrokeSchedule(s);
+    markDirty();
   }
-  function moveWasmStroke(e) {
+  function queueWasmStrokeEvent(e) {
     const s = wasmStroke; if (!s) return;
-    const pt = pointFromEvent(e); const p = eventPressure(e, s.opts);
-    if (Math.hypot(pt.x - s.lastX, pt.y - s.lastY) < 0.35) return;
-    window.KreaWasm.stampSegment(s.buf, s.lastX, s.lastY, pt.x, pt.y, s.radius, s.color, s.alpha, s.hardness, s.spacing, s.lastP, p);
-    const pad = s.radius + 3;
-    const minX = Math.floor(Math.min(s.lastX, pt.x) - pad), minY = Math.floor(Math.min(s.lastY, pt.y) - pad);
-    const maxX = Math.ceil(Math.max(s.lastX, pt.x) + pad), maxY = Math.ceil(Math.max(s.lastY, pt.y) + pad);
-    wasmRememberBefore(s, minX, minY, maxX, maxY);
-    window.KreaWasm.blitRect(s.buf, minX, minY, maxX - minX, maxY - minY);
-    wasmDirtyBox(minX, minY, maxX, maxY);
-    s.lastX = pt.x; s.lastY = pt.y; s.lastP = p;
-    scheduleRenderComposite();
+    const rawCo = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+    const list = (rawCo && rawCo.length) ? rawCo : [e];
+    for (let i = 0; i < list.length; i++) {
+      const ev = list[i];
+      const pt = pointFromEvent(ev);
+      const p = eventPressure(ev, s.opts);
+      const lx = s.queue.length ? s.queue[s.queue.length - 1].x : s.lastX;
+      const ly = s.queue.length ? s.queue[s.queue.length - 1].y : s.lastY;
+      if (Math.hypot(pt.x - lx, pt.y - ly) < 0.35) continue;
+      s.queue.push({ x: pt.x, y: pt.y, p });
+    }
+    if (s.queue.length) wasmStrokeSchedule(s);
   }
   function finishWasmStroke(commit) {
     const s = wasmStroke; if (!s) return;
+    if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
+    flushWasmStrokeFrame(s, false);
     wasmStroke = null; activePointerId = null;
     try { el.view.releasePointerCapture(s.id); } catch (err) {}
     if (commit) {
@@ -3108,7 +3205,9 @@
           const rx = Math.max(0, Math.floor(b.minX)), ry = Math.max(0, Math.floor(b.minY));
           const rw = Math.min(state.doc.width, Math.ceil(b.maxX)) - rx, rh = Math.min(state.doc.height, Math.ceil(b.maxY)) - ry;
           if (rw > 0 && rh > 0) {
-            let region = s.layer.ctx.getImageData(rx, ry, rw, rh);
+            const afterImg = window.KreaWasm.copyRectToImageData(s.buf, rx, ry, rw, rh);
+            const beforeData = new Uint8ClampedArray(rw * rh * 4);
+            if (afterImg) beforeData.set(afterImg.data);
             s.beforeTiles.forEach((t) => {
               const sx0 = Math.max(t.tx, rx), sy0 = Math.max(t.ty, ry);
               const sx1 = Math.min(t.tx + t.tw, rx + rw), sy1 = Math.min(t.ty + t.th, ry + rh);
@@ -3116,24 +3215,32 @@
                 const srcOff = ((y - t.ty) * t.tw + (sx0 - t.tx)) * 4;
                 const dstOff = ((y - ry) * rw + (sx0 - rx)) * 4;
                 const len = (sx1 - sx0) * 4;
-                region.data.set(t.data.data.subarray(srcOff, srcOff + len), dstOff);
+                beforeData.set(t.data.data.subarray(srcOff, srcOff + len), dstOff);
               }
             });
-            pushPixelHistory(s.layer, null, rx, ry, rw, rh, region);
+            const beforeImg = new ImageData(beforeData, rw, rh);
+            pushPixelHistory(s.layer, null, rx, ry, rw, rh, beforeImg, afterImg);
           }
         }
       } catch (err) { try { pushPixelHistory(s.layer, copyCanvas(s.layer.canvas), 0, 0, state.doc.width, state.doc.height); } catch (e2) {} }
       markDirty();
+      // Conserva el búfer ya sincronizado con la capa para el siguiente trazo.
+      wasmBufCache = { buf: s.buf, docId: state.doc.id, layer: s.layer, rev: state.rev, w: state.doc.width, h: state.doc.height };
     } else {
       try {
         s.beforeTiles.forEach((t) => { s.layer.ctx.putImageData(t.data, t.tx, t.ty); });
       } catch (err) {}
+      if (wasmBufCache && wasmBufCache.buf === s.buf) wasmBufCache = null;
+      try { window.KreaWasm.free(s.buf); } catch (err) {}
+      const b = s.bbox;
+      if (isFinite(b.minX) && isFinite(b.maxX) && b.maxX > b.minX && b.maxY > b.minY) {
+        pendingAdaptiveRect = rectFromBBox(b, 4);
+      }
     }
-    try { window.KreaWasm.free(s.buf); } catch (err) {}
     if (el.overlay) el.overlay.style.pointerEvents = '';
-    pendingAdaptiveRect = null;
     try { updateLayerThumbsDebounced(true); } catch (err) {}
     renderComposite();
+    try { document.dispatchEvent(new CustomEvent('krea:render')); } catch (err) {}
   }
 
   function startStroke(e, fastOpts) {
@@ -4467,6 +4574,8 @@
     fakeCursorEl = document.createElement('div');
     fakeCursorEl.id = 'kreaFakeCursor';
     fakeCursorEl.innerHTML = '<span class="kfc-ring"></span><span class="kfc-dot"></span>';
+    fakeCursorEl._ring = fakeCursorEl.querySelector('.kfc-ring');
+    fakeCursorEl._px = 0; fakeCursorEl._cross = false; fakeCursorEl._vis = false;
     document.body.appendChild(fakeCursorEl);
     return fakeCursorEl;
   }
@@ -4479,10 +4588,14 @@
     const opts = state.tool === 'eraser' ? (state.eraser || {}) : (state.brush || {});
     const sc = (stageScale() || 1) * (viewZoom || 1);
     const px = Math.max(8, Math.min(320, Math.max(1, (+opts.size || 10) * sc)));
-    const ring = elc.querySelector('.kfc-ring');
-    if (ring) { ring.style.width = px + 'px'; ring.style.height = px + 'px'; }
-    elc.classList.toggle('show-cross', type === 'pen' || (type === 'mouse' && !!pressed));
-    elc.classList.add('visible');
+    if (elc._px !== px && elc._ring) {
+      elc._px = px;
+      elc._ring.style.width = px + 'px';
+      elc._ring.style.height = px + 'px';
+    }
+    const cross = type === 'pen' || (type === 'mouse' && !!pressed);
+    if (elc._cross !== cross) { elc._cross = cross; elc.classList.toggle('show-cross', cross); }
+    if (!elc._vis) { elc._vis = true; elc.classList.add('visible'); }
     fakeCursorPending = { x: e.clientX, y: e.clientY };
     if (!fakeCursorRaf) {
       fakeCursorRaf = requestAnimationFrame(() => {
@@ -4492,7 +4605,11 @@
       });
     }
   }
-  function fakeCursorHide() { try { if (fakeCursorEl) fakeCursorEl.classList.remove('visible'); } catch (err) {} }
+  function fakeCursorHide() {
+    try {
+      if (fakeCursorEl && fakeCursorEl._vis) { fakeCursorEl._vis = false; fakeCursorEl.classList.remove('visible'); }
+    } catch (err) {}
+  }
   function beginPointerAction(e) {
     fakeCursorUpdate(e, true);
     if (!state.doc) return;
@@ -4725,7 +4842,7 @@
       applyGestureView();
       return;
     }
-    if (wasmStroke && e.pointerId === wasmStroke.id) { e.preventDefault(); moveWasmStroke(e); return; }
+    if (wasmStroke && e.pointerId === wasmStroke.id) { e.preventDefault(); queueWasmStrokeEvent(e); return; }
     if (window.Krea3D && Krea3D.onMove && Krea3D.onMove(e)) return;
     if (window.KreaTransform && KreaTransform.onMove && KreaTransform.onMove(e)) return;
     if (window.KreaSpecial && KreaSpecial.onMove && KreaSpecial.onMove(e)) return;
@@ -4784,8 +4901,6 @@
     } else if (shapeDraft && shapeDraft.multi) {
       shapeDraft.current = pt;
       renderOverlay();
-    } else if (!stroke && !rectSelect && !shapeDraft && (state.tool === 'brush' || state.tool === 'eraser')) {
-      renderOverlay();
     }
   }
 
@@ -4837,7 +4952,7 @@
     if (window.KreaTransform && KreaTransform.onUp && KreaTransform.onUp(e)) return;
     if (window.KreaSpecial && KreaSpecial.onUp && KreaSpecial.onUp(e)) return;
     if (activePointerId === null || e.pointerId !== activePointerId) return;
-    if (wasmStroke && e.pointerId === wasmStroke.id) { e.preventDefault(); finishWasmStroke(true); return; }
+    if (wasmStroke && e.pointerId === wasmStroke.id) { e.preventDefault(); queueWasmStrokeEvent(e); finishWasmStroke(true); return; }
     if (fastStroke) {
       try { el.view.releasePointerCapture(e.pointerId); } catch (err) {}
       finishFastStroke(e);
@@ -6633,7 +6748,7 @@
     el.view.addEventListener('pointermove', onPointerMove);
     el.view.addEventListener('pointerup', onPointerUp);
     el.view.addEventListener('pointercancel', onPointerCancel);
-    el.view.addEventListener('pointerleave', (e) => { if (!stroke) { hoverPoint = null; renderOverlay(); } fakeCursorHide(); });
+    el.view.addEventListener('pointerleave', () => { hoverPoint = null; fakeCursorHide(); });
     el.view.addEventListener('contextmenu', (e) => e.preventDefault());
     // Evitar que el navegador haga zoom de la interfaz al pellizcar sobre el editor
     document.addEventListener('gesturestart', (e) => { if (!el.editorScreen.classList.contains('hidden')) e.preventDefault(); }, { passive: false });
@@ -6844,7 +6959,7 @@
       el.palette.appendChild(b);
     });
 
-    el.optSize.addEventListener('input', () => { const o = currentBrushOptions(); o.size = clampBrushSize(o, +el.optSize.value); clearActivePreset(); updateBrushOutputs(); renderOverlay(); });
+    el.optSize.addEventListener('input', () => { const o = currentBrushOptions(); o.size = clampBrushSize(o, +el.optSize.value); clearActivePreset(); updateBrushOutputs(); });
     el.optOpacity.addEventListener('input', () => { currentBrushOptions().opacity = +el.optOpacity.value / 100; clearActivePreset(); updateBrushOutputs(); });
     el.optHardness.addEventListener('input', () => { currentBrushOptions().hardness = +el.optHardness.value / 100; clearActivePreset(); updateBrushOutputs(); });
     el.optStabilizer.addEventListener('input', () => { currentBrushOptions().stabilizer = +el.optStabilizer.value; clearActivePreset(); updateBrushOutputs(); });
@@ -6855,7 +6970,7 @@
     let quickSliderRaf = 0;
     const flushQuickSlider = () => {
       quickSliderRaf = 0;
-      try { syncToolSliders(); renderOverlay(); } catch (e) {}
+      try { syncToolSliders(); } catch (e) {}
     };
     const scheduleQuickSlider = () => { if (!quickSliderRaf) quickSliderRaf = requestAnimationFrame(flushQuickSlider); };
     if (el.qSize) el.qSize.addEventListener('input', () => {

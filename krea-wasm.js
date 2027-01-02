@@ -56,16 +56,36 @@
     try {
       x = Math.max(0, x | 0); y = Math.max(0, y | 0);
       w = Math.min(buf.width - x, Math.max(1, w | 0)); h = Math.min(buf.height - y, Math.max(1, h | 0));
-      const src = new Uint8Array(wasm.memory.buffer, buf.ptr, buf.len);
-      const out = new Uint8ClampedArray(w * h * 4);
-      for (let row = 0; row < h; row++) {
-        const si = ((y + row) * buf.width + x) * 4;
-        out.set(src.subarray(si, si + w * 4), row * w * 4);
-      }
+      if (x >= buf.width || y >= buf.height || w <= 0 || h <= 0) return false;
+      // Zero-copy: ImageData comparte la vista sobre la memoria WASM; solo se sube
+      // a la capa el rectángulo sucio (dirty rect), sin copiar ni asignar búferes.
+      const view = new Uint8ClampedArray(wasm.memory.buffer, buf.ptr, buf.len);
+      const img = new ImageData(view, buf.width, buf.height);
       const ctx = buf.canvas.getContext('2d');
-      ctx.putImageData(new ImageData(out, w, h), x, y);
+      ctx.putImageData(img, 0, 0, x, y, w, h);
       return true;
     } catch (e) { return false; }
+  };
+  api.copyRectToImageData = function (buf, x, y, w, h) {
+    if (!wasm || !buf || !buf.ptr) return null;
+    try {
+      x = Math.max(0, x | 0); y = Math.max(0, y | 0);
+      w = Math.min(buf.width - x, Math.max(0, w | 0)); h = Math.min(buf.height - y, Math.max(0, h | 0));
+      if (w <= 0 || h <= 0) return null;
+      const src = new Uint8ClampedArray(wasm.memory.buffer, buf.ptr, buf.len);
+      const out = new Uint8ClampedArray(w * h * 4);
+      const rowBytes = buf.width * 4, copyBytes = w * 4;
+      if (x === 0 && w === buf.width) {
+        const si = y * rowBytes;
+        out.set(src.subarray(si, si + h * rowBytes));
+      } else {
+        for (let row = 0; row < h; row++) {
+          const si = ((y + row) * buf.width + x) * 4;
+          out.set(src.subarray(si, si + copyBytes), row * copyBytes);
+        }
+      }
+      return new ImageData(out, w, h);
+    } catch (e) { return null; }
   };
   api.blitAll = function (buf) { return buf ? api.blitRect(buf, 0, 0, buf.width, buf.height) : false; };
   api.free = function (buf) { try { if (wasm && buf && buf.ptr) wasm.k_free(buf.ptr, buf.len); } catch (e) {} buf.ptr = 0; };
