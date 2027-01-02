@@ -3053,11 +3053,30 @@
       } else pendingAdaptiveRect = r;
     } catch (err) {}
   }
+  function wasmRememberBefore(s, x0, y0, x1, y1) {
+    try {
+      const W = state.doc.width, H = state.doc.height;
+      const ax = Math.max(0, Math.floor(x0)), ay = Math.max(0, Math.floor(y0));
+      const bx = Math.min(W, Math.ceil(x1)), by = Math.min(H, Math.ceil(y1));
+      if (bx <= ax || by <= ay) return;
+      s.bbox.minX = Math.min(s.bbox.minX, ax); s.bbox.minY = Math.min(s.bbox.minY, ay);
+      s.bbox.maxX = Math.max(s.bbox.maxX, bx); s.bbox.maxY = Math.max(s.bbox.maxY, by);
+      const T = 64;
+      for (let ty = Math.floor(ay / T) * T; ty < by; ty += T) {
+        for (let tx = Math.floor(ax / T) * T; tx < bx; tx += T) {
+          const tw = Math.min(T, W - tx), th = Math.min(T, H - ty);
+          if (tw <= 0 || th <= 0) continue;
+          const key = tx + ',' + ty;
+          if (s.beforeTiles.has(key)) continue;
+          try { s.beforeTiles.set(key, { tx, ty, tw, th, data: s.layer.ctx.getImageData(tx, ty, tw, th) }); } catch (err) {}
+        }
+      }
+    } catch (err) {}
+  }
   function startWasmStroke(e) {
     const layer = activeLayer(), doc = state.doc, o = state.brush || {};
     const buf = window.KreaWasm.createBufferFromCanvas(layer.canvas);
     if (!buf) { startStroke(e); return; }
-    const before = copyCanvas(layer.canvas);
     const pt = pointFromEvent(e);
     const rgb = hexToRgb(state.color || '#000000');
     const radius = Math.max(0.5, (+o.size || 10) / 2);
@@ -3066,11 +3085,12 @@
     const spacing = Math.max(0.25, (+o.size || 10) * clamp((o.spacing == null ? 10 : +o.spacing) / 100, 0.01, 1) / 2);
     const p = eventPressure(e, o);
     const color = window.KreaWasm.rgba(rgb[0], rgb[1], rgb[2], 255);
-    wasmStroke = { id: e.pointerId, layer, buf, before, lastX: pt.x, lastY: pt.y, lastP: p, radius, color, alpha, hardness, spacing, opts: o };
+    wasmStroke = { id: e.pointerId, layer, buf, beforeTiles: new Map(), bbox: { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }, lastX: pt.x, lastY: pt.y, lastP: p, radius, color, alpha, hardness, spacing, opts: o };
     activePointerId = e.pointerId;
     el.overlay.style.pointerEvents = 'none';
     window.KreaWasm.stampSegment(buf, pt.x, pt.y, pt.x, pt.y, radius, color, alpha, hardness, spacing, p, p);
     const pad = radius + 3;
+    wasmRememberBefore(wasmStroke, pt.x - pad, pt.y - pad, pt.x + pad, pt.y + pad);
     window.KreaWasm.blitRect(buf, Math.floor(pt.x - pad), Math.floor(pt.y - pad), Math.ceil(pad * 2), Math.ceil(pad * 2));
     wasmDirtyBox(pt.x - pad, pt.y - pad, pt.x + pad, pt.y + pad);
     hapticTick(8); scheduleRenderComposite(); markDirty();
@@ -3083,6 +3103,7 @@
     const pad = s.radius + 3;
     const minX = Math.floor(Math.min(s.lastX, pt.x) - pad), minY = Math.floor(Math.min(s.lastY, pt.y) - pad);
     const maxX = Math.ceil(Math.max(s.lastX, pt.x) + pad), maxY = Math.ceil(Math.max(s.lastY, pt.y) + pad);
+    wasmRememberBefore(s, minX, minY, maxX, maxY);
     window.KreaWasm.blitRect(s.buf, minX, minY, maxX - minX, maxY - minY);
     wasmDirtyBox(minX, minY, maxX, maxY);
     s.lastX = pt.x; s.lastY = pt.y; s.lastP = p;
@@ -3092,8 +3113,34 @@
     const s = wasmStroke; if (!s) return;
     wasmStroke = null; activePointerId = null;
     try { el.view.releasePointerCapture(s.id); } catch (err) {}
-    if (commit) { try { pushPixelHistory(s.layer, s.before, 0, 0, state.doc.width, state.doc.height); } catch (err) {} markDirty(); }
-    else { try { s.layer.ctx.drawImage(s.before, 0, 0); } catch (err) {} }
+    if (commit) {
+      try {
+        const b = s.bbox;
+        if (isFinite(b.minX) && isFinite(b.maxX) && b.maxX > b.minX && b.maxY > b.minY) {
+          const rx = Math.max(0, Math.floor(b.minX)), ry = Math.max(0, Math.floor(b.minY));
+          const rw = Math.min(state.doc.width, Math.ceil(b.maxX)) - rx, rh = Math.min(state.doc.height, Math.ceil(b.maxY)) - ry;
+          if (rw > 0 && rh > 0) {
+            let region = s.layer.ctx.getImageData(rx, ry, rw, rh);
+            s.beforeTiles.forEach((t) => {
+              const sx0 = Math.max(t.tx, rx), sy0 = Math.max(t.ty, ry);
+              const sx1 = Math.min(t.tx + t.tw, rx + rw), sy1 = Math.min(t.ty + t.th, ry + rh);
+              for (let y = sy0; y < sy1; y++) {
+                const srcOff = ((y - t.ty) * t.tw + (sx0 - t.tx)) * 4;
+                const dstOff = ((y - ry) * rw + (sx0 - rx)) * 4;
+                const len = (sx1 - sx0) * 4;
+                region.data.set(t.data.data.subarray(srcOff, srcOff + len), dstOff);
+              }
+            });
+            pushPixelHistory(s.layer, null, rx, ry, rw, rh, region);
+          }
+        }
+      } catch (err) { try { pushPixelHistory(s.layer, copyCanvas(s.layer.canvas), 0, 0, state.doc.width, state.doc.height); } catch (e2) {} }
+      markDirty();
+    } else {
+      try {
+        s.beforeTiles.forEach((t) => { s.layer.ctx.putImageData(t.data, t.tx, t.ty); });
+      } catch (err) {}
+    }
     try { window.KreaWasm.free(s.buf); } catch (err) {}
     if (el.overlay) el.overlay.style.pointerEvents = '';
     pendingAdaptiveRect = null;
