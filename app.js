@@ -137,6 +137,7 @@
   let viewCtx, overlayCtx;
   let activePointerId = null;
   let stroke = null;
+  let wasmStroke = null;
   let fastStroke = null, fastOverlay = null, fastOverlayCtx = null, fastOverlayRaf = 0;
   let lasso = null;
   let hoverPoint = null;
@@ -3012,6 +3013,78 @@
     clearFastOverlay();
   }
 
+
+  // ---------------------------------------------------------------------------
+  // Motor Rust/WASM (zero-copy) para trazos simples en Android; JS es respaldo.
+  // ---------------------------------------------------------------------------
+  function wasmParityOk() {
+    try {
+      if (!window.KreaWasm || !window.KreaWasm.exports) return false;
+      if (localStorage.getItem('krea:wasmStroke') === '0') return false;
+      if (window.__kreaWasmParity == null) window.__kreaWasmParity = window.KreaWasm.parityCheck();
+      return !!(window.__kreaWasmParity && window.__kreaWasmParity.ok);
+    } catch (e) { return false; }
+  }
+  function canWasmStroke(e) {
+    if (!document.documentElement.classList.contains('platform-android-app')) return false;
+    if (!wasmParityOk() || !state.doc) return false;
+    if (state.tool !== 'brush') return false;
+    if (state.selection || state.smartShape || state.freeCanvasOn) return false;
+    if (state.ruler && state.ruler.mode && state.ruler.mode !== 'none') return false;
+    const layer = activeLayer && activeLayer();
+    if (!layer || (layer.type && layer.type !== 'raster') || layer.visible === false || layer.locked || layer.alphaLock || layer.clipped || layer.folder) return false;
+    if (state.doc.width * state.doc.height > 1200000) return false;
+    const o = state.brush || {};
+    if (o.texture && o.texture !== 'none') return false;
+    if (o.patternData) return false;
+    if (o.brushType && o.brushType !== 'mono') return false;
+    if (o.blurShape && o.blurShape !== 'off') return false;
+    return true;
+  }
+  function startWasmStroke(e) {
+    const layer = activeLayer(), doc = state.doc, o = state.brush || {};
+    const buf = window.KreaWasm.createBufferFromCanvas(layer.canvas);
+    if (!buf) { startStroke(e); return; }
+    const before = copyCanvas(layer.canvas);
+    const pt = pointFromEvent(e);
+    const rgb = hexToRgb(state.color || '#000000');
+    const radius = Math.max(0.5, (+o.size || 10) / 2);
+    const alpha = clamp(o.opacity == null ? 1 : +o.opacity, 0.01, 1);
+    const hardness = clamp(o.hardness == null ? 0.85 : +o.hardness, 0, 1);
+    const spacing = Math.max(0.25, (+o.size || 10) * clamp((o.spacing == null ? 10 : +o.spacing) / 100, 0.01, 1) / 2);
+    const p = eventPressure(e, o);
+    const color = window.KreaWasm.rgba(rgb[0], rgb[1], rgb[2], 255);
+    wasmStroke = { id: e.pointerId, layer, buf, before, lastX: pt.x, lastY: pt.y, lastP: p, radius, color, alpha, hardness, spacing, opts: o };
+    activePointerId = e.pointerId;
+    el.overlay.style.pointerEvents = 'none';
+    window.KreaWasm.stampSegment(buf, pt.x, pt.y, pt.x, pt.y, radius, color, alpha, hardness, spacing, p, p);
+    const pad = radius + 3;
+    window.KreaWasm.blitRect(buf, Math.floor(pt.x - pad), Math.floor(pt.y - pad), Math.ceil(pad * 2), Math.ceil(pad * 2));
+    hapticTick(8); renderComposite(); markDirty();
+  }
+  function moveWasmStroke(e) {
+    const s = wasmStroke; if (!s) return;
+    const pt = pointFromEvent(e); const p = eventPressure(e, s.opts);
+    window.KreaWasm.stampSegment(s.buf, s.lastX, s.lastY, pt.x, pt.y, s.radius, s.color, s.alpha, s.hardness, s.spacing, s.lastP, p);
+    const pad = s.radius + 3;
+    const minX = Math.floor(Math.min(s.lastX, pt.x) - pad), minY = Math.floor(Math.min(s.lastY, pt.y) - pad);
+    const maxX = Math.ceil(Math.max(s.lastX, pt.x) + pad), maxY = Math.ceil(Math.max(s.lastY, pt.y) + pad);
+    window.KreaWasm.blitRect(s.buf, minX, minY, maxX - minX, maxY - minY);
+    s.lastX = pt.x; s.lastY = pt.y; s.lastP = p;
+    renderComposite();
+  }
+  function finishWasmStroke(commit) {
+    const s = wasmStroke; if (!s) return;
+    wasmStroke = null; activePointerId = null;
+    try { el.view.releasePointerCapture(s.id); } catch (err) {}
+    if (commit) { try { pushPixelHistory(s.layer, s.before, 0, 0, state.doc.width, state.doc.height); } catch (err) {} markDirty(); }
+    else { try { s.layer.ctx.drawImage(s.before, 0, 0); } catch (err) {} }
+    try { window.KreaWasm.free(s.buf); } catch (err) {}
+    if (el.overlay) el.overlay.style.pointerEvents = '';
+    try { updateLayerThumbsDebounced(true); } catch (err) {}
+    renderComposite();
+  }
+
   function startStroke(e, fastOpts) {
     const lazyBefore = !!(fastOpts && fastOpts.lazyBefore);
     const layer = activeLayer();
@@ -4397,6 +4470,7 @@
       e.preventDefault();
       try { el.view.setPointerCapture(e.pointerId); } catch (err) {}
       if (canFastStroke(e)) startFastStroke(e);
+      else if (canWasmStroke(e)) startWasmStroke(e);
       else startStroke(e);
     } else if (tool === 'bucket') {
       e.preventDefault();
@@ -4566,6 +4640,7 @@
       applyGestureView();
       return;
     }
+    if (wasmStroke && e.pointerId === wasmStroke.id) { e.preventDefault(); moveWasmStroke(e); return; }
     if (window.Krea3D && Krea3D.onMove && Krea3D.onMove(e)) return;
     if (window.KreaTransform && KreaTransform.onMove && KreaTransform.onMove(e)) return;
     if (window.KreaSpecial && KreaSpecial.onMove && KreaSpecial.onMove(e)) return;
@@ -4676,6 +4751,7 @@
     if (window.KreaTransform && KreaTransform.onUp && KreaTransform.onUp(e)) return;
     if (window.KreaSpecial && KreaSpecial.onUp && KreaSpecial.onUp(e)) return;
     if (activePointerId === null || e.pointerId !== activePointerId) return;
+    if (wasmStroke && e.pointerId === wasmStroke.id) { e.preventDefault(); finishWasmStroke(true); return; }
     if (fastStroke) {
       try { el.view.releasePointerCapture(e.pointerId); } catch (err) {}
       finishFastStroke(e);
@@ -4731,6 +4807,7 @@
       touchPoints.delete(e.pointerId);
       if (touchGesture && touchPoints.size === 0) { touchGesture = null; finishGestureView(); lastTouchGestureAt = performance.now(); }
     }
+    if (wasmStroke && e.pointerId === wasmStroke.id) { finishWasmStroke(false); return; }
     if (fastStroke) cancelFastStroke();
     if (activePointerId !== null && e.pointerId === activePointerId) {
       activePointerId = null;
