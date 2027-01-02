@@ -4,33 +4,33 @@
    ===================================================================== */
 @media (max-width: 759px) {
   /* --- BrushCatalogDrawer: hoja compacta de un carril, lista densa y preview pequeño --- */
-  .sidebar:has(#panelSettings.active) {
+  .sidebar.panel-settings-active {
     left: 50% !important; right: auto !important; width: calc(100vw - 8px) !important;
     bottom: calc(var(--bottombar-h) + 4px) !important;
     height: 62dvh !important; max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 12px) !important;
     border-radius: 10px 10px 0 0 !important;
     transform: translate(-50%, calc(100% + 90px));
   }
-  .sidebar:has(#panelSettings.active).open { transform: translate(-50%, 0) !important; }
-  .sidebar:has(#panelSettings.active) .brush-window { padding: 8px 10px 0 !important; }
-  .sidebar:has(#panelSettings.active) .brush-window .panel-head { margin: 0 2px 4px !important; }
-  .sidebar:has(#panelSettings.active) .brush-window .panel-head h2 { font-size: 17px; }
-  .sidebar:has(#panelSettings.active) #brushLib { gap: 4px; }
-  .sidebar:has(#panelSettings.active) .brush-preview-card { height: 64px !important; border-radius: 6px !important; }
-  .sidebar:has(#panelSettings.active) .brush-preview-name { font-size: 14px; left: 8px; bottom: 2px; }
-  .sidebar:has(#panelSettings.active) .brush-lib-top { height: 32px; }
-  .sidebar:has(#panelSettings.active) .brush-lib-top .brush-tabs { height: 32px; }
-  .sidebar:has(#panelSettings.active) .brush-tabs .sheet-tab { height: 30px; font-size: 12px; }
-  .sidebar:has(#panelSettings.active) .brush-search,
-  .sidebar:has(#panelSettings.active) .brush-search-trigger { width: 32px; height: 32px; }
-  .sidebar:has(#panelSettings.active) .brush-tools-row { height: 26px; padding: 0 2px !important; }
-  .sidebar:has(#panelSettings.active) .brush-row { min-height: 46px; padding: 1px 6px 1px 6px; }
-  .sidebar:has(#panelSettings.active) .brush-row-prev { height: 25px; }
-  .sidebar:has(#panelSettings.active) .brush-row-main .bp-name { font-size: 12px; }
-  .sidebar:has(#panelSettings.active) .brush-lib-bar { margin: 2px -10px 0 !important; padding: 6px 12px 9px !important; border-radius: 0 !important; }
-  .sidebar:has(#panelSettings.active) .brush-bar-field > span { font-size: 13px; }
-  .sidebar:has(#panelSettings.active) .brush-bar-field > output { font-size: 12px; }
-  .sidebar:has(#panelSettings.active) .brush-bar-field button { width: 25px; height: 25px; font-size: 16px; }
+  .sidebar.panel-settings-active.open { transform: translate(-50%, 0) !important; }
+  .sidebar.panel-settings-active .brush-window { padding: 8px 10px 0 !important; }
+  .sidebar.panel-settings-active .brush-window .panel-head { margin: 0 2px 4px !important; }
+  .sidebar.panel-settings-active .brush-window .panel-head h2 { font-size: 17px; }
+  .sidebar.panel-settings-active #brushLib { gap: 4px; }
+  .sidebar.panel-settings-active .brush-preview-card { height: 64px !important; border-radius: 6px !important; }
+  .sidebar.panel-settings-active .brush-preview-name { font-size: 14px; left: 8px; bottom: 2px; }
+  .sidebar.panel-settings-active .brush-lib-top { height: 32px; }
+  .sidebar.panel-settings-active .brush-lib-top .brush-tabs { height: 32px; }
+  .sidebar.panel-settings-active .brush-tabs .sheet-tab { height: 30px; font-size: 12px; }
+  .sidebar.panel-settings-active .brush-search,
+  .sidebar.panel-settings-active .brush-search-trigger { width: 32px; height: 32px; }
+  .sidebar.panel-settings-active .brush-tools-row { height: 26px; padding: 0 2px !important; }
+  .sidebar.panel-settings-active .brush-row { min-height: 46px; padding: 1px 6px 1px 6px; }
+  .sidebar.panel-settings-active .brush-row-prev { height: 25px; }
+  .sidebar.panel-settings-active .brush-row-main .bp-name { font-size: 12px; }
+  .sidebar.panel-settings-active .brush-lib-bar { margin: 2px -10px 0 !important; padding: 6px 12px 9px !important; border-radius: 0 !important; }
+  .sidebar.panel-settings-active .brush-bar-field > span { font-size: 13px; }
+  .sidebar.panel-settings-active .brush-bar-field > output { font-size: 12px; }
+  .sidebar.panel-settings-active .brush-bar-field button { width: 25px; height: 25px; font-size: 16px; }
 
   /* --- ClipSlidersDrawer: rail lateral derecho plegable exclusivo del Modo clip --- */
   .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip {
@@ -259,31 +259,31 @@
 
 /* --- Etapa 53: panel Pincel Android más alto (al menos 4 pinceles visibles) y ajustes por categorías --- */
 @media (max-width: 759px) {
-  .sidebar:has(#panelSettings.active) {
+  .sidebar.panel-settings-active {
     height: 70dvh !important;
     max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8px) !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-preview-card { height: 52px !important; }
-  .sidebar:has(#panelSettings.active) .brush-main { min-height: 196px; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-history-placeholder { min-height: 10px; height: 10px; opacity: .4; margin-bottom: 2px !important; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-section-title { min-height: 20px; padding: 3px 10px; font-size: 11.5px; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-row { min-height: 46px; margin-bottom: 2px !important; }
+  .sidebar.panel-settings-active .brush-preview-card { height: 52px !important; }
+  .sidebar.panel-settings-active .brush-main { min-height: 196px; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-history-placeholder { min-height: 10px; height: 10px; opacity: .4; margin-bottom: 2px !important; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-section-title { min-height: 20px; padding: 3px 10px; font-size: 11.5px; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-row { min-height: 46px; margin-bottom: 2px !important; }
   .brush-col .brush-inline-panel { max-height: 25dvh; }
 }
 
 /* --- Ajustes del pincel visibles en móvil (Estabilizador y controles accesibles) --- */
 @media (max-width: 759px) {
-  .sidebar:has(#panelSettings.active) {
+  .sidebar.panel-settings-active {
     height: 84dvh !important;
     max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8px) !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-preview-card { height: 44px !important; }
-  .sidebar:has(#panelSettings.active) .brush-main { min-height: 88px; }
-  .sidebar:has(#panelSettings.active) .brush-col .brush-inline-panel {
+  .sidebar.panel-settings-active .brush-preview-card { height: 44px !important; }
+  .sidebar.panel-settings-active .brush-main { min-height: 88px; }
+  .sidebar.panel-settings-active .brush-col .brush-inline-panel {
     flex: 0 0 auto; height: 190px; min-height: 0; max-height: 34dvh;
   }
-  .sidebar:has(#panelSettings.active) .brush-col .brush-inline-panel.collapsed { height: 34px; }
-  .sidebar:has(#panelSettings.active) .brush-col .brush-inline-panel .bip-body { overflow-y: auto; }
+  .sidebar.panel-settings-active .brush-col .brush-inline-panel.collapsed { height: 34px; }
+  .sidebar.panel-settings-active .brush-col .brush-inline-panel .bip-body { overflow-y: auto; }
 }
 
 /* Referencia redimensionada en móvil: el ancho lo fija el usuario */
@@ -292,9 +292,9 @@
 /* --- Ventanas flotantes proporcionadas (estilo ibisPaint): dejan ver barras y lienzo --- */
 @media (max-width: 759px) {
   .sidebar, .sidebar.open,
-  .sidebar:has(#panelSettings.active), .sidebar:has(#panelSettings.active).open,
+  .sidebar.panel-settings-active, .sidebar.panel-settings-active.open,
   .sidebar:not(.docked):has(#panelLayers.active), .sidebar:not(.docked):has(#panelLayers.active).open,
-  .sidebar:has(#panelColor.active), .sidebar:has(#panelColor.active).open {
+  .sidebar.panel-color-active, .sidebar.panel-color-active.open {
     left: 8px !important; right: 8px !important; width: auto !important; max-width: none !important;
     top: auto !important; bottom: calc(var(--bottombar-h) + 64px) !important;
     height: 64dvh !important; max-height: 64dvh !important; min-height: 0 !important;
@@ -302,11 +302,11 @@
     transform: translateY(calc(100% + 120px));
   }
   .sidebar.open,
-  .sidebar:has(#panelSettings.active).open,
+  .sidebar.panel-settings-active.open,
   .sidebar:not(.docked):has(#panelLayers.active).open,
-  .sidebar:has(#panelColor.active).open { transform: translateY(0) !important; }
+  .sidebar.panel-color-active.open { transform: translateY(0) !important; }
   /* Selector de color en Android: unos 3-4 mm más abajo (24 px), mismo tamaño */
-  .sidebar:has(#panelColor.active), .sidebar:has(#panelColor.active).open {
+  .sidebar.panel-color-active, .sidebar.panel-color-active.open {
     bottom: calc(var(--bottombar-h) + 40px) !important;
   }
   .sidebar .brush-lib-bar { margin: 2px -10px 0 !important; padding: 6px 12px 8px !important; }

@@ -5,7 +5,7 @@
    ===================================================================== */
 @media (min-width: 1200px) {
   /* --- BrushCatalogDrawer: catálogo ancho y denso --- */
-  .sidebar:has(#panelSettings.active) {
+  .sidebar.panel-settings-active {
     left: 50% !important; right: auto !important;
     top: clamp(calc(var(--topbar-h) + 12px), 10dvh, 105px) !important; bottom: auto !important;
     width: min(1080px, calc(100vw - 96px)) !important;
@@ -13,19 +13,19 @@
     max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 30px) !important;
     border-radius: 10px !important;
   }
-  .sidebar:has(#panelSettings.active).open { transform: translate(-50%, 0); }
-  .sidebar:has(#panelSettings.active) #brushLib { gap: 8px 14px !important; }
-  .sidebar:has(#panelSettings.active) .brush-col-left { flex: 1.08 1 0; }
-  .sidebar:has(#panelSettings.active) .brush-col-right { flex: .92 1 0; }
-  .sidebar:has(#panelSettings.active) .brush-preview-card { min-height: 230px; }
-  .sidebar:has(#panelSettings.active) .brush-row { min-height: 48px; padding: 1px 8px 1px 8px; }
-  .sidebar:has(#panelSettings.active) .brush-row-prev { height: 28px; }
-  .sidebar:has(#panelSettings.active) .brush-row-main {
+  .sidebar.panel-settings-active.open { transform: translate(-50%, 0); }
+  .sidebar.panel-settings-active #brushLib { gap: 8px 14px !important; }
+  .sidebar.panel-settings-active .brush-col-left { flex: 1.08 1 0; }
+  .sidebar.panel-settings-active .brush-col-right { flex: .92 1 0; }
+  .sidebar.panel-settings-active .brush-preview-card { min-height: 230px; }
+  .sidebar.panel-settings-active .brush-row { min-height: 48px; padding: 1px 8px 1px 8px; }
+  .sidebar.panel-settings-active .brush-row-prev { height: 28px; }
+  .sidebar.panel-settings-active .brush-row-main {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "prev size" "name size" "meta size";
   }
-  .sidebar:has(#panelSettings.active) .bp-meta { display: block; grid-area: meta; padding-left: 2px; font-size: 9.5px; line-height: 1.1; color: #6a7078; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sidebar:has(#panelSettings.active) .brush-section-title { padding: 5px 10px 4px; font-size: 12.5px; }
+  .sidebar.panel-settings-active .bp-meta { display: block; grid-area: meta; padding-left: 2px; font-size: 9.5px; line-height: 1.1; color: #6a7078; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar.panel-settings-active .brush-section-title { padding: 5px 10px 4px; font-size: 12.5px; }
 
   /* --- ClipSlidersDrawer: rail lateral derecho acoplable con flecha toggle --- */
   .workspace.anim-mode:has(.anim-bar.clip-mode) .quick-strip {

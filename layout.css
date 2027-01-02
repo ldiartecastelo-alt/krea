@@ -90,8 +90,8 @@ html.theme-light .quick-slider-row .qs-value { color: #1d2126; }
 }
 .quick-slider-row input[type="range"]::-moz-range-thumb { width: 19px; height: 19px; border-radius: 50%; background: #f7f7f7; border: 2px solid rgba(0,0,0,.14); }
 /* Ocultar la tira rápida cuando hay un panel o el selector de herramientas abierto */
-.workspace:has(#sidebarPanel.open) .quick-strip,
-.workspace:has(.tool-palette.open) .quick-strip { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(16px); }
+.workspace.sidebar-open .quick-strip,
+.workspace.tool-palette-open .quick-strip { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(16px); }
 
 /* ---------- Barra inferior: 7 controles, plana y translúcida ---------- */
 .bottombar {
@@ -127,7 +127,7 @@ html.theme-light .bottombar { background: #3c3f45; }
 #bottomZenBtn { display: none !important; }
 #toolPaletteBtn { display: none; width: 30px; height: 34px; border-radius: 8px; background: rgba(255,255,255,.06); }
 #toolPaletteBtn svg { width: 20px; height: 20px; }
-.workspace:has(#sidebarPanel.open .sheet-tab[data-panel-tab="settings"].active) #toolPaletteBtn { display: inline-flex; }
+.workspace.sidebar-open.panel-settings-active #toolPaletteBtn { display: inline-flex; }
 #railBrushBtn { position: relative; }
 
 /* ---------- Selector de herramientas: panel oscuro 2 columnas abajo-izquierda ---------- */
@@ -5964,7 +5964,7 @@ dialog#filtersDialog.filter-sheet { max-height: 52dvh !important; overflow: hidd
 #brushLib > .brush-more-menu .back-item span { flex: 1 1 auto; }
 
 @media (min-width: 760px) and (min-height: 600px) {
-  .sidebar:has(#panelSettings.active) {
+  .sidebar.panel-settings-active {
     left: 50% !important; right: auto !important;
     top: clamp(calc(var(--topbar-h) + 10px), 11dvh, 115px) !important; bottom: auto !important;
     width: min(960px, calc(100vw - 60px)) !important;
@@ -5973,54 +5973,54 @@ dialog#filtersDialog.filter-sheet { max-height: 52dvh !important; overflow: hidd
     min-height: 0 !important; border-radius: 18px !important;
     transform: translate(-50%, calc(100% + 90px));
   }
-  .sidebar:has(#panelSettings.active).open { transform: translate(-50%, 0); }
-  .sidebar:has(#panelSettings.active) .brush-window { padding: 8px 14px 0 !important; }
-  .sidebar:has(#panelSettings.active) .brush-window .panel-head { margin: 0 2px 6px !important; padding-right: 44px; }
-  .sidebar:has(#panelSettings.active) .brush-window .panel-head h2 { font-size: 18px; }
-  .sidebar:has(#panelSettings.active) #brushLib {
+  .sidebar.panel-settings-active.open { transform: translate(-50%, 0); }
+  .sidebar.panel-settings-active .brush-window { padding: 8px 14px 0 !important; }
+  .sidebar.panel-settings-active .brush-window .panel-head { margin: 0 2px 6px !important; padding-right: 44px; }
+  .sidebar.panel-settings-active .brush-window .panel-head h2 { font-size: 18px; }
+  .sidebar.panel-settings-active #brushLib {
     flex: 1 1 auto; min-height: 0; display: flex !important; flex-direction: row !important; align-items: stretch !important; gap: 12px !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; gap: 8px; }
-  .sidebar:has(#panelSettings.active) .brush-col-left { flex: 1.06 1 0; }
-  .sidebar:has(#panelSettings.active) .brush-col-right { flex: .94 1 0; }
-  .sidebar:has(#panelSettings.active) .brush-preview-card {
+  .sidebar.panel-settings-active .brush-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; gap: 8px; }
+  .sidebar.panel-settings-active .brush-col-left { flex: 1.06 1 0; }
+  .sidebar.panel-settings-active .brush-col-right { flex: .94 1 0; }
+  .sidebar.panel-settings-active .brush-preview-card {
     flex: 1 1 auto; height: auto !important; min-height: 180px; border-radius: 14px; order: 0;
   }
-  .sidebar:has(#panelSettings.active) #brushPanelPreview { width: 100%; height: 100%; }
-  .sidebar:has(#panelSettings.active) .brush-lib-top { height: 38px; padding-right: 44px; }
-  .sidebar:has(#panelSettings.active) .brush-lib-top .brush-tabs { height: 38px; }
-  .sidebar:has(#panelSettings.active) .brush-tabs .sheet-tab { height: 36px; font-size: 14px; }
-  .sidebar:has(#panelSettings.active) .brush-search { width: 38px; height: 38px; }
-  .sidebar:has(#panelSettings.active) .brush-search-trigger { width: 38px; height: 38px; }
-  .sidebar:has(#panelSettings.active) .brush-tools-row { height: 34px; }
-  .sidebar:has(#panelSettings.active) .brush-main { flex: 1 1 auto; min-height: 0; border-radius: 12px; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-main {
+  .sidebar.panel-settings-active #brushPanelPreview { width: 100%; height: 100%; }
+  .sidebar.panel-settings-active .brush-lib-top { height: 38px; padding-right: 44px; }
+  .sidebar.panel-settings-active .brush-lib-top .brush-tabs { height: 38px; }
+  .sidebar.panel-settings-active .brush-tabs .sheet-tab { height: 36px; font-size: 14px; }
+  .sidebar.panel-settings-active .brush-search { width: 38px; height: 38px; }
+  .sidebar.panel-settings-active .brush-search-trigger { width: 38px; height: 38px; }
+  .sidebar.panel-settings-active .brush-tools-row { height: 34px; }
+  .sidebar.panel-settings-active .brush-main { flex: 1 1 auto; min-height: 0; border-radius: 12px; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-main {
     display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr);
     background: #f4f2ed !important; border: 1px solid #e0ded8 !important; border-radius: 12px !important; overflow: hidden !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-lib-list { background: #f4f2ed !important; color: #1c2229 !important; padding: 6px 8px 8px; border-radius: 0; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-section-title { color: #3f444b !important; background: rgba(20, 23, 28, .06) !important; border-radius: 6px; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-section-empty { color: #5f646b !important; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-empty.light { color: #5f646b !important; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-row { background: #fbfaf7 !important; border-bottom: 1px solid #e2e0da !important; border-radius: 0; margin-bottom: 0 !important; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-row.active { background: #dbeafe !important; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-row-main .bp-name { color: #1c2229; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-lib-bar {
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-lib-list { background: #f4f2ed !important; color: #1c2229 !important; padding: 6px 8px 8px; border-radius: 0; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-section-title { color: #3f444b !important; background: rgba(20, 23, 28, .06) !important; border-radius: 6px; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-section-empty { color: #5f646b !important; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-empty.light { color: #5f646b !important; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-row { background: #fbfaf7 !important; border-bottom: 1px solid #e2e0da !important; border-radius: 0; margin-bottom: 0 !important; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-row.active { background: #dbeafe !important; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-row-main .bp-name { color: #1c2229; }
+  .sidebar.panel-settings-active .brush-col-right .brush-lib-bar {
     flex: 0 0 auto; order: 2; margin: 0 !important; padding: 8px 12px 10px !important;
     border-radius: 12px !important; background: #3f4247 !important; display: flex; flex-direction: column; gap: 6px;
   }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field { grid-template-columns: 46px minmax(0, 1fr) 26px; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field > span { grid-area: lab; font-size: 12px; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field > output { grid-area: val; font-size: 12px; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field button { width: 25px; height: 25px; font-size: 15px; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field input[type="range"] { grid-area: range; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field button:nth-of-type(1) { grid-area: minus; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field button:nth-of-type(2) { grid-area: plus; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field {
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field { grid-template-columns: 46px minmax(0, 1fr) 26px; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field > span { grid-area: lab; font-size: 12px; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field > output { grid-area: val; font-size: 12px; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field button { width: 25px; height: 25px; font-size: 15px; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field input[type="range"] { grid-area: range; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field button:nth-of-type(1) { grid-area: minus; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field button:nth-of-type(2) { grid-area: plus; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field {
     grid-template-areas: "lab lab val" "minus range plus";
     gap: 2px 7px;
   }
-  .sidebar:has(#panelSettings.active) #brushLib > .brush-more-menu { top: 40px !important; right: 12px !important; }
+  .sidebar.panel-settings-active #brushLib > .brush-more-menu { top: 40px !important; right: 12px !important; }
 }
 
 /* ---------- 4) Editor de pincel: acciones JSON y pestaña Patrón simplificada ---------- */
@@ -6383,7 +6383,7 @@ dialog, .dialog { border-radius: 12px !important; box-shadow: 0 6px 20px rgba(0,
 #brushDeleteBtn { order: 2 !important; margin-left: 0 !important; }
 #brushEditBtn { order: 3 !important; margin-left: auto !important; }
 .brush-tools-row { justify-content: flex-start !important; }
-.sidebar:has(#panelSettings.active) #brushLib { border-radius: 0 !important; }
+.sidebar.panel-settings-active #brushLib { border-radius: 0 !important; }
 .brush-lib-bar { border-radius: 0 0 10px 10px !important; background: #3f4247 !important; background-image: none !important; }
 
 /* Editor de patrón: sin tarjetas SaaS; secciones planas con separadores de 1px */
@@ -6910,11 +6910,11 @@ body:not(.pattern-mode) .back-menu .bm-pattern-only { display: none !important; 
 
 /* --- Panel de pincel: vista previa compacta (sin estirar el recuadro) --- */
 @media (min-width: 760px) {
-  .sidebar:has(#panelSettings.active) .brush-preview-card {
+  .sidebar.panel-settings-active .brush-preview-card {
     flex: 0 0 auto !important; height: clamp(150px, 20dvh, 205px) !important;
     min-height: 0 !important; max-height: 205px !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-col-right { justify-content: flex-start !important; }
+  .sidebar.panel-settings-active .brush-col-right { justify-content: flex-start !important; }
 }
 
 @media (max-width: 759px) {
@@ -6968,7 +6968,7 @@ body.pattern-mode #backMenu #bmAnimation { display: none !important; }
   border-right: 2px solid rgba(255, 255, 255, .78); border-bottom: 2px solid rgba(255, 255, 255, .78); border-radius: 0 0 3px 0;
 }
 @media (min-width: 760px) and (min-height: 600px) {
-  .sidebar:has(#panelColor.active) #colorResizeHandle { display: block; }
+  .sidebar.panel-color-active #colorResizeHandle { display: block; }
   .sidebar.color-window-resized { min-width: 300px; min-height: 380px; max-height: none !important; }
   .sidebar.color-window-resized #colorWheel { width: min(100%, 460px); }
   .sidebar.color-window-resized #panelColor .color-scroll { padding-bottom: 14px; }
@@ -7212,8 +7212,8 @@ dialog.welcome-dialog, dialog.welcome-dialog.wl-panel-tablet, dialog.welcome-dia
   border-left: 2px solid rgba(255, 255, 255, .78); border-bottom: 2px solid rgba(255, 255, 255, .78); border-radius: 0 0 0 3px;
 }
 @media (min-width: 760px) and (min-height: 600px) {
-  .sidebar:has(#panelColor.active) #colorResizeHandle,
-  .sidebar:has(#panelColor.active) #colorResizeHandleLeft { display: block; }
+  .sidebar.panel-color-active #colorResizeHandle,
+  .sidebar.panel-color-active #colorResizeHandleLeft { display: block; }
   .sidebar.color-window-resized { min-width: 380px; min-height: 380px; }
   .sidebar.color-window-square { aspect-ratio: 1 / 1; }
   .sidebar.color-window-resized #colorWheel { width: min(100%, 460px); }
@@ -7652,7 +7652,7 @@ dialog.welcome-dialog, dialog.welcome-dialog.wl-panel-tablet, dialog.welcome-dia
 .brush-inline-panel .bip-actions .btn { height: 26px; min-height: 26px; padding: 0 10px; font-size: 11px; border-radius: 6px; }
 .brush-inline-panel .bip-actions .btn.primary { background: #3b82f6 !important; color: #fff !important; }
 @media (min-width: 760px) and (min-height: 600px) {
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-inline-panel { order: 3; flex: 0 1 auto; max-height: 46%; border-radius: 12px !important; }
+  .sidebar.panel-settings-active .brush-col-right .brush-inline-panel { order: 3; flex: 0 1 auto; max-height: 46%; border-radius: 12px !important; }
 }
 
 /* =====================================================================
@@ -7803,13 +7803,13 @@ html.platform-android-app body {
 .perm-row .btn:disabled { opacity: .55; }
 .perm-row .perm-ico svg { width: 18px; height: 18px; }
 @media (max-width: 759px) {
-  .sidebar:has(#panelSettings.active) { height: 70dvh !important; max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8px) !important; }
-  .sidebar:has(#panelSettings.active) .brush-preview-card { height: 52px !important; }
-  .sidebar:has(#panelSettings.active) .brush-main { min-height: 196px; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-history-placeholder { min-height: 10px; height: 10px; opacity: .4; margin-bottom: 2px !important; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-section-title { min-height: 20px; padding: 3px 10px; font-size: 11.5px; }
-  .sidebar:has(#panelSettings.active) .brush-lib.is-custom .brush-row { min-height: 46px; margin-bottom: 2px !important; }
-  .sidebar:has(#panelSettings.active) .brush-col .brush-inline-panel { max-height: 25dvh; }
+  .sidebar.panel-settings-active { height: 70dvh !important; max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 8px) !important; }
+  .sidebar.panel-settings-active .brush-preview-card { height: 52px !important; }
+  .sidebar.panel-settings-active .brush-main { min-height: 196px; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-history-placeholder { min-height: 10px; height: 10px; opacity: .4; margin-bottom: 2px !important; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-section-title { min-height: 20px; padding: 3px 10px; font-size: 11.5px; }
+  .sidebar.panel-settings-active .brush-lib.is-custom .brush-row { min-height: 46px; margin-bottom: 2px !important; }
+  .sidebar.panel-settings-active .brush-col .brush-inline-panel { max-height: 25dvh; }
 }
 /* Posibles bloqueos de funciones de lápiz/tableta sin tableta conectada */
 .pen-locked { opacity: .55; }
@@ -8402,7 +8402,7 @@ dialog.text-sheet { bottom: calc(var(--bottombar-h) + 8px) !important; height: 4
 .vb-ico svg { width: 16px; height: 16px; }
 .vb-ico.vb-text { width: auto; padding: 0 8px; border-radius: 999px; font-size: 11px; }
 .vb-ico.vb-ok { background: #1e88e5; }
-.workspace:has(#sidebarPanel.open) .vector-bar, .workspace.transform-mode .vector-bar { display: none !important; }
+.workspace.sidebar-open .vector-bar, .workspace.transform-mode .vector-bar { display: none !important; }
 
 /* Editor de pincel: valores completos a la derecha sin recortes */
 #brushEditorDialog .be-row { grid-template-columns: 32px minmax(0, 1fr) 54px !important; }
@@ -8691,7 +8691,7 @@ html.platform-android-app #viewCanvas { display: block; }
   /* El panel Color siempre es cuadrado (el tamaño lo fija JS con width=height) */
   .sidebar.color-window-square { aspect-ratio: 1 / 1 !important; max-height: none !important; }
   /* Asas de redimensionado cuadrado: 4 esquinas + 4 lados (N, S, E, O) */
-  .sidebar:has(#panelColor.active) .color-resize-handle { display: block !important; }
+  .sidebar.panel-color-active .color-resize-handle { display: block !important; }
 }
 .color-resize-handle {
   display: none; position: absolute; z-index: 18; width: 30px; height: 30px;
@@ -9374,8 +9374,8 @@ html:not([data-krea-platform]) body .workspace:not(.anim-mode) .quick-strip .qui
 }
 
 /* La tira de sliders sigue ocultándose cuando hay un panel o selector abierto */
-.workspace:has(#sidebarPanel.open) .quick-strip,
-.workspace:has(.tool-palette.open) .quick-strip {
+.workspace.sidebar-open .quick-strip,
+.workspace.tool-palette-open .quick-strip {
   opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transform: translateY(16px) !important;
 }
 
@@ -9553,7 +9553,7 @@ html:not([data-krea-platform]) body .workspace:not(.anim-mode) .quick-strip .qui
    ETAPA 84 · Menú de personalización del pincel estilo ibisPaint real
    (pestañas con icono, deslizadores − valor +, pie fijo Grosor/Opacidad)
    ===================================================================== */
-.sidebar:has(#panelSettings.active) .brush-col-right .brush-inline-panel,
+.sidebar.panel-settings-active .brush-col-right .brush-inline-panel,
 .brush-col-right .brush-inline-panel {
   order: 2 !important; background: #3f4348 !important; color: #f2f4f7;
   border-radius: 14px !important; overflow: hidden; display: flex; flex-direction: column;
@@ -9636,20 +9636,20 @@ html:not([data-krea-platform]) body .workspace:not(.anim-mode) .quick-strip .qui
 .brush-inline-panel > .bip-actions .btn { height: 27px; min-height: 27px; padding: 0 10px; font-size: 11.5px; border-radius: 7px; }
 .brush-inline-panel .bip-actions .btn.primary { background: #3b82f6 !important; color: #fff !important; }
 @media (min-width: 760px) and (min-height: 600px) {
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-preview-card {
+  .sidebar.panel-settings-active .brush-col-right .brush-preview-card {
     flex: 0 0 auto !important; height: clamp(118px, 19dvh, 178px) !important; min-height: 118px !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-inline-panel {
+  .sidebar.panel-settings-active .brush-col-right .brush-inline-panel {
     order: 2 !important; flex: 1 1 auto !important; min-height: 0 !important; max-height: none !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-lib-bar {
+  .sidebar.panel-settings-active .brush-col-right .brush-lib-bar {
     order: 3 !important; flex: 0 0 auto !important; margin: 0 !important; padding: 8px 14px 10px !important;
     border-radius: 0 0 14px 14px !important; background: #3f4348 !important; gap: 8px !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field { grid-template-columns: 28px minmax(0, 1fr) 28px !important; gap: 3px 8px !important; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field > span { font-size: 13.5px !important; font-weight: 500; color: #f4f6f8 !important; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field > output { font-size: 13.5px !important; font-weight: 600; color: #f7f9fb !important; }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-bar-field button {
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field { grid-template-columns: 28px minmax(0, 1fr) 28px !important; gap: 3px 8px !important; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field > span { font-size: 13.5px !important; font-weight: 500; color: #f4f6f8 !important; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field > output { font-size: 13.5px !important; font-weight: 600; color: #f7f9fb !important; }
+  .sidebar.panel-settings-active .brush-col-right .brush-bar-field button {
     width: 28px !important; height: 28px !important; border-radius: 50% !important; background: #141619 !important;
     color: #fff !important; border: 0 !important; font-size: 19px !important; padding: 0 0 2px !important;
   }
@@ -9758,16 +9758,16 @@ html:not([data-krea-platform]) body .workspace:not(.anim-mode) .quick-strip .qui
 
 /* Personalización del pincel también visible en móvil (hoja desplazable con pie fijo) */
 @media (max-width: 759px) {
-  .sidebar:has(#panelSettings.active) #brushLib { overflow-y: auto !important; overflow-x: hidden !important; }
-  .sidebar:has(#panelSettings.active) .brush-main { flex: 0 0 auto !important; height: 300px; max-height: 36dvh; }
-  .sidebar:has(#panelSettings.active) #brushInlinePanel {
+  .sidebar.panel-settings-active #brushLib { overflow-y: auto !important; overflow-x: hidden !important; }
+  .sidebar.panel-settings-active .brush-main { flex: 0 0 auto !important; height: 300px; max-height: 36dvh; }
+  .sidebar.panel-settings-active #brushInlinePanel {
     display: flex !important; order: 2 !important; flex: 0 0 auto !important; min-height: 340px; max-height: none !important; border-radius: 12px !important;
   }
-  .sidebar:has(#panelSettings.active) .brush-col-right .brush-lib-bar {
+  .sidebar.panel-settings-active .brush-col-right .brush-lib-bar {
     position: sticky; bottom: 0; z-index: 8; order: 3 !important; flex: 0 0 auto !important; border-radius: 12px !important;
     background: #3f4348 !important; box-shadow: 0 -6px 16px rgba(0,0,0,.22);
   }
-  .sidebar:has(#panelSettings.active) .brush-preview-card { order: -2 !important; }
+  .sidebar.panel-settings-active .brush-preview-card { order: -2 !important; }
 }
 
 /* =====================================================================
@@ -11280,4 +11280,25 @@ html body dialog::backdrop, html body dialog[open]::backdrop {
   -webkit-backdrop-filter: none !important;
   animation: none !important;
   transition: none !important;
+}
+
+/* Listas largas: las filas fuera de pantalla no se maquetan ni pintan hasta ser visibles */
+#brushLibList .brush-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
+}
+
+/* Diálogos rápidos (show() sin inertar todo el DOM): bloqueo de fondo y centrado */
+dialog.krea-fast[open] { z-index: 2147483500 !important; }
+dialog.krea-fast[open]::before {
+  content: ''; position: fixed; inset: 0; background: transparent; z-index: -1; pointer-events: auto;
+}
+dialog.krea-fast.krea-fast-center[open] {
+  position: fixed !important; inset: 0 !important; margin: auto !important;
+}
+
+/* Ajustes: las secciones fuera de pantalla no se maquetan hasta que se desplazan */
+#settingsDialog .settings-pane {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
 }

@@ -808,7 +808,10 @@
   const COLOR_OPEN_KEY = 'krea:colorWindowOpen';
   function syncPanelOpenClass() {
     if (!el.workspace) return;
-    el.workspace.classList.toggle('panel-open', isPanelOpen() || isColorWindowOpen());
+    const sideOpen = isPanelOpen();
+    el.workspace.classList.toggle('panel-open', sideOpen || isColorWindowOpen());
+    el.workspace.classList.toggle('sidebar-open', sideOpen);
+    el.workspace.classList.toggle('panel-settings-active', sideOpen && currentPanelTab === 'settings' && !!el.sidebar && el.sidebar.classList.contains('open'));
   }
 
   function updateRailState() {
@@ -832,6 +835,8 @@
     if (!['settings', 'layers'].includes(tab)) tab = 'settings';
     if (state.bgColorPick && tab !== 'color') stopBgColorPick(true);
     currentPanelTab = tab;
+    if (el.sidebar) el.sidebar.classList.toggle('panel-settings-active', currentPanelTab === 'settings');
+    if (el.workspace) el.workspace.classList.toggle('panel-settings-active', currentPanelTab === 'settings' && el.sidebar && el.sidebar.classList.contains('open'));
     el.sheetTabs.forEach((b) => b.classList.toggle('active', b.dataset.panelTab === currentPanelTab));
     const paneMap = { settings: 'panelSettings', layers: 'panelLayers' };
     el.sheetPanes.forEach((p) => { if (p.id === 'panelColor') return; p.classList.toggle('active', p.id === paneMap[currentPanelTab]); });
@@ -843,11 +848,11 @@
   function openColorWindow() {
     const cw = colorWindowEl(); if (!cw) return;
     const pane = document.getElementById('panelColor'); if (pane) pane.classList.add('active');
-    cw.classList.add('open');
+    cw.classList.add('open'); cw.classList.add('panel-color-active');
     el.sheetTabs.forEach((b) => b.classList.toggle('active', b.dataset.panelTab === 'color'));
     try { localStorage.setItem(COLOR_OPEN_KEY, '1'); } catch (e) {}
     updateRailState(); syncPanelOpenClass();
-    requestAnimationFrame(fitCanvas); setTimeout(fitCanvas, 240);
+    try { document.dispatchEvent(new CustomEvent('krea:panelclose')); } catch (e) {}
     try {
       if (window.KreaReskin && typeof window.KreaReskin.applyColorWindowSize === 'function') {
         requestAnimationFrame(() => { try { window.KreaReskin.applyColorWindowSize(); } catch (e) {} });
@@ -861,24 +866,26 @@
     const cw = colorWindowEl(); if (!cw || !cw.classList.contains('open')) return;
     if (state.bgColorPick) stopBgColorPick(true);
     try { if (window.KreaReskin && window.KreaReskin.resetColorWindow) window.KreaReskin.resetColorWindow(); } catch (e) {}
-    cw.classList.remove('open');
+    cw.classList.remove('open'); cw.classList.remove('panel-color-active');
     const pane = document.getElementById('panelColor'); if (pane) pane.classList.remove('active');
     el.sheetTabs.forEach((b) => b.classList.toggle('active', b.dataset.panelTab === currentPanelTab && currentPanelTab !== 'color'));
     try { localStorage.setItem(COLOR_OPEN_KEY, '0'); } catch (e) {}
     updateRailState(); syncPanelOpenClass();
-    requestAnimationFrame(fitCanvas); setTimeout(fitCanvas, 240);
+    try { document.dispatchEvent(new CustomEvent('krea:panelclose')); } catch (e) {}
   }
 
   function openPanel(tab = 'settings') {
     if (tab === 'color') { openColorWindow(); return; }
+    try { document.dispatchEvent(new CustomEvent('krea:panelclose')); } catch (e) {}
     if (state.bgColorPick) stopBgColorPick(true);
     if (el.toolPalette && el.toolPalette.classList.contains('open')) { el.toolPalette.classList.remove('open'); if (el.railBrushBtn) { el.railBrushBtn.classList.remove('active'); el.railBrushBtn.setAttribute('aria-expanded', 'false'); } }
     setPanelTab(tab);
     el.sidebar.classList.add('open');
+    el.sidebar.classList.toggle('panel-settings-active', currentPanelTab === 'settings');
     syncPanelOpenClass();
     updateRailState();
-    requestAnimationFrame(fitCanvas);
-    setTimeout(fitCanvas, 240);
+    // El ajuste del lienzo al espacio disponible lo hace el ResizeObserver del stageWrap
+    // solo si el área realmente cambia (en móvil el panel flota y no redimensiona el lienzo).
     // Al abrir el panel de capas, actualizar sus miniaturas (se omiten mientras está cerrado)
     if (tab === 'layers') { setTimeout(() => { try { updateLayerThumbnails(); } catch (e) {} }, 40); }
     // El panel ya está visible: el contenido pesado (lista de pinceles, etc.) se
@@ -901,8 +908,7 @@
     el.sidebar.classList.remove('open');
     syncPanelOpenClass();
     updateRailState();
-    requestAnimationFrame(fitCanvas);
-    setTimeout(fitCanvas, 240);
+    try { document.dispatchEvent(new CustomEvent('krea:panelclose')); } catch (e) {}
   }
 
   function togglePanel(tab) {
@@ -917,6 +923,7 @@
   function setToolPaletteOpen(open) {
     if (!el.toolPalette) return;
     el.toolPalette.classList.toggle('open', open);
+    if (el.workspace) el.workspace.classList.toggle('tool-palette-open', !!open);
     if (el.toolPaletteBtn) el.toolPaletteBtn.classList.toggle('active', open);
     if (el.railBrushBtn) { el.railBrushBtn.classList.toggle('active', open); el.railBrushBtn.setAttribute('aria-expanded', String(open)); }
   }
@@ -1032,6 +1039,7 @@
     persistSession();
     requestAnimationFrame(() => { fitCanvas(); renderComposite(); });
     setTimeout(() => { fitCanvas(); renderComposite(); }, 90);
+    try { scheduleWasmPrewarm(450); } catch (e) {}
   }
 
   async function renderHomeRecent() {
@@ -1106,6 +1114,7 @@
     } else {
       setSaveStatus('clean', 'Sin guardar');
     }
+    try { scheduleWasmPrewarm(450); } catch (e) {}
   }
 
   // Documento temporal (no se guarda en la galería): se usa para el lienzo de prueba
@@ -1941,6 +1950,7 @@
     state.dirty = true;
     setSaveStatus('dirty', 'Cambios sin guardar');
     if (schedule) scheduleAutosave();
+    if (schedule) { try { scheduleWasmPrewarm(700); } catch (e) {} }
   }
 
   function markClean() {
@@ -1953,9 +1963,10 @@
     const isAndroidApp = (() => { try { return document.documentElement.classList.contains('platform-android-app'); } catch (e) { return false; } })();
     // En Android el autoguardado se aplaza mientras hay menús/paneles abiertos y se
     // ejecuta en tiempo libre para que no provoque tirones al navegar por la interfaz.
-    const effective = isAndroidApp ? Math.max(delay, 2200) : delay;
+    const effective = isAndroidApp ? Math.max(delay, 3600) : delay;
     const run = () => {
       if (!state.doc || !state.dirty || stroke || fastStroke || wasmStroke) return;
+      if (performance.now() < (window.__kreaLastDrawAt || 0) + 1300) { scheduleAutosave(900); return; }
       if (window.KreaDrive && KreaDrive.isOpen && KreaDrive.isOpen()) { scheduleAutosave(1500); return; }
       if (isAndroidApp) {
         let uiBusy = false;
@@ -3046,6 +3057,44 @@
     if (o.blurShape && o.blurShape !== 'off') return false;
     return true;
   }
+  let wasmPrewarmTimer = 0;
+  function scheduleWasmPrewarm(delay = 700) {
+    if (wasmPrewarmTimer) clearTimeout(wasmPrewarmTimer);
+    wasmPrewarmTimer = setTimeout(() => {
+      wasmPrewarmTimer = 0;
+      const run = () => { try { prewarmWasmBuffer(); } catch (e) {} };
+      if (typeof window.requestIdleCallback === 'function') { try { window.requestIdleCallback(run, { timeout: 1200 }); return; } catch (e) {} }
+      run();
+    }, Math.max(50, delay));
+  }
+  // Prepara el búfer WASM de la capa activa mientras la app está inactiva, para que
+  // el primer trazo no tenga que leer el lienzo completo (tirón inicial).
+  function prewarmWasmBuffer() {
+    try {
+      if (document.hidden || stroke || fastStroke || wasmStroke) return;
+      if (!document.documentElement.classList.contains('platform-android-app')) return;
+      if (!state.doc || state.doc.width * state.doc.height > 9000000) return;
+      if (!window.KreaWasm || !window.KreaWasm.exports) return;
+      if (localStorage.getItem('krea:wasmStroke') === '0') return;
+      if (!wasmParityOk()) return;
+      if (state.tool !== 'brush') return;
+      if (state.selection || state.smartShape || state.freeCanvasOn) return;
+      if (state.ruler && state.ruler.mode && state.ruler.mode !== 'none') return;
+      const layer = activeLayer && activeLayer();
+      if (!layer || (layer.type && layer.type !== 'raster') || layer.visible === false || layer.locked || layer.alphaLock || layer.clipped || layer.folder) return;
+      const o = state.brush || {};
+      if ((o.texture && o.texture !== 'none') || o.patternData || (o.brushType && o.brushType !== 'mono') || (o.blurShape && o.blurShape !== 'off')) return;
+      if (performance.now() < (window.__kreaLastDrawAt || 0) + 650) { scheduleWasmPrewarm(750); return; }
+      const cc = wasmBufCache;
+      if (cc && cc.docId === state.doc.id && cc.layer === layer && cc.rev === state.rev &&
+          cc.buf && cc.buf.ptr && cc.buf.canvas === layer.canvas &&
+          cc.buf.width === state.doc.width && cc.buf.height === state.doc.height) return;
+      if (cc && cc.buf) { try { window.KreaWasm.free(cc.buf); } catch (e) {} }
+      wasmBufCache = null;
+      const buf = window.KreaWasm.createBufferFromCanvas(layer.canvas);
+      if (buf) wasmBufCache = { buf, docId: state.doc.id, layer, rev: state.rev, w: state.doc.width, h: state.doc.height };
+    } catch (e) {}
+  }
   function wasmDirtyBox(x0, y0, x1, y1) {
     try {
       const r = rectFromBBox({ minX: x0, minY: y0, maxX: x1, maxY: y1 }, 4);
@@ -3178,6 +3227,7 @@
     markDirty();
   }
   function queueWasmStrokeEvent(e) {
+    window.__kreaLastDrawAt = performance.now();
     const s = wasmStroke; if (!s) return;
     const rawCo = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
     const list = (rawCo && rawCo.length) ? rawCo : [e];
@@ -4611,6 +4661,7 @@
     } catch (err) {}
   }
   function beginPointerAction(e) {
+    window.__kreaLastDrawAt = performance.now();
     fakeCursorUpdate(e, true);
     if (!state.doc) return;
     if (e.pointerType === 'pen') {
@@ -4751,6 +4802,7 @@
   }
 
   function onPointerMove(e) {
+    if (activePointerId !== null) window.__kreaLastDrawAt = performance.now();
     try { fakeCursorUpdate(e, activePointerId !== null); } catch (err) {}
     if (!state.doc) return;
     if (e.pointerType === 'pen') {
@@ -6545,23 +6597,15 @@
 
   async function openProjectRecord(record) {
     try {
-      if (state.dirty && state.doc) { await saveProject(true); }
-      showKreaLoader('Abriendo lienzo…');
+      if (state.dirty && state.doc) { try { await saveProject(true); } catch (e) {} }
       const t0 = performance.now();
-      // Deja pintar el círculo de carga antes de decodificar capas y recomponer el lienzo.
-      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 24)));
       await loadProjectRecord(record);
       if (el.galleryDialog.open) el.galleryDialog.close();
       openEditorScreen();
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const elapsed = (performance.now() - t0) / 1000;
-      const rest = Math.max(0, 220 - (performance.now() - t0));
-      if (rest > 0) await new Promise((r) => setTimeout(r, rest));
-      hideKreaLoader();
       showToast(`Proyecto "${state.doc.name}" abierto en ${elapsed.toFixed(2)} s`);
     } catch (err) {
       console.error(err);
-      hideKreaLoader();
       showToast('No se pudo abrir el proyecto');
     }
   }
@@ -6628,6 +6672,7 @@
     } catch (err) {}
     try { if (window.KreaPixelArt) window.KreaPixelArt.applyFromDoc(doc); } catch (err) {}
     markClean();
+    try { scheduleWasmPrewarm(450); } catch (e) {}
   }
 
   // ---------------------------------------------------------------------------
@@ -6638,17 +6683,22 @@
     el.newWidth.value = 1024;
     el.newHeight.value = 1024;
     if (el.newDpi) el.newDpi.value = 96;
-    const nf = document.getElementById('newFolder');
-    if (nf) {
-      const folders = getFolders();
-      nf.innerHTML = '<option value="">Sin carpeta</option>' + folders.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
-      nf.value = (galleryFolderFilter && galleryFolderFilter !== 'all' && galleryFolderFilter !== 'none') ? galleryFolderFilter : '';
-    }
-    if (typeof window.__kreaBeforeNewDialog === 'function') { try { window.__kreaBeforeNewDialog(); } catch (e) {} }
     const white = document.querySelector('input[name="newBg"][value="white"]');
     if (white) white.checked = true;
-    el.presetGrid.querySelectorAll('.preset').forEach((p) => p.classList.toggle('active', p.dataset.w === '1024' && p.dataset.h === '1024'));
+    // Abrir primero el diálogo (respuesta inmediata); el resto se actualiza tras pintar.
     openDialog(el.newDialog);
+    requestAnimationFrame(() => setTimeout(() => {
+      try {
+        const nf = document.getElementById('newFolder');
+        if (nf) {
+          const folders = getFolders();
+          nf.innerHTML = '<option value="">Sin carpeta</option>' + folders.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+          nf.value = (galleryFolderFilter && galleryFolderFilter !== 'all' && galleryFolderFilter !== 'none') ? galleryFolderFilter : '';
+        }
+        if (typeof window.__kreaBeforeNewDialog === 'function') { try { window.__kreaBeforeNewDialog(); } catch (e) {} }
+        el.presetGrid.querySelectorAll('.preset').forEach((p) => p.classList.toggle('active', p.dataset.w === '1024' && p.dataset.h === '1024'));
+      } catch (e) {}
+    }, 0));
   }
 
   async function createProjectFromDialog() {
@@ -6661,9 +6711,7 @@
     const background = bgValue === 'transparent' ? null : (bgValue === 'dark' ? '#0b1020' : '#ffffff');
     const folderSel = document.getElementById('newFolder'); const folder = folderSel ? folderSel.value : '';
     el.newDialog.close();
-    showKreaLoader('Creando lienzo…');
     const t0 = performance.now();
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 24)));
     try {
       bootRestoreToken++; state._bootRestoreCancelled = true;
       if (state.doc && state.dirty) { try { saveProject(true); } catch (e) {} }
@@ -6671,11 +6719,7 @@
       await newDocument({ name, width: w, height: h, background, dpi, persist: false });
       openEditorScreen();
       if (typeof window.__kreaAfterCreate === 'function') { try { await window.__kreaAfterCreate(folder); } catch (e) {} }
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const elapsed = (performance.now() - t0) / 1000;
-      const rest = Math.max(0, 220 - (performance.now() - t0));
-      if (rest > 0) await new Promise((r) => setTimeout(r, rest));
-      hideKreaLoader();
       showToast(`Lienzo creado en ${elapsed.toFixed(2)} s. Ya puedes dibujar.`);
       setSaveStatus('saving', 'Guardando…');
       setTimeout(async () => {
@@ -6683,9 +6727,9 @@
           await saveProject(true);
           if (folder) { const rec = await dbGet(state.currentProjectId); if (rec) { rec.folder = folder; await dbPut(rec); refreshFolderFilterOptions(); } }
         } catch (e) {}
-      }, 30);
+      }, 60);
     } catch (err) {
-      console.error(err); hideKreaLoader(); showToast('No se pudo crear el lienzo');
+      console.error(err); showToast('No se pudo crear el lienzo');
     }
   }
 
@@ -7250,8 +7294,20 @@
       if (k === 'Control' || k === 'Meta') restoreCtrlEyedrop();
     }, true);
     window.addEventListener('blur', restoreCtrlEyedrop, true);
-    window.addEventListener('resize', () => fitCanvas());
-    if ('ResizeObserver' in window) new ResizeObserver(() => fitCanvas()).observe(el.stageWrap);
+    let fitWrapRaf = 0, lastWrapW = el.stageWrap ? el.stageWrap.clientWidth : 0, lastWrapH = el.stageWrap ? el.stageWrap.clientHeight : 0;
+    const scheduleWrapFit = () => {
+      if (fitWrapRaf) return;
+      fitWrapRaf = requestAnimationFrame(() => {
+        fitWrapRaf = 0;
+        if (!el.stageWrap) return;
+        const w = el.stageWrap.clientWidth, h = el.stageWrap.clientHeight;
+        if (w === lastWrapW && h === lastWrapH) return;
+        lastWrapW = w; lastWrapH = h;
+        try { fitCanvas(); } catch (e) {}
+      });
+    };
+    window.addEventListener('resize', scheduleWrapFit);
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleWrapFit).observe(el.stageWrap);
     // Espacio mantenido: cursor de mano para mover el lienzo
     window.addEventListener('keydown', (e) => {
       if ((e.code !== 'Space' && e.key !== ' ') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -7352,29 +7408,17 @@
     document.body.appendChild(kreaLoaderEl);
     return kreaLoaderEl;
   }
-  function showKreaLoader(text) {
-    const elL = ensureKreaLoader(); const t = elL.querySelector('.krea-loader-text'); if (t) t.textContent = text || 'Cargando…';
-    kreaLoaderStart = performance.now();
-    if (kreaLoaderTimer) clearInterval(kreaLoaderTimer);
-    const timeEl = elL.querySelector('.krea-loader-time');
-    const tick = () => { if (timeEl) timeEl.textContent = ((performance.now() - kreaLoaderStart) / 1000).toFixed(1) + ' s'; };
-    tick();
-    kreaLoaderTimer = setInterval(tick, 100);
-    elL.classList.add('show');
-  }
-  function hideKreaLoader() {
-    if (kreaLoaderTimer) { clearInterval(kreaLoaderTimer); kreaLoaderTimer = 0; }
-    const elapsed = kreaLoaderStart ? (performance.now() - kreaLoaderStart) / 1000 : 0;
-    kreaLoaderStart = 0;
-    if (kreaLoaderEl) kreaLoaderEl.classList.remove('show');
-    return elapsed;
-  }
+  // Carga sin bloque oscuro: la interfaz nunca se tapa con una tarjeta negra.
+  // Se conservan las funciones por compatibilidad, pero no crean ni muestran overlay.
+  function showKreaLoader() {}
+  function hideKreaLoader() { return 0; }
   let bootRestoreToken = 0;
 
   async function boot() {
     bindEvents();
-    if (!window.KreaReskin) renderBrushPresets();
-    else if (el.brushPresetList) el.brushPresetList.style.display = 'none';
+    // La biblioteca de pinceles activa es la de reskin; no construir la lista
+    // heredada (410 canvas/filas ocultas) que solo consumía DOM, memoria y estilo.
+    if (el.brushPresetList) { el.brushPresetList.style.display = 'none'; el.brushPresetList.innerHTML = ''; }
     setColor(state.color);
     setTool('brush');
     updateSelectionState();
@@ -7415,6 +7459,51 @@
       showToast('No se pudo abrir IndexedDB; el guardado local no estará disponible');
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Apertura rápida de diálogos: show() no bloquea la página con el coste de
+  // inertar todo el DOM de showModal(); se conserva el bloqueo visual con ::before.
+  // ---------------------------------------------------------------------------
+  (function installFastDialogs() {
+    try {
+      if (!window.HTMLDialogElement || HTMLDialogElement.prototype.__kreaFastPatched) return;
+      const nativeShowModal = HTMLDialogElement.prototype.showModal;
+      const FAST = new Set([
+        'newDialog','galleryDialog','filtersDialog','settingsDialog','helpDialog','blendDialog','textSheet',
+        'exportDialog','ibisModalDialog','canvasDialog','animationDialog','animSizeDialog','animExportDialog',
+        'brushEditorDialog','patternCreatorDialog','brushQrImportDialog','brushQrExportDialog','brushFolderAssignDialog',
+        'textDialog','paletteQrDialog','materialsDialog','speedpaintDialog','videoModeDialog','clipConfigDialog',
+        'smartShapeDialog','mangaConfigDialog','canvasMenuDialog','fillSettingsDialog','layer3dSettingsDialog',
+        'rasterizeDialog','pcRegisterDialog','patternNoticeDialog','customBrushAddedDialog','customBrushDeleteDialog'
+      ]);
+      const CENTER = new Set([
+        'exportDialog','ibisModalDialog','canvasDialog','animationDialog','animSizeDialog','animExportDialog',
+        'brushEditorDialog','patternCreatorDialog','brushQrImportDialog','brushQrExportDialog','brushFolderAssignDialog',
+        'textDialog','paletteQrDialog','materialsDialog','speedpaintDialog','videoModeDialog','clipConfigDialog',
+        'smartShapeDialog','mangaConfigDialog','canvasMenuDialog','fillSettingsDialog','layer3dSettingsDialog',
+        'rasterizeDialog','pcRegisterDialog','patternNoticeDialog','customBrushAddedDialog','customBrushDeleteDialog'
+      ]);
+      HTMLDialogElement.prototype.showModal = function () {
+        try {
+          if (this && this.tagName === 'DIALOG' && this.id && FAST.has(this.id) && !this.open) {
+            this.classList.add('krea-fast');
+            if (CENTER.has(this.id)) this.classList.add('krea-fast-center');
+            this.show();
+            return;
+          }
+        } catch (e) {}
+        return nativeShowModal.apply(this, arguments);
+      };
+      HTMLDialogElement.prototype.__kreaFastPatched = true;
+      // Escape sigue cerrando el diálogo rápido superior.
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const ds = document.querySelectorAll('dialog.krea-fast[open]');
+        if (!ds.length) return;
+        try { ds[ds.length - 1].close(); e.preventDefault(); } catch (err) {}
+      }, true);
+    } catch (e) {}
+  })();
 
   window.Krea = {
     state, el, hooks, perf, BRUSH_PRESETS, PALETTE, TOOL_INFO, BLEND_NAMES, BLEND_ALIASES, resolveBlend, isTypingTarget,

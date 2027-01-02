@@ -57,10 +57,14 @@
       x = Math.max(0, x | 0); y = Math.max(0, y | 0);
       w = Math.min(buf.width - x, Math.max(1, w | 0)); h = Math.min(buf.height - y, Math.max(1, h | 0));
       if (x >= buf.width || y >= buf.height || w <= 0 || h <= 0) return false;
-      // Zero-copy: ImageData comparte la vista sobre la memoria WASM; solo se sube
-      // a la capa el rectángulo sucio (dirty rect), sin copiar ni asignar búferes.
-      const view = new Uint8ClampedArray(wasm.memory.buffer, buf.ptr, buf.len);
-      const img = new ImageData(view, buf.width, buf.height);
+      // Zero-copy y sin basura por frame: la vista/ImageData se reutilizan mientras
+      // la memoria WASM no cambie; solo se sube el rectángulo sucio.
+      let view = buf._blitView, img = buf._blitImg;
+      if (!view || buf._blitPtr !== buf.ptr || view.buffer !== wasm.memory.buffer) {
+        view = new Uint8ClampedArray(wasm.memory.buffer, buf.ptr, buf.len);
+        img = new ImageData(view, buf.width, buf.height);
+        buf._blitView = view; buf._blitImg = img; buf._blitPtr = buf.ptr;
+      }
       const ctx = buf.canvas.getContext('2d');
       ctx.putImageData(img, 0, 0, x, y, w, h);
       return true;

@@ -2065,12 +2065,14 @@
   let brushLibNeedsRender = true;
   // Cola de miniaturas de pinceles: se dibujan por frame (presupuesto ~6 ms)
   // para que abrir el panel sea inmediato aunque haya decenas de pinceles.
-  let brushRowPreviewQueue = [], brushRowPreviewRaf = 0;
+  let brushRowPreviewQueue = [], brushRowPreviewRaf = 0, brushPanelPreviewTimer = 0;
   function pumpBrushRowPreviews() {
     brushRowPreviewRaf = 0;
+    const sb = $('sidebarPanel');
+    if (!sb || !sb.classList.contains('open')) { brushRowPreviewQueue.length = 0; return; }
     const q = brushRowPreviewQueue;
     const t0 = performance.now();
-    while (q.length && performance.now() - t0 < 6) {
+    while (q.length && performance.now() - t0 < 4) {
       const item = q.shift();
       if (!item || !item.cv || !item.cv.isConnected) continue;
       try { brushPreview(item.cv, item.snap, '#f4f2ed'); } catch (e) {}
@@ -2084,6 +2086,13 @@
   function clearBrushRowPreviews() {
     brushRowPreviewQueue.length = 0;
     if (brushRowPreviewRaf) { try { cancelAnimationFrame(brushRowPreviewRaf); } catch (e) {} brushRowPreviewRaf = 0; }
+  }
+  function cancelBrushPreviews() {
+    clearBrushRowPreviews();
+    if (brushPanelPreviewRaf) { try { cancelAnimationFrame(brushPanelPreviewRaf); } catch (e) {} brushPanelPreviewRaf = 0; }
+    if (brushPanelPreviewTimer) { clearTimeout(brushPanelPreviewTimer); brushPanelPreviewTimer = 0; }
+    if (inlineChromeRaf) { try { cancelAnimationFrame(inlineChromeRaf); } catch (e) {} inlineChromeRaf = 0; }
+    if (inlineChromeTimer) { clearTimeout(inlineChromeTimer); inlineChromeTimer = 0; }
   }
   const DYN_DEFAULTS = { size: 24, opacity: 1, hardness: 0.8, stabilizer: 30, pressure: true, sizeStart: 100, sizeEnd: 100, opacityStart: 100, opacityEnd: 100, startDuration: 0, jitterPosition: 0, jitterSize: 0, jitterOpacity: 0, scatter: 0, pressureMin: 20, opacityToSpeed: 0, thicknessToSpeed: 0, spacing: 10, angle: 0, roundness: 70, flow: 100, pressureOpacityMin: 100, shape: 'round', texture: 'none', type: 'pluma', brushType: 'mono', colorMix: 30, wetness: 30, dragging: 0, shadowSize: 40, shadowAngle: 45, shadowDistance: 20, blurShape: 'off', blurDegree: 0, blurStart: 0, blurMiddle: 0, blurEnd: 0, jitterBlur: 0, patternOpacity: 100, patternData: '', patternMode: 'mono', patternBase: '#ffffff', patternSize: 256, patternTemplate: 'dip-hard', patternScale: 100, patternAngle: 0, patternRotate: false, followRotation: false, antialias: true, jitterSpacing: 0, jitterAngle: 0, particleSize: 0, particleDensity: 100, particleDeviation: 0, speedBlur: 0, pressureBlur: 0, tilt: true, tiltStrength: 60, minSize: 0.3, maxSize: 220, blend: 'source-over', opacitySaturation: true, decreaseOpacity: false, dot: 0, addOpacity: false, constantOpacity: false, spacingLess3: false, msaa: true, bindCenterElliptical: false, billboardArray: false, fixedThickness: false, arrayPerspective: false, maxSpacing30: false, jitterHue: 0, jitterBrightness: 0, jitterColorMode: 'pattern', jitterColorPerParticle: false, angleCenter: false, particleAbs: false, separateStroke: false, selectShadowColor: false, bodyColor: '#1f2937', shadowColor: '#0b0b0b', absoluteShadowSize: false, applyTextureShadow: false, textureOpacity: 100, textureLowerLimit: 0, absoluteTextureSize: false, textureScale: 100, textureAngle: 0, textureMoving: 0, textureAA: true, textureInvert: false, pressureSizeCurve: null, pressureOpacityCurve: null, speedThicknessCurve: null, speedOpacityCurve: null, tiltCurve: null };
   const BRUSH_CATS = ['Todos', 'Simple', 'Bosquejo', 'Cómic', 'Tinta', 'Vector', 'Aerógrafo', 'Acuarela (plana)', 'Acuarela', 'Óleo', 'Pastel', 'Pincel seco', 'Textura', 'Patrón', 'Efectos', 'Caligrafía', 'Cera', 'Lápiz de color'];
@@ -2588,7 +2597,8 @@
     const work = patOn ? document.createElement('canvas') : cv;
     if (patOn) { work.width = w; work.height = h; }
     const wctx = patOn ? work.getContext('2d') : ctx;
-    const n = Math.max(120, Math.min(520, Math.ceil((w - 20) / Math.max(0.8, size * 0.2)))); const seed = (snap.jitterPosition || 0) * 0.1 + 1;
+    const softEdge = (snap.hardness == null ? 0.8 : snap.hardness) < 0.7 || snap.shape === 'air';
+    const n = Math.max(softEdge ? 28 : 48, Math.min(softEdge ? 110 : 180, Math.ceil((w - 20) / Math.max(1.6, size * (softEdge ? 0.9 : 0.5))))); const seed = (snap.jitterPosition || 0) * 0.1 + 1;
     const rnd = (k) => { const v = Math.sin(k * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); };
     for (let i = 0; i <= n; i++) {
       const t = i / n; const x = 10 + t * (w - 20); const y = h / 2 + Math.sin(t * Math.PI * 2.2) * h * 0.18;
@@ -3115,7 +3125,7 @@
       } else {
         // Carga progresiva al scrollear (sin botón «Mostrar más»): los pinceles se
         // van añadiendo por lotes a medida que la lista llega al final.
-        const BATCH = 36; let shown = 0, finished = false, loading = false;
+        const BATCH = 12; let shown = 0, finished = false, loading = false;
         const sentinel = document.createElement('div'); sentinel.className = 'brush-scroll-sentinel'; sentinel.setAttribute('aria-hidden', 'true');
         let observer = null, resizeHandler = null;
         const cleanup = () => {
@@ -3179,20 +3189,20 @@
     else if (preset) { snap = live; name = preset.name; }
     else if (custom && brushUI.tab === 'custom') { snap = custom; name = custom.name; }
     else { snap = snapshotOpts(K.currentBrushOptions()); name = (ref && ref.name) || (K.currentBrushOptions().type === 'borrador' ? 'Borrador' : 'Pluma (Fuerte)'); }
-    try {
-      const rect = cv.getBoundingClientRect();
-      if (rect.width > 8 && rect.height > 8) {
-        const tw = Math.min(760, Math.max(280, Math.round(rect.width * 1.5)));
-        const th = Math.max(64, Math.round(tw * rect.height / rect.width));
-        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
-      }
-    } catch (e) {}
+    // Tamaño fijo de respaldo: evita getBoundingClientRect (layout forzado) al abrir el panel.
+    if (cv.width !== 560 || cv.height !== 280) { cv.width = 560; cv.height = 280; }
     brushPreview(cv, snap, 'checker');
     if ($('brushPanelPreviewName')) $('brushPanelPreviewName').textContent = name;
   }
   function scheduleBrushPanelPreview() {
-    if (brushPanelPreviewRaf) return;
-    brushPanelPreviewRaf = requestAnimationFrame(() => { brushPanelPreviewRaf = 0; try { drawBrushPanelPreviewNow(); } catch (e) {} });
+    if (brushPanelPreviewRaf || brushPanelPreviewTimer) return;
+    brushPanelPreviewRaf = requestAnimationFrame(() => {
+      brushPanelPreviewRaf = 0;
+      brushPanelPreviewTimer = setTimeout(() => {
+        brushPanelPreviewTimer = 0;
+        try { drawBrushPanelPreviewNow(); } catch (e) {}
+      }, 0);
+    });
   }
   let inlineChromeRaf = 0, inlineChromeTimer = 0;
   function updateBrushPanelChrome(opts) {
@@ -3221,6 +3231,8 @@
         inlineChromeRaf = 0;
         inlineChromeTimer = setTimeout(() => {
           inlineChromeTimer = 0;
+          const sbEl = $('sidebarPanel');
+          if (!sbEl || !sbEl.classList.contains('open')) return;
           try { renderBrushInlineSettings(); } catch (e) {}
           try { updateBrushBulkBar(); } catch (e) {}
         }, 0);
@@ -3366,7 +3378,7 @@
         if (roRaf) return;
         roRaf = requestAnimationFrame(() => {
           roRaf = 0;
-          try { if (previewCardEl.getBoundingClientRect().width > 8) updateBrushPanelChrome({ previewOnly: true }); } catch (e) {}
+          try { scheduleBrushPanelPreview(); } catch (e) {}
         });
       };
       const ro = new ResizeObserver(refreshPreviewChrome);
@@ -3418,10 +3430,9 @@
     inlinePanel.addEventListener('click', (e) => {
       const catBtn = e.target.closest('[data-bip-cat]');
       if (catBtn) {
-        // Cambio de categoría sin reconstruir el panel (no se pierde el scroll ni el foco)
+        // Construye solo la categoría seleccionada (el resto no existe en el DOM).
         brushUI.inlineCat = catBtn.dataset.bipCat;
-        inlinePanel.querySelectorAll('[data-bip-cat]').forEach((b) => { const on = b === catBtn; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-        inlinePanel.querySelectorAll('.bip-group').forEach((g) => g.classList.toggle('active', g.dataset.bipGroup === brushUI.inlineCat));
+        renderBrushInlineSettings();
         const body = inlinePanel.querySelector('.bip-body'); if (body) body.scrollTop = 0;
         return;
       }
@@ -3535,9 +3546,9 @@
     document.addEventListener('krea:panelopen', (e) => {
       if (!e.detail || e.detail.tab !== 'settings') return;
       if (brushLibNeedsRender) { try { renderBrushLibrary(); } catch (err) {} }
-      setTimeout(() => { try { updateBrushPanelChrome({ previewOnly: true }); } catch (err) {} }, 60);
-      setTimeout(() => { try { updateBrushPanelChrome({ previewOnly: true }); } catch (err) {} }, 300);
+      scheduleBrushPanelPreview();
     });
+    document.addEventListener('krea:panelclose', cancelBrushPreviews);
     // Historial: registrar también los cambios de opciones realizados desde el panel
 
     syncBrushBar();
@@ -3742,23 +3753,15 @@
       const on = Array.isArray(o[key]);
       return `<div class="bip-curve-block${on ? ' on' : ''}" data-curve-box="${key}"><div class="bip-curve-switch"><span>${vLabel}</span><label class="bip-switch" title="Activar ajuste de ${vLabel.toLowerCase()}"><input type="checkbox" data-curve-toggle="${key}"${on ? ' checked' : ''}><i></i></label></div><div class="bip-graph-wrap"><span class="bip-axis-y">${vLabel}</span><canvas width="420" height="190" data-curve-canvas="${key}" aria-label="Curva ${vLabel} · ${hLabel}"></canvas><span class="bip-axis-x">${hLabel}</span></div></div>`;
     };
-    panel.innerHTML = `
-      <div class="bip-head">
-        <span class="bip-title">Ajustes del pincel</span>
-        <button type="button" class="bip-toggle" id="brushInlineToggle" aria-expanded="${open}">${open ? 'Ocultar' : 'Mostrar'}<svg><use href="#i-chevron-down"></use></svg></button>
-      </div>
-      <div class="bip-cats" role="tablist" aria-label="Categorías de ajustes del pincel">
-        ${INLINE_BRUSH_CATS.map(([k, n, ico]) => `<button type="button" role="tab" data-bip-cat="${k}" class="${activeCat === k ? 'active' : ''}" aria-selected="${activeCat === k ? 'true' : 'false'}" aria-label="${n}"><svg><use href="#${ico}"></use></svg><span>${n}</span></button>`).join('')}
-      </div>
-      <div class="bip-body">
-        ${grp('basic', `
+    const groupsHtml = {
+      basic: `
           ${row('sizeStart', 'Grosor del inicio', pct('sizeStart', 100), 0, 200)}
           ${row('sizeEnd', 'Grosor del final', pct('sizeEnd', 100), 0, 200)}
           ${row('opacityStart', 'Opacidad de inicio', pct('opacityStart', 100), 0, 100)}
           ${row('opacityEnd', 'Opacidad de fin', pct('opacityEnd', 100), 0, 100)}
           ${row('startDuration', 'Duración del inicio', pct('startDuration', 0), 0, 90)}
-        `)}
-        ${grp('fade', `
+        `,
+      fade: `
           ${row('fadeInPct', 'Longitud de inicio', pct('fadeInPct', 0), 0, 100)}
           ${row('fadeOutPct', 'Longitud del final', pct('fadeOutPct', 0), 0, 100)}
           ${sel('fadeShape', 'Forma', [['linear', 'Lineal'], ['suave', 'Suave'], ['curva', 'Curva']], o.fadeShape || 'linear')}
@@ -3768,16 +3771,16 @@
           ${row('blurMiddle', 'Desenfoque en el centro', pct('blurMiddle', 0), 0, 100)}
           ${row('blurEnd', 'Desenfoque al final', pct('blurEnd', 0), 0, 100)}
           ${row('jitterBlur', 'Temblor de desenfoque', pct('jitterBlur', 0), 0, 100)}
-        `)}
-        ${grp('shape', `
+        `,
+      shape: `
           ${sel('shape', 'Forma de la punta', [['round', 'Redonda'], ['square', 'Cuadrada'], ['flat', 'Plana (caligráfica)'], ['air', 'Aerógrafo']], o.shape || 'round')}
           ${row('hardness', 'Dureza', Math.round(hard * 100), 0, 100, 1, hard)}
           ${row('angle', 'Ángulo inicial', Math.round(o.angle || 0), -180, 180)}
           ${row('roundness', 'Aspecto de la punta', pct('roundness', 70), 15, 100)}
           ${row('spacing', 'Espaciado', pct('spacing', 10), 1, 100)}
           ${row('dot', 'Puntos', pct('dot', 0), 0, 100)}
-        `)}
-        ${grp('jitter', `
+        `,
+      jitter: `
           ${row('jitterPosition', 'Posición del temblor', pct('jitterPosition', 0), 0, 100)}
           ${row('jitterSize', 'Grosor del temblor', pct('jitterSize', 0), 0, 100)}
           ${row('jitterOpacity', 'Opacidad del temblor', pct('jitterOpacity', 0), 0, 100)}
@@ -3786,8 +3789,8 @@
           ${row('jitterHue', 'Tono del temblor', pct('jitterHue', 0), 0, 100)}
           ${row('jitterBrightness', 'Brillo del temblor', pct('jitterBrightness', 0), 0, 100)}
           ${row('scatter', 'Dispersión', pct('scatter', 0), 0, 100)}
-        `)}
-        ${grp('type', `
+        `,
+      type: `
           ${sel('brushType', 'Tipo de pincel', [['mono', 'Mono'], ['water', 'Agua'], ['double', 'Doble'], ['color', 'Color']], o.brushType || 'mono')}
           ${sel('type', 'Estilo de pincel', [['pluma', 'Pluma'], ['marcador', 'Marcador'], ['pincel', 'Pincel'], ['aerografo', 'Aerógrafo'], ['vector', 'Vector'], ['borrador', 'Borrador']], o.type || 'pluma')}
           ${row('colorMix', 'Mezcla de color', pct('colorMix', 30), 0, 100)}
@@ -3796,8 +3799,8 @@
           ${row('shadowSize', 'Tamaño de sombra', pct('shadowSize', 40), 0, 200)}
           ${row('shadowAngle', 'Ángulo de sombra', pct('shadowAngle', 45), -180, 180)}
           ${row('shadowDistance', 'Distancia de sombra', pct('shadowDistance', 20), 0, 100)}
-        `)}
-        ${grp('dynamic', `
+        `,
+      dynamic: `
           <div class="bip-sec-title">Presión del lápiz</div>
           ${row('pressureMin', 'Presión - Grosor', pct('pressureMin', 20), 0, 100)}
           ${row('pressureOpacityMin', 'Presión - Opacidad', pct('pressureOpacityMin', 100), 0, 100)}
@@ -3821,14 +3824,26 @@
           <div class="bip-sec-title">Estabilizador y flujo</div>
           ${row('stabilizer', 'Estabilizador', pct('stabilizer', 30), 0, 100)}
           ${row('flow', 'Flujo', pct('flow', 100), 5, 100)}
-        `)}
-        ${grp('settings', `
+        `,
+      settings: `
           ${row('minSize', 'Grosor mínimo', Math.round((o.minSize == null ? 0.3 : +o.minSize) * 10) / 10, 0.3, 220, 0.1, o.minSize == null ? 0.3 : o.minSize)}
           ${row('maxSize', 'Grosor máximo', Math.round((o.maxSize == null ? 220 : +o.maxSize) * 10) / 10, 0.3, 220, 0.1, o.maxSize == null ? 220 : o.maxSize)}
           ${row('patternOpacity', 'Opacidad del patrón', pct('patternOpacity', 100), 5, 100)}
           ${sel('blend', 'Modo de fusión', [['source-over', 'Normal'], ['multiply', 'Multiplicar'], ['screen', 'Trama'], ['overlay', 'Superponer'], ['darken', 'Oscurecer'], ['lighten', 'Aclarar'], ['color-dodge', 'Sobreexponer color'], ['color-burn', 'Subexponer color'], ['hard-light', 'Luz fuerte'], ['soft-light', 'Luz suave'], ['difference', 'Diferencia'], ['luminosity', 'Luminosidad']], o.blend || 'source-over')}
           <div class="bip-checks">${chk('antialias', 'Antialias (bordes suaves)')}${chk('fixedThickness', 'Grosor fijo (ignorar presión)')}</div>
-        `)}
+        `
+    };
+    // Solo se construye la categoría activa: reduce drásticamente el HTML/layout al abrir.
+    panel.innerHTML = `
+      <div class="bip-head">
+        <span class="bip-title">Ajustes del pincel</span>
+        <button type="button" class="bip-toggle" id="brushInlineToggle" aria-expanded="${open}">${open ? 'Ocultar' : 'Mostrar'}<svg><use href="#i-chevron-down"></use></svg></button>
+      </div>
+      <div class="bip-cats" role="tablist" aria-label="Categorías de ajustes del pincel">
+        ${INLINE_BRUSH_CATS.map(([k, n, ico]) => `<button type="button" role="tab" data-bip-cat="${k}" class="${activeCat === k ? 'active' : ''}" aria-selected="${activeCat === k ? 'true' : 'false'}" aria-label="${n}"><svg><use href="#${ico}"></use></svg><span>${n}</span></button>`).join('')}
+      </div>
+      <div class="bip-body">
+        ${grp(activeCat, groupsHtml[activeCat] || groupsHtml.basic)}
       </div>
       `;
     panel.querySelectorAll('canvas[data-curve-canvas]').forEach((cv) => { bindBipCurveCanvas(cv); drawBipCurveCanvas(cv, o[cv.dataset.curveCanvas]); });
@@ -7117,8 +7132,8 @@
     $('permBtnFiles')?.addEventListener('click', () => requestAppPermissionFromUI('files'));
     $('settingsDialog')?.addEventListener('click', (e) => { if (e.target.closest('[data-stab="perms"]')) setTimeout(refreshPermissionsUI, 20); });
     // Abrir Ajustes: interceptar el botón del menú ← y también cualquier llamada directa
-    $('bmSettings')?.addEventListener('click', () => { U.closePopups(); fillSettingsUI(); const d = $('settingsDialog'); if (!d.open) d.showModal(); }, true);
-    $('bmPermissions')?.addEventListener('click', () => { U.closePopups(); fillSettingsUI(); const d = $('settingsDialog'); if (!d.open) d.showModal(); showSettingsTab('perms'); refreshPermissionsUI(); }, true);
+    $('bmSettings')?.addEventListener('click', () => { U.closePopups(); const d = $('settingsDialog'); if (!d) return; if (!d.open) d.showModal(); requestAnimationFrame(() => setTimeout(fillSettingsUI, 0)); }, true);
+    $('bmPermissions')?.addEventListener('click', () => { U.closePopups(); const d = $('settingsDialog'); if (!d) return; if (!d.open) d.showModal(); requestAnimationFrame(() => setTimeout(() => { fillSettingsUI(); try { showSettingsTab('perms'); refreshPermissionsUI(); } catch (e) {} }, 0)); }, true);
     $('s2ShowKeymapBtn')?.addEventListener('click', openShortcutsDialog);
     $('settingsDialog')?.addEventListener('click', (e) => { if (e.target === $('settingsDialog')) { const r = $('settingsDialog').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('settingsDialog').close(); } });
     $('s2BgResetBtn')?.addEventListener('click', () => { settings.bgColor = '#9a9da0'; if ($('s2BgColor')) $('s2BgColor').value = '#9a9da0'; applySettingsToState(); LS.set('krea:settings2', settings); toast('Color externo del lienzo restablecido'); });
@@ -7164,9 +7179,17 @@
       lastDocKey = key;
       if (settings.thumbMode === 'solo' && $('layerList')) clearTimeout(window.__kreaThumbTimer), window.__kreaThumbTimer = setTimeout(refreshLayerThumbs, 140);
     })(K.hooks.afterRender);
-    // Observar aperturas de Ajustes desde otras rutas (KreaIO.openSettings)
+    // Observar aperturas de Ajustes desde otras rutas (KreaIO.openSettings):
+    // el relleno pesado se hace después de pintar el diálogo.
     const dlg = $('settingsDialog');
-    new MutationObserver(() => { if (dlg.open) { fillSettingsUI(); } }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+    let settingsFillPending = 0;
+    new MutationObserver(() => {
+      if (!dlg.open || settingsFillPending) return;
+      settingsFillPending = requestAnimationFrame(() => {
+        settingsFillPending = 0;
+        setTimeout(() => { try { if (dlg.open) fillSettingsUI(); } catch (e) {} }, 0);
+      });
+    }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
     // Aplicar el modo de miniatura a cambios de la lista de capas
     const ll = $('layerList');
     if (ll) new MutationObserver(() => { if (settings.thumbMode === 'solo') setTimeout(refreshLayerThumbs, 60); }).observe(ll, { childList: true });
@@ -7343,7 +7366,7 @@
       if (b.dataset.tool === 'brush' && K.state.activeBrushPreset === 'vector') {
         K.state.activeBrushPreset = null;
         currentBrushRef = null;
-        try { K.renderBrushPresets(); } catch (err) {}
+        try { renderBrushLibrary(); } catch (err) {}
         persistBrushState();
       }
       setTimeout(syncPaletteToolState, 0);

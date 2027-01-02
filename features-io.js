@@ -1244,11 +1244,11 @@
     const S = 96;
     let i = 0;
     const yieldNext = window.requestIdleCallback
-      ? (cb) => { try { window.requestIdleCallback(cb, { timeout: 120 }); } catch (e) { setTimeout(cb, 0); } }
+      ? (cb) => { try { window.requestIdleCallback(cb, { timeout: 220 }); } catch (e) { setTimeout(cb, 8); } }
       : (cb) => setTimeout(cb, 0);
     const chunk = () => {
       if (token !== filterThumbToken) return;
-      const end = Math.min(FILTER_DEFS.length, i + 4);
+      const end = Math.min(FILTER_DEFS.length, i + 2);
       for (; i < end; i++) {
         const def = FILTER_DEFS[i];
         try {
@@ -1550,25 +1550,35 @@
     try { localStorage.setItem('krea:settings', JSON.stringify(settings)); } catch (e) {}
   }
 
+  let openSettingsFillRaf = 0;
   function openSettings() {
     U.closePopups();
-    // La ventana de Ajustes v2 (reskin) ya no usa #keymapGrid; se rellena solo si existe
-    const grid = $('keymapGrid');
-    if (grid) {
-      grid.innerHTML = '';
-      KEY_ACTIONS.forEach(([key, label]) => {
-        const row = document.createElement('label'); row.className = 'keymap-row';
-        row.innerHTML = `<span>${label}</span><input type="text" maxlength="1" data-keyaction="${key}" value="${(K.state.keymap && K.state.keymap[key]) || ''}">`;
-        grid.appendChild(row);
-      });
-    }
-    if ($('setPressureCurve')) { $('setPressureCurve').value = K.state.pressureCurve || 1; $('setPressureCurveVal').textContent = (K.state.pressureCurve || 1).toFixed(1); }
-    if ($('setGestures')) $('setGestures').checked = K.state.gestures !== false;
-    if ($('setFloating')) $('setFloating').checked = U.viewState.floatingPanels !== false;
-    if ($('setNoAnim')) $('setNoAnim').checked = document.documentElement.classList.contains('reduce-anim');
     const dlg = $('settingsDialog'); if (!dlg) return;
+    // 1) Mostrar la ventana ya; 2) rellenar controles tras el primer pintado.
     if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
-    try { window.__kreaRedrawPressure && window.__kreaRedrawPressure(); } catch (e) {}
+    if (openSettingsFillRaf) { try { cancelAnimationFrame(openSettingsFillRaf); } catch (e) {} }
+    openSettingsFillRaf = requestAnimationFrame(() => {
+      openSettingsFillRaf = 0;
+      setTimeout(() => {
+        try {
+          if (!dlg.open) return;
+          const grid = $('keymapGrid');
+          if (grid) {
+            grid.innerHTML = '';
+            KEY_ACTIONS.forEach(([key, label]) => {
+              const row = document.createElement('label'); row.className = 'keymap-row';
+              row.innerHTML = `<span>${label}</span><input type="text" maxlength="1" data-keyaction="${key}" value="${(K.state.keymap && K.state.keymap[key]) || ''}">`;
+              grid.appendChild(row);
+            });
+          }
+          if ($('setPressureCurve')) { $('setPressureCurve').value = K.state.pressureCurve || 1; $('setPressureCurveVal').textContent = (K.state.pressureCurve || 1).toFixed(1); }
+          if ($('setGestures')) $('setGestures').checked = K.state.gestures !== false;
+          if ($('setFloating')) $('setFloating').checked = U.viewState.floatingPanels !== false;
+          if ($('setNoAnim')) $('setNoAnim').checked = document.documentElement.classList.contains('reduce-anim');
+          try { window.__kreaRedrawPressure && window.__kreaRedrawPressure(); } catch (e) {}
+        } catch (e) {}
+      }, 0);
+    });
   }
 
   function bindSettings() {
