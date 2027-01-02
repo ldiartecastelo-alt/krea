@@ -60,6 +60,8 @@ copy native-engine.js
 copy react.production.min.js
 copy react-dom.production.min.js
 copy adaptive-engine.js
+copy krea-wasm.js
+copy krea-rust.wasm
 copy lang-zh.js
 cp -a "$APP_ROOT/assets" "$WEB/assets"
 krea_lang_patch_dir "$WEB"

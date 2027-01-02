@@ -223,7 +223,7 @@ for f in README.md index.html manifest.webmanifest sw.js styles.css reskin.css l
          features-transform.js features-3d.js reskin.js parity-layers.js parity-tools.js \
          parity-text.js parity-canvas.js jsQR.min.js jsQR.LICENSE.txt parity-brush-qr.js \
          pixel-art.js tablet-detect.js changelog.js parity-welcome.js native-engine.js \
-         react.production.min.js react-dom.production.min.js adaptive-engine.js lang-zh.js; do copy_src "$f"; done
+         react.production.min.js react-dom.production.min.js adaptive-engine.js lang-zh.js krea-wasm.js krea-rust.wasm; do copy_src "$f"; done
 cp -a "$APP_ROOT/assets" "$SRC_STAGE/krea/assets"
 cp -a "$APP_ROOT/tests" "$SRC_STAGE/krea/tests"
 # Empaquetadores (sin build/dist/keystore)
