@@ -11208,3 +11208,9 @@ dialog#penKeyPickerDialog::backdrop { background: rgba(0,0,0,.48); }
 #canvasStage.stage.gesturing { transition: none !important; }
 #canvasStage.stage canvas { will-change: transform; }
 @media (prefers-reduced-motion: reduce) { #canvasStage.stage { will-change: auto; } }
+
+/* Fluidez de sliders y controles táctiles */
+input[type="range"] { touch-action: none !important; -webkit-tap-highlight-color: transparent; }
+input[type="range"], input[type="range"]::-webkit-slider-thumb, input[type="range"]::-moz-range-thumb { transition: none !important; }
+input[type="range"]::-webkit-slider-thumb { will-change: transform; }
+.sidebar, .popup-panel, dialog, .sheet, .ref-window { overscroll-behavior: contain; }

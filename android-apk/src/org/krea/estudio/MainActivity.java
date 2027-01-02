@@ -983,6 +983,7 @@ public class MainActivity extends Activity {
             // Guarda el proyecto y la sesión (editor abierto) antes de pausar el WebView
             try { webView.evaluateJavascript("window.Krea&&Krea.onAppPause&&Krea.onAppPause()", null); } catch (Exception ignored) {}
             try { webView.onPause(); } catch (Exception ignored) {}
+            try { webView.pauseTimers(); } catch (Exception ignored) {}
         }
         super.onPause();
     }
@@ -991,8 +992,27 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) {
+            try { webView.resumeTimers(); } catch (Exception ignored) {}
             try { webView.onResume(); } catch (Exception ignored) {}
             try { webView.evaluateJavascript("window.Krea&&Krea.onAppResume&&Krea.onAppResume()", null); } catch (Exception ignored) {}
+        }
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (webView != null && level >= TRIM_MEMORY_RUNNING_LOW) {
+            try { webView.clearCache(false); } catch (Throwable ignored) {}
+            try { webView.freeMemory(); } catch (Throwable ignored) {}
+        }
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (webView != null) {
+            try { webView.clearCache(false); } catch (Throwable ignored) {}
+            try { webView.freeMemory(); } catch (Throwable ignored) {}
         }
     }
 

@@ -3041,6 +3041,18 @@
     if (o.blurShape && o.blurShape !== 'off') return false;
     return true;
   }
+  function wasmDirtyBox(x0, y0, x1, y1) {
+    try {
+      const r = rectFromBBox({ minX: x0, minY: y0, maxX: x1, maxY: y1 }, 4);
+      if (!r) return;
+      if (pendingAdaptiveRect) {
+        const a = pendingAdaptiveRect;
+        const nx = Math.min(a.x, r.x), ny = Math.min(a.y, r.y);
+        const mx = Math.max(a.x + a.w, r.x + r.w), my = Math.max(a.y + a.h, r.y + r.h);
+        pendingAdaptiveRect = { x: nx, y: ny, w: mx - nx, h: my - ny };
+      } else pendingAdaptiveRect = r;
+    } catch (err) {}
+  }
   function startWasmStroke(e) {
     const layer = activeLayer(), doc = state.doc, o = state.brush || {};
     const buf = window.KreaWasm.createBufferFromCanvas(layer.canvas);
@@ -3060,18 +3072,21 @@
     window.KreaWasm.stampSegment(buf, pt.x, pt.y, pt.x, pt.y, radius, color, alpha, hardness, spacing, p, p);
     const pad = radius + 3;
     window.KreaWasm.blitRect(buf, Math.floor(pt.x - pad), Math.floor(pt.y - pad), Math.ceil(pad * 2), Math.ceil(pad * 2));
-    hapticTick(8); renderComposite(); markDirty();
+    wasmDirtyBox(pt.x - pad, pt.y - pad, pt.x + pad, pt.y + pad);
+    hapticTick(8); scheduleRenderComposite(); markDirty();
   }
   function moveWasmStroke(e) {
     const s = wasmStroke; if (!s) return;
     const pt = pointFromEvent(e); const p = eventPressure(e, s.opts);
+    if (Math.hypot(pt.x - s.lastX, pt.y - s.lastY) < 0.35) return;
     window.KreaWasm.stampSegment(s.buf, s.lastX, s.lastY, pt.x, pt.y, s.radius, s.color, s.alpha, s.hardness, s.spacing, s.lastP, p);
     const pad = s.radius + 3;
     const minX = Math.floor(Math.min(s.lastX, pt.x) - pad), minY = Math.floor(Math.min(s.lastY, pt.y) - pad);
     const maxX = Math.ceil(Math.max(s.lastX, pt.x) + pad), maxY = Math.ceil(Math.max(s.lastY, pt.y) + pad);
     window.KreaWasm.blitRect(s.buf, minX, minY, maxX - minX, maxY - minY);
+    wasmDirtyBox(minX, minY, maxX, maxY);
     s.lastX = pt.x; s.lastY = pt.y; s.lastP = p;
-    renderComposite();
+    scheduleRenderComposite();
   }
   function finishWasmStroke(commit) {
     const s = wasmStroke; if (!s) return;
@@ -3081,6 +3096,7 @@
     else { try { s.layer.ctx.drawImage(s.before, 0, 0); } catch (err) {} }
     try { window.KreaWasm.free(s.buf); } catch (err) {}
     if (el.overlay) el.overlay.style.pointerEvents = '';
+    pendingAdaptiveRect = null;
     try { updateLayerThumbsDebounced(true); } catch (err) {}
     renderComposite();
   }

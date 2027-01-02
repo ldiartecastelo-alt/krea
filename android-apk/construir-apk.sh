@@ -99,7 +99,6 @@ copy parity-canvas.js
 copy jsQR.min.js
 copy jsQR.LICENSE.txt
 copy parity-brush-qr.js
-copy pixel-art.js
 copy tablet-detect.js
 copy changelog.js
 copy parity-welcome.js
