@@ -457,7 +457,7 @@
       } catch (err) { if (err && err.name !== 'AbortError') toast('No se pudo compartir'); }
     });
     $('galMoreBtn')?.addEventListener('click', (e) => { e.stopPropagation(); $('galleryMoreMenu')?.classList.toggle('hidden'); });
-    document.addEventListener('click', (e) => { if (!e.target.closest('#galleryMoreMenu,#galMoreBtn')) $('galleryMoreMenu')?.classList.add('hidden'); });
+    document.addEventListener('click', (e) => { if (e.target.closest('#galleryMoreMenu,#galMoreBtn')) return; const m = $('galleryMoreMenu'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
     $('galTrashItem')?.addEventListener('click', () => {
       $('galleryMoreMenu')?.classList.add('hidden');
       const trashBtn = $('galleryTrashBtn');
@@ -1304,7 +1304,7 @@
       }
     });
     $('refOpacity').addEventListener('input', (e) => { refImg.style.opacity = String((+e.target.value) / 100); $('refOpacityVal').textContent = e.target.value + '%'; });
-    document.addEventListener('click', (e) => { if (!e.target.closest('#refMenu,#refMoreBtn')) $('refMenu')?.classList.add('hidden'); });
+    document.addEventListener('click', (e) => { if (e.target.closest('#refMenu,#refMoreBtn')) return; const m = $('refMenu'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
     // Mover la ventana sujetando el encabezado y redimensionar en 2D desde la esquina
     let drag = null, resizing = null;
     const clampPos = (x, y) => {
@@ -2026,7 +2026,7 @@
       </div>`);
       $('layerFxBtn').addEventListener('click', () => { try { IO.openFilters(); } catch (e) { toast('No se pudieron abrir los filtros'); } });
       $('layerMoreBtn').addEventListener('click', (e) => { e.stopPropagation(); $('layerMoreMenu').classList.toggle('hidden'); });
-      document.addEventListener('click', (e) => { if (!e.target.closest('#layerMoreMenu,#layerMoreBtn')) $('layerMoreMenu')?.classList.add('hidden'); });
+      document.addEventListener('click', (e) => { if (e.target.closest('#layerMoreMenu,#layerMoreBtn')) return; const m = $('layerMoreMenu'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
       $('layerMoreMenu').addEventListener('click', (e) => {
         const b = e.target.closest('[data-lmore]'); if (!b) return; $('layerMoreMenu').classList.add('hidden');
         if (b.dataset.lmore === 'import') $('importLayerBtn')?.click();
@@ -2063,6 +2063,7 @@
   let brushLibRenderToken = 0, brushLibScrollCleanup = null;
   let brushPanelPreviewRaf = 0, brushInlinePatchRaf = 0;
   let brushLibNeedsRender = true;
+  let brushEditorInited = false;
   // Cola de miniaturas de pinceles: se dibujan por frame (presupuesto ~6 ms)
   // para que abrir el panel sea inmediato aunque haya decenas de pinceles.
   let brushRowPreviewQueue = [], brushRowPreviewRaf = 0, brushPanelPreviewTimer = 0;
@@ -3498,8 +3499,8 @@
     $('brushMoreBtn').addEventListener('click', (e) => { e.stopPropagation(); $('brushMoreMenu').classList.toggle('hidden'); });
     document.addEventListener('click', (e) => {
       if (e.target.closest('#brushMoreMenu,#brushMoreBtn,#brushHeaderMoreBtn')) return;
-      $('brushMoreMenu')?.classList.add('hidden');
-      $('brushHeaderMoreBtn')?.classList.remove('active');
+      const bm = $('brushMoreMenu'); if (bm && !bm.classList.contains('hidden')) bm.classList.add('hidden');
+      const bh = $('brushHeaderMoreBtn'); if (bh && bh.classList.contains('active')) bh.classList.remove('active');
     });
     // Los botones de archivo JSON viven en Ajustes del editor de pincel (initBrushEditor)
     $('brushImportFile').addEventListener('change', async () => {
@@ -3849,6 +3850,16 @@
     panel.querySelectorAll('canvas[data-curve-canvas]').forEach((cv) => { bindBipCurveCanvas(cv); drawBipCurveCanvas(cv, o[cv.dataset.curveCanvas]); });
     const body = panel.querySelector('.bip-body'); if (body && keepScroll) body.scrollTop = keepScroll;
   }
+  let inlineExternalRaf = 0;
+  function scheduleInlineExternalSync() {
+    if (inlineExternalRaf) return;
+    inlineExternalRaf = requestAnimationFrame(() => {
+      inlineExternalRaf = 0;
+      try { K.syncToolSliders(); } catch (e) {}
+      try { syncBrushBar({ light: true }); } catch (e) {}
+      scheduleBrushPanelPreview();
+    });
+  }
   function applyInlineBrushValue(key, raw, isCommit) {
     const o = K.currentBrushOptions(); if (!o) return;
     let v = raw;
@@ -3886,10 +3897,8 @@
       const mn = parseFloat(inp.min), mx = parseFloat(inp.max);
       inp.style.setProperty('--fill', inlineRangeFill(v * 100, mn, mx));
     }
-    try { K.syncToolSliders(); } catch (e) {}
-    try { syncBrushBar({ light: true }); } catch (e) {}
     persistBrushStateSoon();
-    scheduleBrushPanelPreview();
+    scheduleInlineExternalSync();
   }
 
   function createCustomBrushFromCurrent() {
@@ -4252,21 +4261,32 @@
       beColorMix: '%', beWetness: '%', beDragging: '%', beShadowSize: '%', beShadowAngle: '°', beShadowDistance: '%', beSpeedBlur: '%', bePressureBlur: '%', beMinSize: ' px', beMaxSize: ' px',
       bePatternScale: '%', bePatternAngle: '°', beTiltStrength: '%', beDot: '%', beJitterHue: '%', beJitterBrightness: '%',
       beTextureOpacity: '%', beTextureLowerLimit: '%', beTextureScale: '%', beTextureAngle: '°', beTextureMoving: '%' };
-    Object.entries(map).forEach(([id, suf]) => { const el = $(id), out = $(id + 'Val'); if (el && out) out.textContent = el.value + suf; });
+    Object.entries(map).forEach(([id, suf]) => { const el = $(id), out = $(id + 'Val'); if (!el || !out) return; const txt = el.value + suf; if (out.textContent !== txt) out.textContent = txt; });
     const chk = $('beLockPreview')?.checked;
     $('beLockBtn')?.classList.toggle('locked', !!chk);
-    if ($('beLockPill')) $('beLockPill').textContent = chk ? 'Vista previa bloqueada' : 'Vista previa bloqueable';
+    const lockPill = $('beLockPill'); if (lockPill) { const txt = chk ? 'Vista previa bloqueada' : 'Vista previa bloqueable'; if (lockPill.textContent !== txt) lockPill.textContent = txt; }
     // Sincronizar barra fija del pie
     const sz = +($('beSize')?.value || 24), op = +($('beOpacity')?.value || 100);
-    if ($('beFootSize')) { $('beFootSize').value = sz; $('beFootSizeVal').textContent = sz + 'px'; $('beFootSize').style.setProperty('--fill', clamp((sz - 0.3) / 219.7 * 100, 0, 100) + '%'); }
-    if ($('beFootOpacity')) { $('beFootOpacity').value = op; $('beFootOpacityVal').textContent = op + '%'; $('beFootOpacity').style.setProperty('--fill', clamp(op, 0, 100) + '%'); }
+    const fsz = $('beFootSize'); if (fsz) { if (fsz.value !== String(sz)) fsz.value = sz; const v = $('beFootSizeVal'); if (v && v.textContent !== sz + 'px') v.textContent = sz + 'px'; const fill = clamp((sz - 0.3) / 219.7 * 100, 0, 100) + '%'; if (fsz.style.getPropertyValue('--fill') !== fill) fsz.style.setProperty('--fill', fill); }
+    const fop = $('beFootOpacity'); if (fop) { if (fop.value !== String(op)) fop.value = op; const v = $('beFootOpacityVal'); if (v && v.textContent !== op + '%') v.textContent = op + '%'; const fill = clamp(op, 0, 100) + '%'; if (fop.style.getPropertyValue('--fill') !== fill) fop.style.setProperty('--fill', fill); }
   }
 
-  function drawBePreview(force) {
-    if (!force && $('beLockPreview')?.checked) return;
+  let bePreviewRaf = 0, bePreviewForce = false;
+  function drawBePreviewNow() {
     const b = readEditorBrush();
     const cv = $('bePreview'); if (cv) brushPreview(cv, b, '#f6f6f6');
     const cv2 = $('bePreviewSmall'); if (cv2) brushPreview(cv2, b, '#f6f6f6');
+  }
+  // Agrupa todas las ediciones de sliders en un solo redibujado por frame.
+  function drawBePreview(force) {
+    if (force) bePreviewForce = true;
+    if (bePreviewRaf) return;
+    bePreviewRaf = requestAnimationFrame(() => {
+      bePreviewRaf = 0;
+      const f = bePreviewForce; bePreviewForce = false;
+      if (!f && $('beLockPreview')?.checked) return;
+      drawBePreviewNow();
+    });
   }
 
   // ---------------------------------------------------------------------
@@ -6008,7 +6028,14 @@
     $('bePatternClear')?.addEventListener('click', () => { bePatternResetCanvas(); drawBePreview(false); toast('Patrón quitado'); });
   }
 
+  function ensureBrushEditorInited() {
+    if (brushEditorInited && $('brushEditorDialog')) return;
+    brushEditorInited = true;
+    try { initBrushEditor(); } catch (e) {}
+  }
+  let bePopulateRaf = 0, bePopulateTimer = 0;
   function openBrushEditor(id, builtinId) {
+    ensureBrushEditorInited();
     injectBrushEditor();
     const backLbl = document.querySelector('#beBackBtn span');
     if (backLbl) backLbl.textContent = `Pincel (${K.BRUSH_PRESETS.length + customBrushes.length})`;
@@ -6025,87 +6052,105 @@
       if (src.name === 'Pincel personalizado') src.name = 'Pincel ' + (customBrushes.length + 1);
     }
     const full = Object.assign({}, DYN_DEFAULTS, { opacity: 1, hardness: 0.8, size: 24, stabilizer: 30, category: 'Personalizado', fadeInPct: 0, fadeOutPct: 0, fadeShape: 'linear', fadeForce: true, stabMode: 'realtime' }, src);
-    beSet('beMinSize', clamp(full.minSize == null ? 0.3 : +full.minSize, 0.3, 220));
-    beSet('beMaxSize', clamp(full.maxSize == null ? 220 : +full.maxSize, full.minSize == null ? 0.3 : +full.minSize, 220));
-    if (full.blend && $('beBlend')) $('beBlend').value = full.blend;
-    beSet('beName', id ? full.name : (builtinId ? full.name : (full.name || 'Pincel personalizado')));
-    if (id) $('beName').value = full.name;
-    ['beSize', 'beOpacity', 'beHardness', 'beStab', 'beSizeStart', 'beSizeEnd', 'beOpacityStart', 'beOpacityEnd', 'beStartDuration', 'beJitterPosition', 'beJitterSize', 'beJitterOpacity', 'beScatter', 'bePressureMin', 'beOpacitySpeed', 'beThicknessSpeed', 'beFadeInPct', 'beFadeOutPct'].forEach((f) => {
-      const key = f.slice(2); const k = key.charAt(0).toLowerCase() + key.slice(1);
-      let val = full[k];
-      if (f === 'beOpacity' || f === 'beHardness') val = Math.round((val == null ? (f === 'beOpacity' ? 1 : 0.8) : val) * 100);
-      if (f === 'beSizeStart' || f === 'beSizeEnd' || f === 'beOpacityStart' || f === 'beOpacityEnd' || f === 'beStartDuration') val = full[k] == null ? 100 : full[k];
-      if (f === 'beStartDuration') val = full[k] == null ? 0 : full[k];
-      beSet(f, val);
-    });
-    // Campos cuyo id no coincide con el nombre interno (corrige estabilizador y velocidad en 0 en lugar del valor por defecto 50)
-    beSet('beStab', full.stabilizer == null ? 30 : full.stabilizer);
-    beSet('beOpacitySpeed', full.opacityToSpeed == null ? 0 : full.opacityToSpeed);
-    beSet('beThicknessSpeed', full.thicknessToSpeed == null ? 0 : full.thicknessToSpeed);
-    beSet('beAngle', full.angle == null ? 0 : full.angle);
-    beSet('beRoundness', full.roundness == null ? 70 : full.roundness);
-    beSet('beFlow', full.flow == null ? 100 : full.flow);
-    beSet('beSpacing', full.spacing == null ? 10 : full.spacing);
-    beSet('bePressureOpacity', full.pressureOpacityMin == null ? 100 : full.pressureOpacityMin);
-    beSet('beShape', full.shape || 'round'); beSet('beTexture', full.texture || 'none'); beSet('beType', full.type || 'pluma');
-    beSet('beFadeShape', full.fadeShape || 'linear'); beSet('beFadeForce', full.fadeForce !== false); beSet('bePressure', full.pressure !== false);
-    beSet('beStabMode', full.stabMode || 'realtime'); beSet('beCategory', full.category || 'Personalizado');
-    // Opciones ampliadas (desenfoque, forma, temblor, tipo ibisPaint, dinámicas y ajustes)
-    beSet('beBrushType', full.brushType || 'mono');
-    beSet('beColorMix', full.colorMix == null ? 30 : full.colorMix); beSet('beWetness', full.wetness == null ? 30 : full.wetness); beSet('beDragging', full.dragging == null ? 0 : full.dragging);
-    beSet('beShadowSize', full.shadowSize == null ? 40 : full.shadowSize); beSet('beShadowAngle', full.shadowAngle == null ? 45 : full.shadowAngle); beSet('beShadowDistance', full.shadowDistance == null ? 20 : full.shadowDistance);
-    beSet('beBlurShape', full.blurShape || 'off'); beSet('beBlurDegree', full.blurDegree || 0); beSet('beBlurStart', full.blurStart || 0); beSet('beBlurMiddle', full.blurMiddle || 0); beSet('beBlurEnd', full.blurEnd || 0); beSet('beJitterBlur', full.jitterBlur || 0);
-    beSet('bePatternOpacity', full.patternOpacity == null ? 100 : full.patternOpacity); beSet('beFollowRotation', full.followRotation === true); beSet('beAntialias', full.antialias !== false);
-    beSet('beJitterSpacing', full.jitterSpacing || 0); beSet('beJitterAngle', full.jitterAngle || 0);
-    beSet('beParticleSize', full.particleSize || 0); beSet('beParticleDensity', full.particleDensity == null ? 100 : full.particleDensity); beSet('beParticleDeviation', full.particleDeviation || 0);
-    beSet('beSpeedBlur', full.speedBlur || 0); beSet('bePressureBlur', full.pressureBlur || 0); beSet('beBlend', full.blend || 'source-over');
-    beSet('beTilt', full.tilt !== false); beSet('beTiltStrength', full.tiltStrength == null ? 60 : full.tiltStrength);
-    beSet('bePatternScale', full.patternScale == null ? 100 : full.patternScale); beSet('bePatternAngle', full.patternAngle || 0); beSet('bePatternRotate', !!full.patternRotate);
-    // Nuevos campos de las guías (Forma avanzada, Temblor, Tipo/Textura)
-    beSet('beOpacitySaturation', full.opacitySaturation !== false); beSet('beDecreaseOpacity', !!full.decreaseOpacity);
-    beSet('beDot', full.dot == null ? 0 : full.dot); beSet('beAddOpacity', !!full.addOpacity); beSet('beConstantOpacity', !!full.constantOpacity);
-    beSet('beSpacingLess3', !!full.spacingLess3); beSet('beMsaa', full.msaa !== false);
-    beSet('beBindCenter', !!full.bindCenterElliptical); beSet('beBillboardArray', !!full.billboardArray);
-    beSet('beFixedThickness', !!full.fixedThickness); beSet('beArrayPerspective', !!full.arrayPerspective); beSet('beMaxSpacing30', !!full.maxSpacing30);
-    beSet('beJitterColorMode', full.jitterColorMode || 'pattern'); beSet('beJitterHue', full.jitterHue || 0); beSet('beJitterBrightness', full.jitterBrightness || 0);
-    beSet('beJitterColorPerParticle', !!full.jitterColorPerParticle);
-    beSet('beScatterOn', (full.scatter || 0) > 0); beSet('beScatter', Math.max(1, full.scatter || 40));
-    if ($('beScatter')) $('beScatter').disabled = !($('beScatterOn')?.checked);
-    beSet('beParticleAbs', !!full.particleAbs); beSet('beAngleCenter', !!full.angleCenter);
-    beSet('beSeparateStroke', !!full.separateStroke); beSet('beSelectShadowColor', !!full.selectShadowColor);
-    beSet('beBodyColor', /^#[0-9a-f]{6}$/i.test(full.bodyColor || '') ? full.bodyColor : '#1f2937');
-    beSet('beShadowColor', /^#[0-9a-f]{6}$/i.test(full.shadowColor || '') ? full.shadowColor : '#0b0b0b');
-    beSet('beAbsoluteShadowSize', !!full.absoluteShadowSize); beSet('beApplyTextureShadow', !!full.applyTextureShadow);
-    beSet('beTextureOpacity', full.textureOpacity == null ? 100 : full.textureOpacity); beSet('beTextureLowerLimit', full.textureLowerLimit || 0);
-    beSet('beAbsoluteTextureSize', !!full.absoluteTextureSize); beSet('beTextureScale', full.textureScale == null ? 100 : full.textureScale);
-    beSet('beTextureAngle', full.textureAngle || 0); beSet('beTextureMoving', full.textureMoving || 0);
-    beSet('beTextureAA', full.textureAA !== false); beSet('beTextureInvert', !!full.textureInvert);
-    // Pestaña Tipo/Textura según herramienta (los borradores muestran «Textura», guía 118-02)
-    const isEraserEditor = K.state.tool === 'eraser';
-    $('brushEditorDialog')?.classList.toggle('be-eraser-mode', isEraserEditor);
-    const typeTabLabel = document.querySelector('#brushEditorDialog [data-be-tab="type"] span');
-    if (typeTabLabel) typeTabLabel.textContent = isEraserEditor ? 'Textura' : 'Tipo';
-    syncBeTypeUI();
-    const patData = full.patternData || '';
-    const setPatVal = (pid, v) => { const el = $(pid); if (el) el.value = v; };
-    setPatVal('bePatternData', patData);
-    setPatVal('bePatternMode', ['mono', 'color', 'texture', 'blur'].includes(full.patternMode) ? full.patternMode : 'mono');
-    setPatVal('bePatternBase', full.patternBase || '#ffffff');
-    setPatVal('bePatternSize', String(full.patternSize || 256));
-    setPatVal('bePatternTemplate', full.patternTemplate || 'light-diamond');
-    setPatVal('bePatternSource', full.patternSource || (patData ? 'created' : 'basic'));
-    setPatVal('bePatternName', full.patternName || '');
-    if ($('beTexture') && full.texture === 'custom' && !patData) $('beTexture').value = 'none';
-    else if ($('beTexture')) $('beTexture').value = full.texture || 'none';
-    beRefreshPatternTab();
-    beSet('beLockPreview', false);
+    const dlg = $('brushEditorDialog');
+    if (bePopulateRaf) { try { cancelAnimationFrame(bePopulateRaf); } catch (e) {} bePopulateRaf = 0; }
+    if (bePopulateTimer) { clearTimeout(bePopulateTimer); bePopulateTimer = 0; }
+    // Mostrar el editor al instante; los campos y la vista previa se rellenan tras el primer pintado.
     $('beHeading').textContent = id ? 'Editar pincel' : 'Nuevo pincel';
     $('beSub').textContent = id ? 'Pincel personalizado' : (builtinId ? 'A partir de un pincel básico' : 'Pincel personalizado');
-    $('beMoreMenu').classList.add('hidden');
+    $('beMoreMenu')?.classList.add('hidden');
     document.querySelectorAll('#brushEditorDialog [data-be-tab]').forEach((b) => b.classList.toggle('active', b.dataset.beTab === 'basic'));
     document.querySelectorAll('#brushEditorDialog [data-be-pane]').forEach((p) => p.classList.toggle('active', p.dataset.bePane === 'basic'));
-    refreshBeOutputs(); drawBePreview(true);
-    if (!$('brushEditorDialog').open) $('brushEditorDialog').showModal();
+    if (dlg && !dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+    const populate = () => {
+      try {
+        if (!dlg || !dlg.open) return;
+      beSet('beMinSize', clamp(full.minSize == null ? 0.3 : +full.minSize, 0.3, 220));
+      beSet('beMaxSize', clamp(full.maxSize == null ? 220 : +full.maxSize, full.minSize == null ? 0.3 : +full.minSize, 220));
+      if (full.blend && $('beBlend')) $('beBlend').value = full.blend;
+      beSet('beName', id ? full.name : (builtinId ? full.name : (full.name || 'Pincel personalizado')));
+      if (id) $('beName').value = full.name;
+      ['beSize', 'beOpacity', 'beHardness', 'beStab', 'beSizeStart', 'beSizeEnd', 'beOpacityStart', 'beOpacityEnd', 'beStartDuration', 'beJitterPosition', 'beJitterSize', 'beJitterOpacity', 'beScatter', 'bePressureMin', 'beOpacitySpeed', 'beThicknessSpeed', 'beFadeInPct', 'beFadeOutPct'].forEach((f) => {
+        const key = f.slice(2); const k = key.charAt(0).toLowerCase() + key.slice(1);
+        let val = full[k];
+        if (f === 'beOpacity' || f === 'beHardness') val = Math.round((val == null ? (f === 'beOpacity' ? 1 : 0.8) : val) * 100);
+        if (f === 'beSizeStart' || f === 'beSizeEnd' || f === 'beOpacityStart' || f === 'beOpacityEnd' || f === 'beStartDuration') val = full[k] == null ? 100 : full[k];
+        if (f === 'beStartDuration') val = full[k] == null ? 0 : full[k];
+        beSet(f, val);
+      });
+      // Campos cuyo id no coincide con el nombre interno (corrige estabilizador y velocidad en 0 en lugar del valor por defecto 50)
+      beSet('beStab', full.stabilizer == null ? 30 : full.stabilizer);
+      beSet('beOpacitySpeed', full.opacityToSpeed == null ? 0 : full.opacityToSpeed);
+      beSet('beThicknessSpeed', full.thicknessToSpeed == null ? 0 : full.thicknessToSpeed);
+      beSet('beAngle', full.angle == null ? 0 : full.angle);
+      beSet('beRoundness', full.roundness == null ? 70 : full.roundness);
+      beSet('beFlow', full.flow == null ? 100 : full.flow);
+      beSet('beSpacing', full.spacing == null ? 10 : full.spacing);
+      beSet('bePressureOpacity', full.pressureOpacityMin == null ? 100 : full.pressureOpacityMin);
+      beSet('beShape', full.shape || 'round'); beSet('beTexture', full.texture || 'none'); beSet('beType', full.type || 'pluma');
+      beSet('beFadeShape', full.fadeShape || 'linear'); beSet('beFadeForce', full.fadeForce !== false); beSet('bePressure', full.pressure !== false);
+      beSet('beStabMode', full.stabMode || 'realtime'); beSet('beCategory', full.category || 'Personalizado');
+      // Opciones ampliadas (desenfoque, forma, temblor, tipo ibisPaint, dinámicas y ajustes)
+      beSet('beBrushType', full.brushType || 'mono');
+      beSet('beColorMix', full.colorMix == null ? 30 : full.colorMix); beSet('beWetness', full.wetness == null ? 30 : full.wetness); beSet('beDragging', full.dragging == null ? 0 : full.dragging);
+      beSet('beShadowSize', full.shadowSize == null ? 40 : full.shadowSize); beSet('beShadowAngle', full.shadowAngle == null ? 45 : full.shadowAngle); beSet('beShadowDistance', full.shadowDistance == null ? 20 : full.shadowDistance);
+      beSet('beBlurShape', full.blurShape || 'off'); beSet('beBlurDegree', full.blurDegree || 0); beSet('beBlurStart', full.blurStart || 0); beSet('beBlurMiddle', full.blurMiddle || 0); beSet('beBlurEnd', full.blurEnd || 0); beSet('beJitterBlur', full.jitterBlur || 0);
+      beSet('bePatternOpacity', full.patternOpacity == null ? 100 : full.patternOpacity); beSet('beFollowRotation', full.followRotation === true); beSet('beAntialias', full.antialias !== false);
+      beSet('beJitterSpacing', full.jitterSpacing || 0); beSet('beJitterAngle', full.jitterAngle || 0);
+      beSet('beParticleSize', full.particleSize || 0); beSet('beParticleDensity', full.particleDensity == null ? 100 : full.particleDensity); beSet('beParticleDeviation', full.particleDeviation || 0);
+      beSet('beSpeedBlur', full.speedBlur || 0); beSet('bePressureBlur', full.pressureBlur || 0); beSet('beBlend', full.blend || 'source-over');
+      beSet('beTilt', full.tilt !== false); beSet('beTiltStrength', full.tiltStrength == null ? 60 : full.tiltStrength);
+      beSet('bePatternScale', full.patternScale == null ? 100 : full.patternScale); beSet('bePatternAngle', full.patternAngle || 0); beSet('bePatternRotate', !!full.patternRotate);
+      // Nuevos campos de las guías (Forma avanzada, Temblor, Tipo/Textura)
+      beSet('beOpacitySaturation', full.opacitySaturation !== false); beSet('beDecreaseOpacity', !!full.decreaseOpacity);
+      beSet('beDot', full.dot == null ? 0 : full.dot); beSet('beAddOpacity', !!full.addOpacity); beSet('beConstantOpacity', !!full.constantOpacity);
+      beSet('beSpacingLess3', !!full.spacingLess3); beSet('beMsaa', full.msaa !== false);
+      beSet('beBindCenter', !!full.bindCenterElliptical); beSet('beBillboardArray', !!full.billboardArray);
+      beSet('beFixedThickness', !!full.fixedThickness); beSet('beArrayPerspective', !!full.arrayPerspective); beSet('beMaxSpacing30', !!full.maxSpacing30);
+      beSet('beJitterColorMode', full.jitterColorMode || 'pattern'); beSet('beJitterHue', full.jitterHue || 0); beSet('beJitterBrightness', full.jitterBrightness || 0);
+      beSet('beJitterColorPerParticle', !!full.jitterColorPerParticle);
+      beSet('beScatterOn', (full.scatter || 0) > 0); beSet('beScatter', Math.max(1, full.scatter || 40));
+      if ($('beScatter')) $('beScatter').disabled = !($('beScatterOn')?.checked);
+      beSet('beParticleAbs', !!full.particleAbs); beSet('beAngleCenter', !!full.angleCenter);
+      beSet('beSeparateStroke', !!full.separateStroke); beSet('beSelectShadowColor', !!full.selectShadowColor);
+      beSet('beBodyColor', /^#[0-9a-f]{6}$/i.test(full.bodyColor || '') ? full.bodyColor : '#1f2937');
+      beSet('beShadowColor', /^#[0-9a-f]{6}$/i.test(full.shadowColor || '') ? full.shadowColor : '#0b0b0b');
+      beSet('beAbsoluteShadowSize', !!full.absoluteShadowSize); beSet('beApplyTextureShadow', !!full.applyTextureShadow);
+      beSet('beTextureOpacity', full.textureOpacity == null ? 100 : full.textureOpacity); beSet('beTextureLowerLimit', full.textureLowerLimit || 0);
+      beSet('beAbsoluteTextureSize', !!full.absoluteTextureSize); beSet('beTextureScale', full.textureScale == null ? 100 : full.textureScale);
+      beSet('beTextureAngle', full.textureAngle || 0); beSet('beTextureMoving', full.textureMoving || 0);
+      beSet('beTextureAA', full.textureAA !== false); beSet('beTextureInvert', !!full.textureInvert);
+      // Pestaña Tipo/Textura según herramienta (los borradores muestran «Textura», guía 118-02)
+      const isEraserEditor = K.state.tool === 'eraser';
+      $('brushEditorDialog')?.classList.toggle('be-eraser-mode', isEraserEditor);
+      const typeTabLabel = document.querySelector('#brushEditorDialog [data-be-tab="type"] span');
+      if (typeTabLabel) typeTabLabel.textContent = isEraserEditor ? 'Textura' : 'Tipo';
+      syncBeTypeUI();
+      const patData = full.patternData || '';
+      const setPatVal = (pid, v) => { const el = $(pid); if (el) el.value = v; };
+      setPatVal('bePatternData', patData);
+      setPatVal('bePatternMode', ['mono', 'color', 'texture', 'blur'].includes(full.patternMode) ? full.patternMode : 'mono');
+      setPatVal('bePatternBase', full.patternBase || '#ffffff');
+      setPatVal('bePatternSize', String(full.patternSize || 256));
+      setPatVal('bePatternTemplate', full.patternTemplate || 'light-diamond');
+      setPatVal('bePatternSource', full.patternSource || (patData ? 'created' : 'basic'));
+      setPatVal('bePatternName', full.patternName || '');
+      if ($('beTexture') && full.texture === 'custom' && !patData) $('beTexture').value = 'none';
+      else if ($('beTexture')) $('beTexture').value = full.texture || 'none';
+      beRefreshPatternTab();
+      beSet('beLockPreview', false);
+      $('beHeading').textContent = id ? 'Editar pincel' : 'Nuevo pincel';
+      $('beSub').textContent = id ? 'Pincel personalizado' : (builtinId ? 'A partir de un pincel básico' : 'Pincel personalizado');
+      $('beMoreMenu').classList.add('hidden');
+      document.querySelectorAll('#brushEditorDialog [data-be-tab]').forEach((b) => b.classList.toggle('active', b.dataset.beTab === 'basic'));
+      document.querySelectorAll('#brushEditorDialog [data-be-pane]').forEach((p) => p.classList.toggle('active', p.dataset.bePane === 'basic'));
+      refreshBeOutputs(); drawBePreview(true);
+      } catch (e) {}
+    };
+    bePopulateRaf = requestAnimationFrame(() => {
+      bePopulateRaf = 0;
+      bePopulateTimer = setTimeout(() => { bePopulateTimer = 0; populate(); }, 0);
+    });
   }
 
   // Iconos en las pestañas del editor completo (misma estética que el panel inline)
@@ -6283,7 +6328,7 @@
       refreshBeOutputs(); drawBePreview(true); toast('Valores del pincel restablecidos');
     });
     $('beMoreBtn').addEventListener('click', (e) => { e.stopPropagation(); $('beMoreMenu').classList.toggle('hidden'); });
-    document.addEventListener('click', (e) => { if (!e.target.closest('#beMoreMenu,#beMoreBtn')) $('beMoreMenu')?.classList.add('hidden'); });
+    document.addEventListener('click', (e) => { if (e.target.closest('#beMoreMenu,#beMoreBtn')) return; const m = $('beMoreMenu'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
     $('beMoreMenu').addEventListener('click', (e) => {
       const b = e.target.closest('[data-beact]'); if (!b) return;
       const act = b.dataset.beact; $('beMoreMenu').classList.add('hidden');
@@ -6307,7 +6352,6 @@
 
   function initBrushes() {
     injectBrushLibrary();
-    initBrushEditor();
     initBrushLongPress();
     restoreBrushState();
     // Guardar el estado del pincel cuando se tocan sus controles (tira rápida, panel, estabilizador…)
@@ -7324,11 +7368,11 @@
     // Botones del selector de herramientas que faltaban por conectar
     $('paletteCanvasBtn')?.addEventListener('click', () => {
       try { K.closeToolPalette && K.closeToolPalette(); } catch (e) {}
-      setTimeout(() => { try { IO.openCanvasDialog(); } catch (e) { toast('No se pudo abrir Configuración de lienzo'); } }, 40);
+      try { IO.openCanvasDialog(); } catch (e) { toast('No se pudo abrir Configuración de lienzo'); }
     });
     $('paletteMangaBtn')?.addEventListener('click', () => {
       try { K.closeToolPalette && K.closeToolPalette(); } catch (e) {}
-      setTimeout(() => { try { openMangaConfig(); } catch (e) { toast('No se pudo abrir la configuración de manga'); } }, 40);
+      try { openMangaConfig(); } catch (e) { toast('No se pudo abrir la configuración de manga'); }
     });
     $('paletteBlurBtn')?.addEventListener('click', () => {
       try { K.closeToolPalette && K.closeToolPalette(); } catch (e) {}
@@ -7372,7 +7416,7 @@
       setTimeout(syncPaletteToolState, 0);
     });
     // Sonido opcional de interfaz en clics de botones (muy suave, sintetizado localmente)
-    document.addEventListener('click', (e) => { if (e.target.closest('button')) playUiTick(); }, true);
+    document.addEventListener('click', (e) => { if (settings.sound && e.target.closest && e.target.closest('button')) playUiTick(); }, true);
     // Nota de privacidad local en el menú de inicio
     const foot = document.querySelector('.home-foot');
     if (foot) foot.textContent = 'Krea · 100 % local';
@@ -7558,7 +7602,7 @@
         styleMenu.style.top = Math.round(Math.max(8, top)) + 'px';
         styleMenu.style.right = 'auto';
       };
-      const closeStyleMenu = () => { styleMenu?.classList.add('hidden'); styleBtn?.setAttribute('aria-expanded', 'false'); };
+      const closeStyleMenu = () => { if (styleMenu && !styleMenu.classList.contains('hidden')) styleMenu.classList.add('hidden'); if (styleBtn && styleBtn.getAttribute('aria-expanded') !== 'false') styleBtn.setAttribute('aria-expanded', 'false'); };
       styleBtn?.addEventListener('click', (e) => {
         e.stopPropagation(); if (!styleMenu) return;
         if (styleMenu.classList.contains('hidden')) {
@@ -7573,6 +7617,7 @@
         syncStyleUI(); closeStyleMenu();
       });
       document.addEventListener('click', (e) => {
+        if (!styleMenu || styleMenu.classList.contains('hidden')) return;
         if (e.target.closest && e.target.closest('#colorStyleMenu, #colorStyleBtn')) return;
         closeStyleMenu();
       });

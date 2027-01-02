@@ -881,12 +881,22 @@
     if (!force && now - speedLastCapture < 300) return;
     speedLastCapture = now;
     try {
-      const full = K.composeDocumentCanvas(doc.width, doc.height, { overrideBg: doc.background || '#ffffff' });
+      // Componer directamente en el tamaño reducido (480 px): antes se creaba un
+      // lienzo del documento completo y se codificaba JPEG tras cada trazo, lo que
+      // provocaba un tirón periódico (toDataURL de varios megapíxeles).
       const maxW = 480; const sc = Math.min(1, maxW / doc.width);
-      const c = K.createCanvas(Math.max(1, Math.round(doc.width * sc)), Math.max(1, Math.round(doc.height * sc)));
-      c.getContext('2d').drawImage(full, 0, 0, c.width, c.height);
-      speedFrames.push({ dataURL: c.toDataURL('image/jpeg', 0.74), t: now, step: K.state.undoStack.length });
-      if (speedFrames.length > 180) speedFrames.splice(0, speedFrames.length - 180);
+      const tw = Math.max(1, Math.round(doc.width * sc)), th = Math.max(1, Math.round(doc.height * sc));
+      const c = K.createCanvas(tw, th);
+      const cx = c.getContext('2d');
+      cx.imageSmoothingEnabled = true;
+      try {
+        K.paintDocument(cx, tw, th, { includeBackground: true, overrideBg: doc.background || '#ffffff' });
+      } catch (e) {
+        const full = K.composeDocumentCanvas(doc.width, doc.height, { overrideBg: doc.background || '#ffffff' });
+        cx.drawImage(full, 0, 0, tw, th);
+      }
+      speedFrames.push({ dataURL: c.toDataURL('image/jpeg', 0.72), t: now, step: K.state.undoStack.length });
+      if (speedFrames.length > 140) speedFrames.splice(0, speedFrames.length - 140);
     } catch (e) {}
   }
 
@@ -997,7 +1007,11 @@
     $('speedRange')?.addEventListener('input', (e) => { stopSpeedPlay(); speedIndex = +e.target.value || 0; drawSpeedFrame(speedIndex); });
     $('speedExportBtn')?.addEventListener('click', exportSpeedpaint);
     $('speedpaintDialog')?.addEventListener('close', stopSpeedPlay);
-    document.addEventListener('krea:history', () => { setTimeout(() => captureSpeedFrame(), 40); });
+    document.addEventListener('krea:history', () => {
+      // Diferido a tiempo libre para no interrumpir el trazo ni el gesto.
+      if (typeof window.requestIdleCallback === 'function') { try { window.requestIdleCallback(() => captureSpeedFrame(), { timeout: 1600 }); return; } catch (e) {} }
+      setTimeout(() => captureSpeedFrame(), 120);
+    });
     setTimeout(() => { if (K.state.doc) captureSpeedFrame(true); }, 1400);
     // Capturar también al abrir el editor desde inicio
     $('homeContinueBtn')?.addEventListener('click', () => setTimeout(() => captureSpeedFrame(true), 400));

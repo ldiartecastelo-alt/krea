@@ -323,8 +323,8 @@
       setAuto(true);
       lastAutoAt = 0;
       refreshDrivePage();
-      toast('Cuenta de Google conectada · copias automáticas activadas');
-      scheduleAutoBackup(1200);
+      toast('Cuenta de Google conectada · respaldo automático al salir');
+      lastAutoAt = 0;
       return true;
     } catch (e) {
       console.warn('[KreaDrive] conexión:', e);
@@ -1090,7 +1090,8 @@
   async function flushAutoBackup() {
     if (!autoEnabled() || busy || syncing || !autoSourceReady()) return;
     const now = Date.now();
-    if (now - lastFlushAt < 12000) return;
+    // Evita duplicar el mismo evento de salida (visibilitychange + onPause).
+    if (now - lastFlushAt < 1200) return;
     lastFlushAt = now;
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
     try { await backupNow({ auto: true }); } catch (e) {}
@@ -1128,8 +1129,8 @@
         setAuto(true);
         lastAutoAt = 0;
         updatePageHeader();
-        toast('Cuenta de Google conectada · copias automáticas activadas');
-        scheduleAutoBackup(900);
+        toast('Cuenta de Google conectada · respaldo automático al salir');
+        lastAutoAt = 0;
         refreshDriveList();
       } else if (!folder && before) {
         if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
@@ -1174,11 +1175,10 @@
         });
       }
     } catch (e) {}
-    document.addEventListener('krea:project-saved', (e) => {
-      if (!autoEnabled()) return;
-      const silent = !!(e && e.detail && e.detail.silent);
-      scheduleAutoBackup(silent ? 10000 : 1200);
-    });
+    // El respaldo automático en Drive solo se lanza al salir de la app
+    // (Krea.onAppPause / visibilitychange hidden -> flushAutoBackup).
+    document.addEventListener('krea:project-saved', () => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lastFlushAt = 0; });
     document.addEventListener('krea:drive-backup', () => { if (pageOpen) refreshDriveList(); });
     // Cerrar menús de tarjeta al tocar fuera
     document.addEventListener('pointerdown', (e) => {

@@ -139,6 +139,23 @@
   let stroke = null;
   let wasmStroke = null;
   let wasmBufCache = null;
+  const wasmTilePool = new Map();
+  function wasmAcquireTile(tw, th) {
+    const k = tw + 'x' + th; const arr = wasmTilePool.get(k);
+    if (arr && arr.length) return arr.pop();
+    return new ImageData(new Uint8ClampedArray(tw * th * 4), tw, th);
+  }
+  function wasmReleaseTiles(s) {
+    try {
+      if (!s || !s.beforeTiles) return;
+      s.beforeTiles.forEach((t) => {
+        const k = t.tw + 'x' + t.th; let arr = wasmTilePool.get(k);
+        if (!arr) { arr = []; wasmTilePool.set(k, arr); }
+        if (arr.length < 192) arr.push(t.data);
+      });
+      s.beforeTiles.clear();
+    } catch (e) {}
+  }
   let fastStroke = null, fastOverlay = null, fastOverlayCtx = null, fastOverlayRaf = 0;
   let lasso = null;
   let hoverPoint = null;
@@ -950,19 +967,33 @@
       smartShape: !!state.smartShape, updatedAt: Date.now()
     });
   }
+  let lastExitFlushAt = 0;
+  function flushOnExit() {
+    const now = performance.now();
+    if (now - lastExitFlushAt < 1500) return;
+    lastExitFlushAt = now;
+    if (state.dirty && state.doc) { try { saveProject(true); } catch (e) {} }
+    // El respaldo en Google Drive se guarda SOLO al salir (no en cada edición).
+    try { if (window.KreaDrive && typeof KreaDrive.flushAutoBackup === 'function') KreaDrive.flushAutoBackup(); } catch (e) {}
+  }
   function onAppPause() {
     try { cancelPendingTouch(); } catch (e) {}
     if (fastStroke) { try { finishFastStroke(); } catch (e) { cancelFastStroke(); } }
     if (stroke) { try { finishStroke(); } catch (e) { stroke = null; } }
     persistSession();
-    if (state.dirty && state.doc) { try { saveProject(true); } catch (e) {} }
-    try { if (window.KreaDrive && typeof KreaDrive.flushAutoBackup === 'function') KreaDrive.flushAutoBackup(); } catch (e) {}
+    flushOnExit();
   }
+  let appResumeRaf = 0;
   function onAppResume() {
     try { cancelPendingTouch(); } catch (e) {}
-    requestAnimationFrame(() => { try { fitCanvas(); renderComposite(); renderOverlay(); } catch (e) {} });
-    setTimeout(() => { try { fitCanvas(); renderComposite(); } catch (e) {} }, 160);
-    setTimeout(() => { try { fitCanvas(); renderComposite(); } catch (e) {} }, 500);
+    lastExitFlushAt = 0;
+    // Al volver a la app basta un repintado; el tamaño lo vigila el ResizeObserver.
+    if (appResumeRaf) { try { cancelAnimationFrame(appResumeRaf); } catch (e) {} }
+    appResumeRaf = requestAnimationFrame(() => {
+      appResumeRaf = 0;
+      try { renderComposite(); renderOverlay(); } catch (e) {}
+      try { scheduleWasmPrewarm(450); } catch (e) {}
+    });
   }
   // Botón Atrás de Android / navegador: cierra diálogos, paneles y menús; nunca sale de la app
   function handleBack() {
@@ -2326,7 +2357,11 @@
     if (el.quickStrip) el.quickStrip.classList.toggle('hidden', !isPaint);
     if (isPaint) syncToolSliders(); else syncQuickControls();
     hoverPoint = null;
-    renderOverlay();
+    // Solo repintar el overlay si hay selección/trazo/forma/vector o herramientas con overlay propio.
+    if (state.selection || state.selectionOverlay || lasso || rectSelect || shapeDraft || vectorEdit.on ||
+        tool === 'text' || oldTool === 'text' || tool === 'transform' || oldTool === 'transform') {
+      renderOverlay();
+    }
   }
 
   function adjustBrushSize(delta) {
@@ -3133,7 +3168,7 @@
           if (tw <= 0 || th <= 0) continue;
           const key = tx + ',' + ty;
           if (s.beforeTiles.has(key)) continue;
-          const img = window.KreaWasm.copyRectToImageData(s.buf, tx, ty, tw, th);
+          const img = window.KreaWasm.copyRectToImageData(s.buf, tx, ty, tw, th, wasmAcquireTile(tw, th));
           if (img) s.beforeTiles.set(key, { tx, ty, tw, th, data: img });
         }
       }
@@ -3151,26 +3186,26 @@
   // previos desde WASM, sube a la capa solo la unión sucia y repinta esa zona.
   function flushWasmStrokeFrame(s, render) {
     if (!s) return;
-    const q = s.queue;
-    if (q && q.length) {
+    const qx = s.qx, qy = s.qy, qp = s.qp;
+    if (qx && qx.length) {
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       const pad = s.radius + 3;
       let px = s.lastX, py = s.lastY;
-      for (let i = 0; i < q.length; i++) {
-        const pt = q[i];
-        const x0 = Math.min(px, pt.x) - pad, y0 = Math.min(py, pt.y) - pad;
-        const x1 = Math.max(px, pt.x) + pad, y1 = Math.max(py, pt.y) + pad;
+      for (let i = 0; i < qx.length; i++) {
+        const nx = qx[i], ny = qy[i];
+        const x0 = Math.min(px, nx) - pad, y0 = Math.min(py, ny) - pad;
+        const x1 = Math.max(px, nx) + pad, y1 = Math.max(py, ny) + pad;
         if (x0 < minX) minX = x0; if (y0 < minY) minY = y0;
         if (x1 > maxX) maxX = x1; if (y1 > maxY) maxY = y1;
-        px = pt.x; py = pt.y;
+        px = nx; py = ny;
       }
       wasmRememberBeforeBuf(s, minX, minY, maxX, maxY);
-      for (let i = 0; i < q.length; i++) {
-        const pt = q[i];
-        window.KreaWasm.stampSegment(s.buf, s.lastX, s.lastY, pt.x, pt.y, s.radius, s.color, s.alpha, s.hardness, s.spacing, s.lastP, pt.p);
-        s.lastX = pt.x; s.lastY = pt.y; s.lastP = pt.p;
+      for (let i = 0; i < qx.length; i++) {
+        const nx = qx[i], ny = qy[i], np = qp[i];
+        window.KreaWasm.stampSegment(s.buf, s.lastX, s.lastY, nx, ny, s.radius, s.color, s.alpha, s.hardness, s.spacing, s.lastP, np);
+        s.lastX = nx; s.lastY = ny; s.lastP = np;
       }
-      s.queue.length = 0;
+      qx.length = 0; qy.length = 0; qp.length = 0;
       wasmMergeDirty(s, minX, minY, maxX, maxY);
     }
     if (s.dirty) {
@@ -3213,7 +3248,7 @@
       id: e.pointerId, layer, buf, beforeTiles: new Map(),
       bbox: { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
       lastX: pt.x, lastY: pt.y, lastP: p, radius, color, alpha, hardness, spacing, opts: o,
-      queue: [], dirty: null, raf: 0
+      qx: [], qy: [], qp: [], dirty: null, raf: 0
     };
     wasmStroke = s;
     activePointerId = e.pointerId;
@@ -3231,16 +3266,17 @@
     const s = wasmStroke; if (!s) return;
     const rawCo = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
     const list = (rawCo && rawCo.length) ? rawCo : [e];
+    const qx = s.qx, qy = s.qy, qp = s.qp;
     for (let i = 0; i < list.length; i++) {
       const ev = list[i];
       const pt = pointFromEvent(ev);
       const p = eventPressure(ev, s.opts);
-      const lx = s.queue.length ? s.queue[s.queue.length - 1].x : s.lastX;
-      const ly = s.queue.length ? s.queue[s.queue.length - 1].y : s.lastY;
+      const lx = qx.length ? qx[qx.length - 1] : s.lastX;
+      const ly = qy.length ? qy[qy.length - 1] : s.lastY;
       if (Math.hypot(pt.x - lx, pt.y - ly) < 0.35) continue;
-      s.queue.push({ x: pt.x, y: pt.y, p });
+      qx.push(pt.x); qy.push(pt.y); qp.push(p);
     }
-    if (s.queue.length) wasmStrokeSchedule(s);
+    if (qx.length) wasmStrokeSchedule(s);
   }
   function finishWasmStroke(commit) {
     const s = wasmStroke; if (!s) return;
@@ -3287,6 +3323,7 @@
         pendingAdaptiveRect = rectFromBBox(b, 4);
       }
     }
+    wasmReleaseTiles(s);
     if (el.overlay) el.overlay.style.pointerEvents = '';
     try { updateLayerThumbsDebounced(true); } catch (err) {}
     renderComposite();
@@ -4561,12 +4598,14 @@
       // el tacto no inicia trazos (evita marcas de la mano al dibujar con tableta).
       if (state.penDetected && (state.palmRejection !== false || performance.now() - lastPenAt < 1800)) return;
       if (performance.now() - lastPenAt < 320) return;
+      if (touchPoints.has(e.pointerId)) return;
       touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() });
       if (touchPoints.size >= 2) {
         // Pellizco: se descarta por completo cualquier trazo/toque pendiente del primer dedo
         cancelPendingTouch();
         if (fastStroke) { cancelFastStroke(); activePointerId = null; }
         let hadLive = false;
+        if (wasmStroke) { finishWasmStroke(false); hadLive = true; }
         if (stroke) {
           const s = stroke; stroke = null; hadLive = true; cancelStrokePump();
           try { s.drawCtx.restore(); } catch (err) {}
@@ -4603,7 +4642,14 @@
       }
       if (touchGesture && touchGesture.active) return;
       if (performance.now() - lastTouchGestureAt < 160) return; // transición tras un pellizco
-      // Pincel: sin espera de 55 ms; si llega un segundo dedo el trazo rápido se descarta sin manchar.
+      // Pincel simple: empieza a pintar YA (sin espera de 55 ms ni zona muerta de 4 px).
+      if (state.tool === 'brush' && canWasmStroke(e)) {
+        e.preventDefault();
+        try { el.view.setPointerCapture(e.pointerId); } catch (err) {}
+        startWasmStroke(e);
+        return;
+      }
+      // Otros trazos: sin espera de 55 ms; si llega un segundo dedo se descarta sin manchar.
       if (canFastStroke(e)) { e.preventDefault(); startFastStroke(e); return; }
       // Un solo dedo (otras herramientas): espera breve para distinguir toque/trazo de pellizco
       if (pendingTouch) { if (pendingTouch.timer) clearTimeout(pendingTouch.timer); }
@@ -7167,6 +7213,10 @@
       const t = e.target;
       if (!(t && t.closest)) return;
       const onCanvas = !!(t.closest('#viewCanvas, #canvasStage, .stage-wrap'));
+      const tpEl = $('toolPalette');
+      const sidebarOpened = isPanelOpen();
+      const tpOpened = !!(tpEl && tpEl.classList.contains('open'));
+      if (!sidebarOpened && !tpOpened && !onCanvas) return;
       // La ventana de Color NUNCA se cierra automáticamente al pulsar el lienzo, dibujar,
       // trazar ni abrir menús: solo con su botón/toggle (igual que la ventana de referencia).
       // Paneles Pincel/Capas: se cierran al pulsar fuera sin afectar a la ventana de Color.
@@ -7337,7 +7387,8 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') clearSpace(); });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && state.dirty && state.doc) { saveProject(true); try { if (window.KreaDrive && typeof KreaDrive.flushAutoBackup === 'function') KreaDrive.flushAutoBackup(); } catch (e) {} }
+      if (document.visibilityState === 'hidden') { try { flushOnExit(); } catch (e) {} }
+      else { lastExitFlushAt = 0; }
     });
 
     window.addEventListener('keydown', (e) => {

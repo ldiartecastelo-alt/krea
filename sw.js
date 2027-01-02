@@ -1,13 +1,13 @@
 /* Krea · Service Worker local/offline (propio, sin dependencias) */
-const CACHE_NAME = 'krea-offline-v371';
+const CACHE_NAME = 'krea-offline-v375';
 const CORE = [
   './', './index.html',
-  './styles.css?v=371', './reskin.css?v=371', './layout.css?v=371',
-  './android/layout.css?v=371', './tablet/layout.css?v=371', './desktop/layout.css?v=371',
-  './android-bridge.js?v=371', './qrcode.min.js?v=371', './app.js?v=371', './features.js?v=371', './features-io.js?v=371', './drive-config.js?v=371', './drive-backup.js?v=371',
-  './features-special.js?v=371', './features-transform.js?v=371', './features-3d.js?v=371',
-  './reskin.js?v=371', './parity-layers.js?v=371', './parity-tools.js?v=371', './parity-text.js?v=371',
-  './parity-canvas.js?v=371', './jsQR.min.js?v=371', './parity-brush-qr.js?v=371', './tablet-detect.js?v=371', './changelog.js?v=371', './parity-welcome.js?v=371', './native-engine.js?v=371', './react.production.min.js?v=371', './react-dom.production.min.js?v=371', './adaptive-engine.js?v=371', './lang-zh.js?v=371', './krea-wasm.js?v=371', './krea-rust.wasm',
+  './styles.css?v=375', './reskin.css?v=375', './layout.css?v=375',
+  './android/layout.css?v=375', './tablet/layout.css?v=375', './desktop/layout.css?v=375',
+  './android-bridge.js?v=375', './qrcode.min.js?v=375', './app.js?v=375', './features.js?v=375', './features-io.js?v=375', './drive-config.js?v=375', './drive-backup.js?v=375',
+  './features-special.js?v=375', './features-transform.js?v=375', './features-3d.js?v=375',
+  './reskin.js?v=375', './parity-layers.js?v=375', './parity-tools.js?v=375', './parity-text.js?v=375',
+  './parity-canvas.js?v=375', './jsQR.min.js?v=375', './parity-brush-qr.js?v=375', './tablet-detect.js?v=375', './changelog.js?v=375', './parity-welcome.js?v=375', './native-engine.js?v=375', './react.production.min.js?v=375', './react-dom.production.min.js?v=375', './adaptive-engine.js?v=375', './lang-zh.js?v=375', './krea-wasm.js?v=375', './krea-rust.wasm',
   './manifest.webmanifest', './assets/logo.png', './assets/logo-32.png', './assets/logo-48.png',
   './assets/logo-192.png', './assets/favicon.ico', './assets/sRGB.icc',
   './assets/ranking/rank-1.jpg', './assets/ranking/rank-2.jpg', './assets/ranking/rank-3.jpg', './assets/ranking/rank-4.jpg',

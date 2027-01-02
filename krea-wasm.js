@@ -70,14 +70,18 @@
       return true;
     } catch (e) { return false; }
   };
-  api.copyRectToImageData = function (buf, x, y, w, h) {
+  api.copyRectToImageData = function (buf, x, y, w, h, target) {
     if (!wasm || !buf || !buf.ptr) return null;
     try {
       x = Math.max(0, x | 0); y = Math.max(0, y | 0);
       w = Math.min(buf.width - x, Math.max(0, w | 0)); h = Math.min(buf.height - y, Math.max(0, h | 0));
       if (w <= 0 || h <= 0) return null;
       const src = new Uint8ClampedArray(wasm.memory.buffer, buf.ptr, buf.len);
-      const out = new Uint8ClampedArray(w * h * 4);
+      let img = target;
+      if (!img || img.width !== w || img.height !== h || !img.data || img.data.length !== w * h * 4) {
+        img = new ImageData(new Uint8ClampedArray(w * h * 4), w, h);
+      }
+      const out = img.data;
       const rowBytes = buf.width * 4, copyBytes = w * 4;
       if (x === 0 && w === buf.width) {
         const si = y * rowBytes;
@@ -88,7 +92,7 @@
           out.set(src.subarray(si, si + copyBytes), row * copyBytes);
         }
       }
-      return new ImageData(out, w, h);
+      return img;
     } catch (e) { return null; }
   };
   api.blitAll = function (buf) { return buf ? api.blitRect(buf, 0, 0, buf.width, buf.height) : false; };

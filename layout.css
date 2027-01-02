@@ -11302,3 +11302,13 @@ dialog.krea-fast.krea-fast-center[open] {
   content-visibility: auto;
   contain-intrinsic-size: auto 280px;
 }
+
+/* Respuesta táctil inmediata en botones y controles (Android/WebView) */
+button, .btn, .icon-btn, .bottom-btn, .palette-item, .sheet-tab,
+.brush-row, .filter-btn, .layer-item, .brush-circle, .rail-btn,
+.brush-cat, .brush-folder-chip, [role="button"] {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: none !important;
+  animation: none !important;
+}
