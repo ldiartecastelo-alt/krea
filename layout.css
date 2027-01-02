@@ -11214,3 +11214,33 @@ input[type="range"] { touch-action: none !important; -webkit-tap-highlight-color
 input[type="range"], input[type="range"]::-webkit-slider-thumb, input[type="range"]::-moz-range-thumb { transition: none !important; }
 input[type="range"]::-webkit-slider-thumb { will-change: transform; }
 .sidebar, .popup-panel, dialog, .sheet, .ref-window { overscroll-behavior: contain; }
+
+/* =====================================================================
+   FLUIDEZ PERCIBIDA: menús, diálogos y paneles sin animaciones lentas
+   ni backdrop-filter costoso en Android/WebView (la latencia se nota ahí,
+   no en el contador de FPS).
+   ===================================================================== */
+.popup-panel, .popup-panel.open, .popup-panel * ,
+.sidebar, .sidebar *, .sheet, .sheet *, .sheet-body,
+dialog, .dialog, .dialog *, .dialog-body, .dialog-foot,
+.back-menu, .back-menu *, .tool-palette, .tool-palette *,
+.ref-window, .ref-window *, .gallery-more-menu, .brush-more-menu,
+.layer-more-menu, .menu, .dropdown, .new-folder-pop,
+.brush-inline-panel, .brush-inline-panel *,
+.anim-bar, .anim-bar *, .transform-sheet, .transform-sheet *,
+.special-sheet, .special-sheet *, .selection-bar, .selection-bar * {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+.popup-panel, .sidebar, .sheet, dialog, .dialog, .ref-window, .tool-palette,
+.back-menu, .gallery-more-menu, .brush-more-menu, .layer-more-menu,
+.new-folder-pop, .brush-inline-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.popup-panel.open, .sidebar.open, dialog[open], .dialog.open {
+  animation: none !important;
+  transition: none !important;
+}
