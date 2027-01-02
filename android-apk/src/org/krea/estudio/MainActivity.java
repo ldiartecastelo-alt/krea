@@ -557,7 +557,7 @@ public class MainActivity extends Activity {
             boolean text = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json")
                 || mime.contains("xml") || "image/svg+xml".equals(mime);
             Map<String, String> headers = new HashMap<>();
-            headers.put("Cache-Control", "no-cache");
+            headers.put("Cache-Control", "public, max-age=31536000, immutable");
             headers.put("X-Content-Type-Options", "nosniff");
             return new WebResourceResponse(mime, text ? "utf-8" : null, 200, "OK", headers, in);
         } catch (IOException e) {
